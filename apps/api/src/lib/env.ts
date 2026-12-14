@@ -9,6 +9,9 @@ const envSchema = z
     /** URL publique de l'API (sans /api/v1), utilisée par Better Auth. */
     API_URL: z.url().default('http://localhost:3000'),
     BETTER_AUTH_SECRET: z.string().min(1).default('dev-secret-a-changer'),
+    /** Posées par Vercel : domaine du déploiement et de la branche (previews). */
+    VERCEL_URL: z.string().optional(),
+    VERCEL_BRANCH_URL: z.string().optional(),
     ALLOW_SIGNUP: z
       .enum(['true', 'false'])
       .default('true')
@@ -29,8 +32,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     : undefined;
   const result = envSchema.safeParse({
     ...source,
-    WEB_ORIGIN: source.WEB_ORIGIN ?? vercelUrl,
-    API_URL: source.API_URL ?? vercelUrl,
+    WEB_ORIGIN: source.WEB_ORIGIN || vercelUrl,
+    API_URL: source.API_URL || vercelUrl,
   });
   if (!result.success) {
     const fields = result.error.issues.map((issue) => issue.path.join('.')).join(', ');

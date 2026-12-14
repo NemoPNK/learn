@@ -4,13 +4,28 @@ import { username } from 'better-auth/plugins';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import type { Env } from '../../lib/env.js';
 
+/**
+ * Origines autorisées à appeler l'authentification. Front et API partagent le même domaine :
+ * on accepte l'origine configurée, les domaines Vercel du déploiement, et le domaine
+ * de la requête elle-même (même origine). Un autre site reste refusé.
+ */
+export function trustedOrigins(env: Env, request?: Request): string[] {
+  const origins = [env.WEB_ORIGIN];
+  for (const host of [env.VERCEL_URL, env.VERCEL_BRANCH_URL]) {
+    if (host) origins.push(`https://${host}`);
+  }
+  const host = request?.headers.get('x-forwarded-host') ?? request?.headers.get('host');
+  if (host) origins.push(`${env.NODE_ENV === 'production' ? 'https' : 'http'}://${host}`);
+  return origins;
+}
+
 export function createAuth(prisma: PrismaClient, env: Env) {
   return betterAuth({
     appName: 'Learn',
     baseURL: env.API_URL,
     basePath: '/api/v1/auth',
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: [env.WEB_ORIGIN],
+    trustedOrigins: (request) => trustedOrigins(env, request),
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
     emailAndPassword: {
       enabled: true,
