@@ -511,6 +511,14 @@ quiz:
     explanation: "--force peut casser l'application avec une mise à jour majeure."
 
 sheet: |
+  ## À retenir
+
+  1. Le **lint** attrape ce qui compile mais cloche (hooks, accessibilité, promesses), avant le commit et en **CI**.
+  2. Un test de composant se lit **comme un utilisateur** : **getByRole**, **userEvent**, **findBy**.
+  3. API simulée par un **espion sur fetch** ; chaque test isolé : **QueryClient neuf, sans réessai**.
+  4. JSX échappe le texte : **dangerouslySetInnerHTML**, **href** et les **dépendances** sont les portes à surveiller.
+  5. Le client est **public** : **pas de secret dans VITE_**, jeton protégé, **CSP**, **npm audit** avant de livrer.
+
   ## Lint
 
   ESLint 10 à plat : `recommendedTypeChecked` (`projectService`) + `react-hooks` + `jsx-a11y` + `react-refresh`. `exhaustive-deps: 'error'`.

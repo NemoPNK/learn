@@ -207,10 +207,36 @@ pre.code-block {
 }
 
 /* ---------- Impression des fiches ---------- */
+/* Fiches : l'essentiel saute aux yeux (surligneur sur les mots-clés en gras). */
+.sheet strong,
+.essentials-list strong {
+  background: linear-gradient(
+    transparent 55%,
+    color-mix(in oklab, var(--accent) 28%, transparent) 55%
+  );
+  padding: 0 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.sheet h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+}
+.sheet blockquote {
+  background: var(--accent-soft);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.75rem 1rem;
+  color: var(--text);
+  font-weight: 550;
+}
+.essentials-list li::marker {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
 @media print {
   aside,
   nav,
-  header,
   .no-print {
     display: none !important;
   }
@@ -221,5 +247,35 @@ pre.code-block {
   body {
     background: #fff;
     color: #000;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .prose-learn {
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .sheet-page {
+    break-before: page;
+    border-top: none !important;
+  }
+  .essentials,
+  .prose-learn table,
+  .prose-learn pre,
+  .prose-learn blockquote {
+    break-inside: avoid;
+  }
+  .essentials-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 6pt !important;
+  }
+  .essentials-grid .essentials {
+    padding: 6pt 8pt !important;
+  }
+  .essentials-grid .prose-learn {
+    font-size: 8.5pt;
+    line-height: 1.3;
   }
 }

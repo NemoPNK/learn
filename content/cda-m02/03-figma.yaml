@@ -348,6 +348,14 @@ quiz:
     explanation: '44 px pour Agora (WCAG 2.2 exige au moins 24 × 24 px en AA).'
 
 sheet: |
+  ## À retenir
+
+  1. Une **maquette est une spécification** : chaque couleur, police et marge est une valeur nommée.
+  2. L'**auto layout** = une règle (direction, écart, **Hug** ou **Fill**), comme **Flexbox**.
+  3. **Variables** pour les valeurs, **styles** pour les ensembles, **composants** pour ce qui se répète.
+  4. Un prototype se teste **sur téléphone, par un autre**, et ne montre jamais la latence ni les erreurs.
+  5. On **reprend** couleurs et traits, on **recalcule** tailles et largeurs, on n'exporte que l'indispensable.
+
   ## Structure
 
   - **Frame** = boîte (taille, fond, auto layout). **Groupe** = simple lot (à éviter dans un composant). **Calque** nommé comme une classe CSS.

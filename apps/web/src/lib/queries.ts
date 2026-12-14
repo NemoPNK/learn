@@ -5,6 +5,7 @@ import {
   courseListSchema,
   dashboardSchema,
   examResultSchema,
+  courseSheetsSchema,
   examSchema,
   flashDeckSchema,
   sprintSchema,
@@ -55,6 +56,7 @@ export const api = {
       body: JSON.stringify(body),
     }),
   quiz: (c: string, chapter: string) => apiFetch(`${ch(c, chapter)}/quiz`, quizSchema),
+  courseSheets: (c: string) => apiFetch(`/courses/${c}/sheets`, courseSheetsSchema),
   sheet: (c: string, chapter: string) => apiFetch(`${ch(c, chapter)}/sheet`, sheetSchema),
   answer: (questionId: string, body: AnswerRequest) =>
     apiFetch(`/questions/${encodeURIComponent(questionId)}/answers`, answerResultSchema, {

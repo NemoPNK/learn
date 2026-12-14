@@ -169,6 +169,13 @@ export const sheetSchema = z.object({
   sheet: z.string(),
 });
 
+/** Toutes les fiches d'un cours, pour réviser de A à Z (et imprimer). */
+export const courseSheetsSchema = z.object({
+  title: z.string(),
+  sheets: z.array(sheetSchema.extend({ slug: z.string() })),
+});
+export type CourseSheets = z.infer<typeof courseSheetsSchema>;
+
 export const reviewQueueSchema = z.object({
   due: z.number().int(),
   questions: z.array(

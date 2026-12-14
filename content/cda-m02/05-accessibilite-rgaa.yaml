@@ -323,6 +323,14 @@ quiz:
     explanation: 'axe détecte un `alt` manquant, mais pas son sens, ni le parcours clavier, ni la clarté des messages.'
 
 sheet: |
+  ## À retenir
+
+  1. **1 personne sur 7** (15 ans ou plus) vit avec un handicap ; les situations passagères touchent tout le monde.
+  2. **RGAA 4.1.2** : **106 critères**, **13 thématiques**. Le niveau **AA** est une **obligation légale**.
+  3. **HTML d'abord** : vrai bouton, vrai label, vrai titre. **ARIA seulement** quand le HTML ne suffit pas.
+  4. Contraste **4,5:1**, **focus toujours visible**, **jamais la couleur seule** pour une information.
+  5. Un **outil automatique** trouve une partie des défauts ; **clavier** et **lecteur d'écran** trouvent le reste.
+
   ## Pourquoi
 
   - **7,6 M** de personnes handicapées (14 % des 15 ans et +). Plus toutes les situations temporaires.

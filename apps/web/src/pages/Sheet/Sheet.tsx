@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router';
-import { Markdown } from '../../components/Markdown';
+import { Link, useParams } from 'react-router';
+import { SheetBody } from '../../components/SheetBody';
 import { BackLink, ErrorState, Loading } from '../../components/PageState';
 import { btn } from '../../components/ui';
 import { api } from '../../lib/queries';
@@ -28,7 +28,10 @@ export function Sheet() {
         </p>
         <h1 className="text-2xl font-semibold tracking-tight">{q.data.title}</h1>
       </header>
-      <Markdown>{q.data.sheet}</Markdown>
+      <SheetBody sheet={q.data.sheet} />
+      <Link to={`/cours/${course}/fiches`} className={`${btn.secondary} no-print`}>
+        Toutes les fiches du cours
+      </Link>
     </article>
   );
 }

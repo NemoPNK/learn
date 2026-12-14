@@ -462,6 +462,14 @@ quiz:
     explanation: "React compare l'ancienne et la nouvelle description, puis n'applique au vrai DOM que la différence."
 
 sheet: |
+  ## À retenir
+
+  1. React **décrit l'écran pour un état** donné et calcule seul les changements du DOM.
+  2. Un composant = une **fonction au nom en Majuscule** : **props** en entrée, **JSX** en sortie.
+  3. En JSX : **{}** insère une expression, **className** remplace class, chaque liste a des **key stables**.
+  4. On compose par **children** et **props** ; l'enfant prévient le parent par une **fonction en prop**.
+  5. Un **rendu appelle tes fonctions** et ne dessine rien : React compare, puis modifie le DOM.
+
   ## React
 
   Bibliothèque de **rendu** déclarative (19.3, ~69 Ko gzip). Tu décris l'écran, React met à jour le DOM. Routeur, données, formulaires : autres paquets. `npm create vite@latest x -- --template react-ts`.

@@ -452,6 +452,14 @@ quiz:
     explanation: "Changer d'API ne touche que le client, changer de cache que les hooks."
 
 sheet: |
+  ## À retenir
+
+  1. Le **routeur lit l'adresse**, choisit une route, affiche sa page **sans recharger**.
+  2. Un **paramètre d'URL est un texte** : le convertir et le vérifier, l'URL est une saisie.
+  3. Une **donnée serveur n'est pas un état local** : **TanStack Query** la met en cache et la renouvelle.
+  4. La **clé** identifie la donnée, **staleTime** évite des requêtes, l'**invalidation** rafraîchit par préfixe.
+  5. Un composant **n'appelle jamais fetch** : hook → client API typé.
+
   ## React Router 8 (déclaratif)
 
   Tout depuis `react-router`. `BrowserRouter` dans `main.tsx`.

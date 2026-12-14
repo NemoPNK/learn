@@ -46,7 +46,7 @@ export function Layout() {
 
       <div className="flex min-h-dvh flex-col">
         {/* En-tête mobile */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-bg/90 px-4 py-2 backdrop-blur md:hidden">
+        <header className="no-print sticky top-0 z-20 flex items-center justify-between border-b border-border bg-bg/90 px-4 py-2 backdrop-blur md:hidden">
           <span className="text-lg font-semibold tracking-tight">Learn</span>
           <ThemeToggle />
         </header>

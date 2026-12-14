@@ -415,6 +415,14 @@ quiz:
     explanation: "La note de A à G, c'est l'EcoIndex."
 
 sheet: |
+  ## À retenir
+
+  1. **Mesurer avant d'optimiser** : **Profiler** pour le rendu, **Lighthouse** et le **build** pour le chargement.
+  2. **memo, useMemo, useCallback** seulement si la mesure les justifie ; le **React Compiler** peut les écrire.
+  3. **lazy + Suspense** découpent par route : une page rare ne se télécharge qu'à la première visite.
+  4. Vite vise **Baseline Widely available** : **build.target** décide du build, **browserslist non**.
+  5. Le build est un **dossier de fichiers** : **cache**, **compression** et **réécriture vers index.html**.
+
   ## La règle
 
   > **Mesurer → optimiser ce que la mesure désigne → mesurer à nouveau.**
