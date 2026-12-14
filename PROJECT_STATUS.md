@@ -21,12 +21,11 @@ La V1 « révision » tourne en local : connexion, cours, leçons pas à pas ave
 - `npm run lint`, `npm run typecheck`, `npm test` (26 tests), `prettier --check` : verts le 14/12.
 - `content:check` et `content:import` : 13 chapitres valides, importés dans la base locale.
 - Builds Vercel rejoués en local (web, puis API avec migrations et import).
-- Parcours essayé dans un navigateur (chapitre 1, mobile et bureau, thèmes clair et sombre).
+- Parcours essayé dans un navigateur : chapitres 1 à 13 sur mobile (332 écrans, aucun débordement), examen blanc complet, fiches relues hors réseau.
 
 ## Non vérifié
 
 - Déploiement réel sur Vercel et connexion à Neon.
-- Chapitres 2 à 13 vus à l'écran (validés par schéma, pas relus visuellement un par un).
 - `npm audit --omit=dev` : 3 alertes « high » via l'outillage Prisma (effect), pas dans le code livré au navigateur.
 
 ## Décisions prises

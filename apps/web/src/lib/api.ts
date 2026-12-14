@@ -27,7 +27,11 @@ export async function apiFetch<T>(
       headers: { 'Content-Type': 'application/json', ...init?.headers },
     });
   } catch {
-    throw new ApiRequestError('NETWORK', 'Pas de réseau pour l’instant. Tes fiches enregistrées restent lisibles hors connexion.', 0);
+    throw new ApiRequestError(
+      'NETWORK',
+      'Pas de réseau pour l’instant. Tes fiches enregistrées restent lisibles hors connexion.',
+      0,
+    );
   }
   const data: unknown = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {

@@ -4,6 +4,8 @@ import {
   courseDetailSchema,
   courseListSchema,
   dashboardSchema,
+  examResultSchema,
+  examSchema,
   exerciseDetailSchema,
   lessonDetailSchema,
   quizSchema,
@@ -11,6 +13,7 @@ import {
   sheetSchema,
   solutionSchema,
   type AnswerRequest,
+  type ExamSubmitRequest,
 } from '@learn/shared';
 import { z } from 'zod';
 import { apiFetch } from './api';
@@ -53,6 +56,12 @@ export const api = {
   sheet: (c: string, chapter: string) => apiFetch(`${ch(c, chapter)}/sheet`, sheetSchema),
   answer: (questionId: string, body: AnswerRequest) =>
     apiFetch(`/questions/${encodeURIComponent(questionId)}/answers`, answerResultSchema, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  exam: (course: string) => apiFetch(`/courses/${course}/exam`, examSchema),
+  submitExam: (course: string, body: ExamSubmitRequest) =>
+    apiFetch(`/courses/${course}/exam`, examResultSchema, {
       method: 'POST',
       body: JSON.stringify(body),
     }),

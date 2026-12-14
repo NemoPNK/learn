@@ -3,6 +3,7 @@ import { Account } from '../pages/Account/Account';
 import { Chapter } from '../pages/Chapter/Chapter';
 import { Course } from '../pages/Course/Course';
 import { Courses } from '../pages/Courses/Courses';
+import { Exam } from '../pages/Exam/Exam';
 import { Exercise } from '../pages/Exercise/Exercise';
 import { Home } from '../pages/Home/Home';
 import { Lesson } from '../pages/Lesson/Lesson';
@@ -26,6 +27,7 @@ export const routes = [
       { index: true, element: <Home /> },
       { path: 'cours', element: <Courses /> },
       { path: 'cours/:course', element: <Course /> },
+      { path: 'cours/:course/examen', element: <Exam /> },
       { path: 'cours/:course/:chapter', element: <Chapter /> },
       { path: 'cours/:course/:chapter/lecon/:lesson', element: <Lesson /> },
       { path: 'cours/:course/:chapter/exercice/:exercise', element: <Exercise /> },
