@@ -1,0 +1,490 @@
+slug: etat-et-effets
+number: 9
+title: 'État et effets'
+goal: |
+  Donner vie à un écran React : `useState` sans jamais muter, remonter l'état chez le parent, **calculer plutôt que stocker**, synchroniser avec l'extérieur grâce à `useEffect` (dépendances et nettoyage), et regrouper le tout dans un **hook personnalisé**.
+
+lessons:
+  - slug: usestate
+    title: "useState : l'état est une photo"
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l1-trois-set
+          type: predict
+          prompt: '`places` vaut 0. On clique une fois. Que vaut `places` au rendu suivant ?'
+          code: |
+            function gererClic() {
+              setPlaces(places + 1);
+              setPlaces(places + 1);
+              setPlaces(places + 1);
+            }
+          answer: '1'
+          explanation: "Pendant un rendu, `places` ne change pas : c'est une **photo**. Trois fois `setPlaces(0 + 1)` donnent 1."
+      - type: code
+        title: 'Lire et écrire'
+        lang: tsx
+        code: |
+          import { useState } from 'react';
+
+          export function ChoixCapacite() {
+            const [capacite, setCapacite] = useState(50);
+            return (
+              <button type="button" onClick={() => setCapacite(capacite + 10)}>
+                {capacite} places
+              </button>
+            );
+          }
+        caption: "useState renvoie la valeur actuelle et la fonction qui la change. Changer l'état relance le rendu."
+      - type: text
+        title: 'Les règles'
+        md: |
+          - Un **hook** est une fonction `useX` appelée **au sommet** du composant, jamais dans une condition ni une boucle.
+          - Un `let` ordinaire serait réinitialisé à chaque rendu : seul l'état survit.
+          - Cycle : **événement → set → rendu → écran**. Tu n'écris jamais dans le DOM.
+          - Si la nouvelle valeur dépend de l'ancienne, **passe une fonction** : `setPlaces((p) => p + 1)`. Trois appels donnent alors 3.
+      - type: text
+        title: 'Modifier sans muter'
+        md: |
+          React compare des **références** : un tableau modifié sur place passe inaperçu, il n'y a pas de rendu.
+
+          | Je veux | ❌ Je ne fais pas | ✅ Je fais |
+          |---|---|---|
+          | Ajouter | `liste.push(s)` | `[...liste, s]` |
+          | Retirer | `liste.splice(i, 1)` | `liste.filter((x) => x.id !== id)` |
+          | Remplacer | `liste[i].nom = nom` | `liste.map((x) => (x.id === id ? { ...x, nom } : x))` |
+          | Changer un champ | `filtre.quartier = 'B'` | `{ ...filtre, quartier: 'B' }` |
+          | Trier | `liste.sort()` | `liste.toSorted()` |
+          | Inverser | `liste.reverse()` | `liste.toReversed()` |
+      - type: tip
+        md: |
+          **Un objet ou plusieurs états ?** Valeurs indépendantes : plusieurs `useState`. Valeurs qui changent ensemble (un filtre `{ q, quartier, capaciteMin }`) : un objet, **remplacé en entier**, et **plat** (pas d'objet dans l'objet).
+      - type: question
+        question:
+          id: l1-push
+          type: single
+          prompt: '`favoris.push(salle); setFavoris(favoris);` : que se passe-t-il ?'
+          choices:
+            - { id: a, label: "La liste s'affiche avec la nouvelle salle" }
+            - {
+                id: b,
+                label: "Rien à l'écran : la référence n'a pas changé, React ne relance pas le rendu",
+              }
+          answer: 'b'
+          explanation: 'Écris `setFavoris([...favoris, salle])` : un nouveau tableau, une nouvelle référence.'
+
+  - slug: ou-mettre-une-valeur
+    title: "Remonter l'état, calculer le reste"
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l2-derive
+          type: single
+          prompt: 'Tu as un état `salles`. Faut-il un second état `nombre` pour afficher le nombre de salles ?'
+          choices:
+            - { id: a, label: 'Oui, avec un useEffect qui le met à jour' }
+            - { id: b, label: 'Non : const nombre = salles.length, calculé au rendu' }
+          answer: 'b'
+          explanation: "Ce qui se déduit d'un état **se calcule**. Un second état est une seconde vérité qui peut diverger, et l'effet ajoute un rendu inutile."
+      - type: text
+        title: "Remonter l'état (lifting state up)"
+        md: |
+          Deux composants frères qui partagent une valeur ne se parlent pas : **l'état vit chez leur parent commun**.
+
+          - Les **données descendent** par les props.
+          - Les **changements remontent** par des callbacks.
+      - type: code
+        title: "Le parent possède, l'enfant prévient"
+        lang: tsx
+        code: |
+          // App.tsx
+          const [quartier, setQuartier] = useState<Quartier | null>(null);
+          return (
+            <>
+              <FiltreQuartier valeur={quartier} onChange={setQuartier} />
+              <ListeSalles quartier={quartier} />
+            </>
+          );
+
+          // FiltreQuartier.tsx
+          type Props = { valeur: Quartier | null; onChange: (q: Quartier | null) => void };
+        caption: 'setQuartier se passe tel quel comme callback.'
+      - type: code
+        title: 'Champ contrôlé et événement typé'
+        lang: tsx
+        code: |
+          import type { ChangeEvent } from 'react';
+
+          <input
+            id="recherche"
+            value={q}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setQ(e.target.value)}
+          />
+        caption: "La valeur vient de l'état, chaque frappe le met à jour. Le type de l'événement dit quel élément l'a produit."
+      - type: text
+        title: 'Props, état, calcul, ref ou URL ?'
+        md: |
+          | La valeur… | Où la mettre |
+          |---|---|
+          | vient du parent | une **prop** |
+          | change à cause de l'utilisateur ou du réseau | un **état** |
+          | sert à deux frères | un état **chez le parent** |
+          | se calcule depuis un état ou des props | une **constante** au rendu |
+          | ne change pas l'écran (minuteur, élément du DOM) | une **ref** (`useRef`) |
+          | se lit dans l'adresse | l'**URL** (chapitre 11) |
+
+          **Stocke l'identifiant, pas la copie** : `useState(salle)` ne lit la prop qu'au premier rendu, puis ne suit plus le parent. Garde `salleId` et relis la donnée.
+      - type: question
+        question:
+          id: l2-ref
+          type: single
+          prompt: "Où ranger l'élément input à focaliser au montage ?"
+          choices:
+            - { id: a, label: 'Un état' }
+            - { id: b, label: 'Une ref (useRef)' }
+            - { id: c, label: 'Une prop' }
+          answer: 'b'
+          explanation: 'Une ref garde une valeur ou un élément du DOM **sans déclencher de rendu**.'
+
+  - slug: useeffect
+    title: "useEffect : synchroniser avec l'extérieur"
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l3-clic
+          type: single
+          prompt: "Envoyer une réservation quand l'utilisateur clique sur Réserver : effet ou gestionnaire d'événement ?"
+          choices:
+            - { id: a, label: 'Un useEffect' }
+            - { id: b, label: 'Le gestionnaire onClick' }
+          answer: 'b'
+          explanation: "Ce qui arrive **parce que l'utilisateur a fait quelque chose** va dans le gestionnaire. Ce qui arrive **parce que le composant est affiché** va dans un effet."
+      - type: text
+        title: "Quand a-t-on besoin d'un effet ?"
+        md: |
+          Un effet synchronise le composant avec **quelque chose d'extérieur à React** :
+
+          - **le réseau** : charger les salles, recharger à chaque filtre ;
+          - **le temps** : `setInterval`, un délai ;
+          - **le navigateur** : titre de l'onglet, écouteur de `resize`.
+
+          **Pas un effet** : répondre à un clic, calculer une valeur, mettre à jour un autre état.
+      - type: code
+        title: "Anatomie d'un effet"
+        lang: tsx
+        code: |
+          useEffect(() => {
+            const id = setInterval(() => setSecondes((s) => s + 1), 1000); // mise en place
+            return () => clearInterval(id);                                  // nettoyage
+          }, []);                                                            // dépendances
+        caption: "L'effet s'exécute après l'affichage. Le nettoyage s'exécute avant la prochaine mise en place et au démontage. Sans clearInterval, le minuteur survit au composant."
+      - type: text
+        title: 'Le tableau de dépendances'
+        md: |
+          | Tableau | Quand l'effet s'exécute |
+          |---|---|
+          | absent | après **chaque rendu** (presque toujours une erreur) |
+          | `[]` | au montage ; nettoyage au démontage |
+          | `[quartier]` | au montage, puis quand `quartier` change |
+          | `[quartier, q]` | dès que l'une change |
+
+          **Toute valeur du composant lue dans l'effet doit y figurer.** React compare avec `Object.is` : un objet recréé à chaque rendu relance l'effet à chaque rendu.
+      - type: tip
+        md: |
+          **StrictMode** monte, nettoie et remonte chaque effet **en développement** pour vérifier que le nettoyage est complet. Deux « connexion ouverte » sans « fermée » dans la console : il manque un nettoyage.
+      - type: question
+        question:
+          id: l3-deps
+          type: single
+          prompt: 'Un effet lit `quartier` et `q`. Quel tableau de dépendances ?'
+          choices:
+            - { id: a, label: '[]' }
+            - { id: b, label: '[quartier]' }
+            - { id: c, label: '[quartier, q]' }
+          answer: 'c'
+          explanation: 'Toutes les valeurs lues. Le plugin ESLint react-hooks le signale si tu en oublies une.'
+
+  - slug: charger-et-hook
+    title: 'Charger des données et écrire un hook'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l4-async
+          type: single
+          prompt: 'Pourquoi `useEffect(async () => { … })` est-il refusé ?'
+          choices:
+            - {
+                id: a,
+                label: "Une fonction async renvoie une promesse, alors que l'effet doit renvoyer un nettoyage ou rien",
+              }
+            - { id: b, label: 'React ne supporte pas await' }
+          answer: 'a'
+          explanation: "Déclare la fonction async **dans** l'effet, puis appelle-la (ou utilise `.then`)."
+      - type: code
+        title: 'useSalles : charger, ranger, annuler'
+        lang: ts
+        code: |
+          type EtatSalles =
+            | { etat: 'chargement' }
+            | { etat: 'erreur'; message: string }
+            | { etat: 'pret'; salles: Salle[] };
+
+          export function useSalles(quartier: Quartier | null): EtatSalles {
+            const [etat, setEtat] = useState<EtatSalles>({ etat: 'chargement' });
+
+            useEffect(() => {
+              const controleur = new AbortController();
+              setEtat({ etat: 'chargement' });
+              listerSalles({ quartier: quartier ?? undefined }, controleur.signal)
+                .then((page) => setEtat({ etat: 'pret', salles: page.contenu }))
+                .catch((e: unknown) => {
+                  if (e instanceof DOMException && e.name === 'AbortError') return;
+                  setEtat({ etat: 'erreur', message: 'Impossible de charger les salles.' });
+                });
+              return () => controleur.abort();
+            }, [quartier]);
+
+            return etat;
+          }
+        caption: "L'union discriminée interdit d'avoir des salles et une erreur en même temps. Une liste vide n'est pas une erreur."
+      - type: text
+        title: 'Les erreurs classiques'
+        md: |
+          | Erreur | Symptôme | Correction |
+          |---|---|---|
+          | `setX` dans un effet sans tableau | boucle de rendus, page figée | dépendances, ou supprimer l'effet |
+          | effet qui calcule un état dérivé | rendu en trop, deux vérités | calcul au rendu |
+          | objet `{ quartier }` en dépendance | requête à chaque rendu | dépendre de `quartier` |
+          | pas d'annulation | une réponse lente écrase la récente | `AbortController` + nettoyage |
+          | `useEffect(async …)` | TS2345 | async **dans** l'effet |
+          | un seul effet pour tout | tout repart au moindre changement | un effet par synchronisation |
+      - type: text
+        title: 'Le hook personnalisé'
+        md: |
+          Un hook personnalisé est une fonction `useX` qui regroupe des hooks. Il **réutilise du code, pas de l'état** : deux composants qui appellent `useSalles` font deux requêtes.
+
+          - Son nom commence par `use` (ESLint vérifie ses règles).
+          - Il s'appelle au sommet d'un composant ou d'un hook.
+          - Il renvoie ce dont le composant a besoin (ici l'union `EtatSalles`), jamais le détail de l'effet.
+
+          Le composant donne le filtre, reçoit chargement / erreur / prêt, et **ne connaît ni fetch ni AbortController**.
+      - type: tip
+        md: |
+          **Et Angular ?** Angular garde l'état dans des *signals* et lie les champs dans les deux sens (`[(ngModel)]`) ; `computed` et `effect` suivent seuls. React **remplace** la valeur et écrit `onChange` : les données descendent, toujours.
+      - type: docs
+        links:
+          - {
+              label: "react.dev : l'état est une photo",
+              url: 'https://fr.react.dev/learn/state-as-a-snapshot',
+            }
+          - {
+              label: "react.dev : vous n'avez pas besoin d'un effet",
+              url: 'https://fr.react.dev/learn/you-might-not-need-an-effect',
+            }
+          - {
+              label: 'react.dev : synchroniser avec des effets',
+              url: 'https://fr.react.dev/learn/synchronizing-with-effects',
+            }
+
+exercises:
+  - slug: catalogue-vivant
+    title: 'Catalogue filtrable avec panier'
+    minutes: 240
+    goal: "Donner vie au catalogue de l'exercice 8 : recherche et genre deviennent des états, les livres viennent de l'API, et un panier de 5 livres au plus."
+    statement: |
+      Départ : ton exercice 8 (ou `exo8-corrige`), `src/api/livres.ts` avec `listerLivres(filtres, signal)`, backend sur `localhost:8080`.
+
+      1. Lire `GET /livres` dans Swagger, puis ajouter dans App l'état de la **recherche** et du **genre**, en champs contrôlés.
+      2. Charger le catalogue dans `src/hooks/useLivres.ts` : `useEffect`, **trois états**, `AbortController` dans le nettoyage.
+      3. Composer le **panier** : un tableau `Livre[]` **sans push**, 5 livres au plus, sans doublon, et un composant `Panier`.
+      4. **Calculer au rendu** le nombre de résultats et le compteur du panier ; focaliser la recherche avec `useRef`.
+      5. Tester les trois états : chargement (débit lent), erreur (`VITE_API_URL` faux), liste vide (recherche « zzz »).
+      6. Bonus : « Emprunter ces livres » reste désactivé (l'envoi viendra aux exercices 11 et 12).
+    hints:
+      - 'Quatre états suffisent dans App : q, genre, panier, et ce que renvoie useLivres. Le reste se calcule.'
+      - "L'API attend « pas de filtre », pas null : passe genre ?? undefined."
+      - "Ajouter au panier : vérifie d'abord panier.some((l) => l.id === livre.id) et panier.length >= 5, puis setPanier([...panier, livre])."
+      - 'Retirer : setPanier(panier.filter((l) => l.id !== id)).'
+      - 'Focus au montage : const champ = useRef<HTMLInputElement>(null); useEffect(() => champ.current?.focus(), []);'
+    solution: |
+      ```tsx
+      // App.tsx
+      const [q, setQ] = useState('');
+      const [genre, setGenre] = useState<Genre | null>(null);
+      const [panier, setPanier] = useState<Livre[]>([]);
+      const livres = useLivres({ q, genre: genre ?? undefined });
+
+      const panierPlein = panier.length >= 5;               // calculé, pas stocké
+
+      function ajouterAuPanier(livre: Livre) {
+        if (panierPlein || panier.some((l) => l.id === livre.id)) return;
+        setPanier([...panier, livre]);
+      }
+      const retirerDuPanier = (id: number) => setPanier(panier.filter((l) => l.id !== id));
+      ```
+
+      ```ts
+      // hooks/useLivres.ts
+      export function useLivres(filtres: { q: string; genre?: Genre }): EtatLivres {
+        const { q, genre } = filtres;
+        const [etat, setEtat] = useState<EtatLivres>({ etat: 'chargement' });
+        useEffect(() => {
+          const controleur = new AbortController();
+          setEtat({ etat: 'chargement' });
+          listerLivres({ q, genre }, controleur.signal)
+            .then((page) => setEtat({ etat: 'pret', livres: page.contenu }))
+            .catch((e: unknown) => {
+              if (e instanceof DOMException && e.name === 'AbortError') return;
+              setEtat({ etat: 'erreur', message: 'Catalogue indisponible.' });
+            });
+          return () => controleur.abort();
+        }, [q, genre]);   // des primitives, pas l'objet filtres
+        return etat;
+      }
+      ```
+
+      **Panier.tsx n'a aucun état** : il reçoit `livres`, un message et `onRetirer`. **Recherche** est un champ contrôlé qui remonte chaque frappe, avec un `useRef` pour le focus.
+
+quiz:
+  - id: q-fonction-maj
+    type: predict
+    prompt: 'places vaut 0. Après un clic, combien vaut places ?'
+    code: |
+      function gererClic() {
+        setPlaces((p) => p + 1);
+        setPlaces((p) => p + 1);
+        setPlaces((p) => p + 1);
+      }
+    answer: '3'
+    explanation: 'La forme fonction reçoit la valeur la plus récente à chaque fois.'
+  - id: q-hook-condition
+    type: single
+    prompt: 'Peut-on appeler useState dans un if ?'
+    choices:
+      - { id: a, label: 'Oui' }
+      - { id: b, label: "Non : les hooks s'appellent au sommet, dans le même ordre à chaque rendu" }
+    answer: 'b'
+    explanation: "React retrouve chaque état par son ordre d'appel."
+  - id: q-immutable
+    type: multi
+    prompt: "Quelles écritures **remplacent** l'état sans le muter ?"
+    choices:
+      - { id: a, label: 'setListe([...liste, s])' }
+      - { id: b, label: 'liste.push(s); setListe(liste)' }
+      - { id: c, label: 'setListe(liste.toSorted(comparer))' }
+      - { id: d, label: "setFiltre({ ...filtre, quartier: 'Bellevue' })" }
+    answer: [a, c, d]
+    explanation: 'push modifie le tableau existant : même référence, pas de rendu.'
+  - id: q-lifting
+    type: single
+    prompt: "La liste et le filtre (deux frères) partagent le quartier choisi. Où vit l'état ?"
+    choices:
+      - { id: a, label: 'Dans le filtre' }
+      - { id: b, label: 'Dans la liste' }
+      - { id: c, label: 'Chez leur parent commun' }
+    answer: 'c'
+    explanation: 'Les props descendent, les callbacks remontent.'
+  - id: q-copie
+    type: single
+    prompt: 'Pourquoi éviter useState(props.salle) ?'
+    choices:
+      - { id: a, label: "La prop n'est lue qu'au premier rendu : la copie ne suit plus le parent" }
+      - { id: b, label: 'Ça ne compile pas' }
+    answer: 'a'
+    explanation: "Stocke l'identifiant et relis la donnée."
+  - id: q-deps-vides
+    type: single
+    prompt: 'Que signifie le tableau de dépendances [] ?'
+    choices:
+      - { id: a, label: "L'effet s'exécute après chaque rendu" }
+      - { id: b, label: 'Une fois au montage, nettoyage au démontage' }
+      - { id: c, label: 'Jamais' }
+    answer: 'b'
+    explanation: "Sans tableau du tout, l'effet s'exécuterait après chaque rendu."
+  - id: q-nettoyage
+    type: single
+    prompt: "À quoi sert le nettoyage d'un effet qui charge des données ?"
+    choices:
+      - { id: a, label: 'Vider le cache du navigateur' }
+      - {
+          id: b,
+          label: "Annuler la requête périmée pour qu'une réponse lente n'écrase pas la récente",
+        }
+      - { id: c, label: 'Rien, il est facultatif' }
+    answer: 'b'
+    explanation: 'return () => controleur.abort();'
+  - id: q-objet-dep
+    type: single
+    prompt: 'Un effet dépend de `filtres` (objet recréé à chaque rendu). Conséquence ?'
+    choices:
+      - { id: a, label: 'Aucune' }
+      - { id: b, label: 'Une requête à chaque rendu' }
+    answer: 'b'
+    explanation: 'Object.is voit un nouvel objet à chaque fois. Dépends des primitives (q, genre).'
+  - id: q-pas-effet
+    type: multi
+    prompt: "Qu'est-ce qui **n'a pas besoin** d'un effet ?"
+    choices:
+      - { id: a, label: 'Calculer le total du panier' }
+      - { id: b, label: 'Envoyer le formulaire au clic' }
+      - { id: c, label: 'Un minuteur setInterval' }
+      - { id: d, label: "Charger les salles à l'affichage" }
+    answer: [a, b]
+    explanation: "Un calcul se fait au rendu, un clic se gère dans le gestionnaire. Le minuteur et le chargement synchronisent avec l'extérieur."
+  - id: q-custom-hook
+    type: single
+    prompt: 'Deux composants appellent useSalles(). Combien de requêtes ?'
+    choices:
+      - { id: a, label: "Une, l'état est partagé" }
+      - { id: b, label: "Deux : un hook partage du code, pas de l'état" }
+    answer: 'b'
+    explanation: 'Chaque appel crée son propre état. Pour partager le cache, il faudra TanStack Query (chapitre 11).'
+
+sheet: |
+  ## useState
+
+  `const [x, setX] = useState(init)` au **sommet** (jamais dans un if/boucle). L'état est une **photo** : pendant un rendu il ne change pas. Dépend de l'ancien → `setX((v) => v + 1)`.
+
+  **Ne jamais muter** (React compare les références) :
+
+  | Ajouter | Retirer | Remplacer | Champ | Trier |
+  |---|---|---|---|---|
+  | `[...l, x]` | `l.filter(…)` | `l.map(… ? { ...x, nom } : x)` | `{ ...o, k: v }` | `toSorted()` |
+
+  ## Où mettre une valeur
+
+  prop (vient du parent) · état (change par l'utilisateur/le réseau) · état **chez le parent** (deux frères) · **constante** (se calcule) · **ref** (DOM, minuteur) · **URL** (identifiant de page). Stocker l'**id**, pas la copie.
+
+  Données ↓ par props, changements ↑ par callbacks. Champ contrôlé : `value={q} onChange={(e) => setQ(e.target.value)}`.
+
+  ## useEffect
+
+  Synchroniser avec l'**extérieur** (réseau, temps, navigateur). Un clic → gestionnaire ; un calcul → constante.
+
+  ```ts
+  useEffect(() => {
+    const c = new AbortController();
+    charger(c.signal).then(…).catch(ignorerAbort);
+    return () => c.abort();          // nettoyage
+  }, [quartier]);                    // tout ce qui est lu
+  ```
+
+  | Dépendances | Exécution |
+  |---|---|
+  | absent | chaque rendu ⚠️ |
+  | `[]` | montage / démontage |
+  | `[a, b]` | quand a ou b change |
+
+  StrictMode (dev) : monte → nettoie → remonte. Pas d'`async` direct. Un effet par synchronisation. Pas d'objet recréé en dépendance.
+
+  ## Chargement
+
+  Union `chargement | erreur | pret` ; liste vide ≠ erreur.
+
+  ## Hook personnalisé
+
+  `useX` : regroupe des hooks, **partage du code, pas l'état**. Renvoie ce dont l'écran a besoin. `useRef` : valeur ou élément sans rendu (`ref={champ}`, `champ.current?.focus()`).
