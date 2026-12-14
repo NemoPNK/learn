@@ -1,4 +1,4 @@
-Salut, et bienvenue dans ce dernier podcast de révision. Chapitre treize : la qualité, avec le lint, les tests, et la sécurité côté client. Le but : passer du « ça marche » au « c'est vérifié ». Quand je pose une question, mets sur pause et réponds dans ta tête.
+Salut, et bienvenue dans ce podcast de révision. Chapitre treize : la qualité, avec le lint, les tests, et la sécurité côté client. Le but : passer du « ça marche » au « c'est vérifié ». Quand je pose une question, mets sur pause et réponds dans ta tête.
 
 Trois piliers. Outiller : ESLint et Prettier signalent les fautes avant même l'exécution, et la CI refuse un code qui ne passe pas. Tester : Vitest et Testing Library rejouent en quelques secondes ce que tu cliquais à la main. Et protéger : contre les failles XSS, le vol de jeton, les dépendances douteuses et les fuites de secrets.
 
@@ -25,4 +25,4 @@ Question. Une clé d'API privée est rangée dans une variable d'environnement q
 
 On récapitule. Un lint qui connaît les types, les hooks et l'accessibilité. Une CI qui bloque quand c'est rouge. Des tests écrits comme un utilisateur, avec getByRole en premier. On teste le comportement, pas les détails. Le serveur décide, le client n'est que du confort. Le JSX échappe, dangerouslySetInnerHTML se nettoie. Et VITE veut dire public.
 
-C'est la fin de ce cours. Bravo d'être allé jusqu'au bout ! Enchaîne avec le quiz dans l'app, et bonne révision. À bientôt !
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

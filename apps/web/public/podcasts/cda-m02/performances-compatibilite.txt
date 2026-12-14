@@ -1,0 +1,26 @@
+Salut, et bienvenue dans ce dernier podcast de révision. Chapitre quatorze : performances et compatibilité. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+Une seule règle pour tout le chapitre : une application est rapide quand une mesure le dit, pas quand on le croit. On mesure, on optimise ce que la mesure désigne, puis on mesure à nouveau, pour vérifier que le chiffre a bougé.
+Deux types de mesure. Pour le rendu, le Profiler des React DevTools. Tu lances l'enregistrement, tu fais une action, tu arrêtes. La vue Flamegraph montre une barre par composant, grise s'il n'a pas été rendu. La vue Ranked trie les composants par durée de rendu. Pour le chargement : la taille du JavaScript affichée par npm run build, une carte du bundle où chaque rectangle est grand comme le poids du fichier, et Lighthouse.
+
+Passons à la mémoïsation. Trois outils. memo garde un composant déjà rendu : utile quand son rendu est cher et que ses props ne changent pas. useMemo garde une valeur calculée : utile pour un calcul lent, ou pour garder la même référence. Et useCallback garde une fonction : utile quand elle est passée à un composant protégé par memo. Un exemple du cours : une lettre tapée dans la recherche, c'est six cents cartes rendues sans memo, et zéro avec.
+
+Question. Le parent passe une fonction fléchée à un enfant protégé par memo. Est-ce que memo sert à quelque chose ?
+... Non ! La fonction est recréée à chaque rendu du parent, donc la prop change à chaque fois, et memo relance le rendu. Il faut useCallback en face. La règle : rien par défaut. Du code simple, une mesure, puis on mémoïse seulement ce que le Profiler désigne. Et le code doit marcher sans. Bonne nouvelle : le React Compiler, stable depuis octobre deux mille vingt-cinq, peut écrire tout ça à ta place, à condition que ton code respecte les règles de React.
+
+Charger moins, maintenant. Avec lazy et Suspense, on découpe l'application par page : une page rarement visitée n'est téléchargée qu'à la première visite. Trois pièges : déclarer lazy à l'intérieur d'un composant, au lieu du haut du fichier ; oublier l'export default de la page ; et oublier le Suspense autour, avec son message de chargement.
+Pour les longues listes, trois réponses, dans l'ordre. Paginer. Filtrer côté serveur, pour ne pas recevoir dix mille lignes et en lire douze. Et seulement pour des milliers de lignes, virtualiser : ne rendre que les lignes visibles.
+Les images : en WebP, vingt-cinq à trente-cinq pour cent plus légères, avec une largeur et une hauteur pour réserver la place, le chargement différé sous la ligne de flottaison, et srcset pour adapter la taille à l'écran. Les polices : au format woff2, servies depuis ton domaine, deux graisses seulement, et font-display swap, pour que le texte s'affiche tout de suite.
+
+Les Core Web Vitals, trois indicateurs mesurés sur les vraies visites. Le LCP, le temps d'affichage du plus grand élément : bon en dessous de deux secondes et demie. L'INP, le temps entre un geste et la mise à jour de l'écran : bon en dessous de deux cents millisecondes. Et le CLS, les sauts de mise en page : bon en dessous de zéro virgule un. Une image sans largeur ni hauteur, c'est la cause classique d'un mauvais CLS.
+Lighthouse donne quatre notes sur cent. Lis les métriques, pas seulement la note, parce qu'elle varie de plus de dix points d'une fois à l'autre. Côté écoconception : le RGESN, le référentiel de l'État, soixante-dix-huit critères, dont sept pour le frontend. Et EcoIndex, qui donne une note de A à G pour comparer deux versions d'une page.
+
+Dernière partie : construire et déployer. Vite transforme ton code pour une liste de navigateurs, réglée par build point target. Par défaut, des navigateurs récents. Attention, le champ browserslist n'a aucun effet sur le build de Vite. Et Vite n'ajoute aucun polyfill : il transforme la syntaxe, mais n'ajoute pas de fonctions manquantes. Pour les vieux navigateurs, il existe un plugin dédié.
+Les variables d'environnement qui commencent par VITE tiret bas sont publiques, recopiées dans le JavaScript livré. Et npm run preview sert le dossier final pour le tester avant de publier.
+
+Question. Ton application est en ligne. Tu rafraîchis la page slash livres slash douze, et tu obtiens une erreur quatre cent quatre. Pourquoi ?
+... Parce que le serveur cherche un fichier livres slash douze, qui n'existe pas. Il faut une réécriture : toutes les adresses doivent renvoyer index point html, et c'est React Router qui affiche ensuite la bonne page. Sur Vercel, c'est la rubrique rewrites ; sur Netlify, un fichier de redirections. Et côté cache : les fichiers du dossier assets, dont le nom contient une empreinte, sont gardés un an ; index point html, lui, n'est jamais mis en cache.
+
+On récapitule. Mesurer, optimiser ce que la mesure désigne, mesurer à nouveau. Le Profiler pour le rendu, le build et Lighthouse pour le chargement. memo, useMemo et useCallback seulement si la mesure le justifie. lazy et Suspense pour découper par page. Des images légères avec leurs dimensions. LCP, INP, CLS. browserslist ne change rien au build de Vite. Et une réécriture vers index point html, sinon c'est la quatre cent quatre.
+
+C'est la fin de ce cours. Bravo d'être allé jusqu'au bout ! Enchaîne avec le quiz dans l'app, et bonne révision. À bientôt !
