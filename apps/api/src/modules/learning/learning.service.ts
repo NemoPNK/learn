@@ -7,6 +7,8 @@ import {
   type AnswerResult,
   type ChapterDetail,
   type CourseDetail,
+  cardSchema,
+  type CourseCards,
   type CourseSheets,
   type CourseSummary,
   type Dashboard,
@@ -326,6 +328,31 @@ export function createLearningService(prisma: PrismaClient) {
     return { title: c.title, number: c.number, sheet: c.sheet };
   }
 
+  async function getCourseCards(courseSlug: string): Promise<CourseCards> {
+    const course = await prisma.course.findUnique({
+      where: { slug: courseSlug },
+      include: {
+        chapters: {
+          orderBy: { number: 'asc' },
+          select: { slug: true, title: true, number: true, cards: true },
+        },
+      },
+    });
+    if (!course) throw notFound();
+    return {
+      title: course.title,
+      chapters: course.chapters.map((c) => ({
+        slug: c.slug,
+        number: c.number,
+        title: c.title,
+        cards: z
+          .array(cardSchema)
+          .parse(c.cards)
+          .map((card) => ({ ...card, id: `${c.slug}.${card.id}` })),
+      })),
+    };
+  }
+
   async function getCourseSheets(courseSlug: string): Promise<CourseSheets> {
     const course = await prisma.course.findUnique({
       where: { slug: courseSlug },
@@ -570,8 +597,13 @@ export function createLearningService(prisma: PrismaClient) {
   }
 
   /** Révision flash : rappels dus, puis points faibles, puis le reste du cours. */
-  async function sprint(userId: string, now = new Date()): Promise<Sprint> {
-    const single = { data: { path: ['type'], equals: 'single' } };
+  async function sprint(
+    userId: string,
+    opts: { chapters: string[]; size: number } = { chapters: [], size: SPRINT_SIZE },
+    now = new Date(),
+  ): Promise<Sprint> {
+    const inChapters = opts.chapters.length ? { chapter: { slug: { in: opts.chapters } } } : {};
+    const single = { data: { path: ['type'], equals: 'single' }, ...inChapters };
     const include = { chapter: { select: { number: true, title: true } } };
     const [dueItems, weakItems, pool] = await Promise.all([
       prisma.reviewItem.findMany({
@@ -598,7 +630,7 @@ export function createLearningService(prisma: PrismaClient) {
       dueItems.map((i) => i.question),
       weakItems.map((i) => i.question),
       pool,
-      SPRINT_SIZE,
+      opts.size,
     );
     return {
       questions: picked.map((row) => ({
@@ -686,6 +718,7 @@ export function createLearningService(prisma: PrismaClient) {
     flashDeck,
     flashFeedback,
     getCourseSheets,
+    getCourseCards,
     sprint,
     reviewQueue,
     dashboard,

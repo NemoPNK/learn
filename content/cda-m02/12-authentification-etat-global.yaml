@@ -480,3 +480,42 @@ sheet: |
   ## Où mettre quoi
 
   **Local** (saisie, menu) · **Global** (utilisateur, panier) · **Serveur** (Query) · **URL** (filtres). Le plus bas possible ; en cas de doute, local.
+
+cards:
+  - id: jwt
+    front: 'Un JWT'
+    back: '`en-tête.charge.signature` : charge **lisible par tous**, signée avec le **secret serveur**.'
+    trap: "Croire que le contenu d'un JWT est secret."
+  - id: jwt-role
+    front: 'Qui juge un JWT ?'
+    back: 'Le client le **lit pour afficher** ; le **serveur vérifie** et décide.'
+  - id: stockage
+    front: 'Où ranger le jeton ?'
+    back: '**Cookie HttpOnly** (illisible en JS) si le backend le permet ; sinon **sessionStorage** (compromis).'
+    trap: 'localStorage : durable et lisible par une XSS.'
+  - id: code-401
+    front: 'Réaction à un 401'
+    back: 'Déconnecter, **vider le cache personnel**, renvoyer vers `/connexion`.'
+  - id: code-403
+    front: 'Réaction à un 403'
+    back: "Expliquer ; l'utilisateur **reste connecté**."
+  - id: garde
+    front: 'Garde de route et menu par rôle'
+    back: 'Du **confort** : la sécurité est **côté serveur** (403).'
+    trap: "Masquer un bouton n'est pas protéger."
+  - id: navigate-from
+    front: 'Rediriger un anonyme'
+    back: '`<Navigate to="/connexion" state={{ from }} />`, puis retour après connexion.'
+  - id: context
+    front: 'Context'
+    back: 'Partage un état **rarement modifié** (utilisateur, thème).'
+    trap: 'Tout y mettre : chaque changement re-rend tous les consommateurs.'
+  - id: reducer
+    front: 'useReducer'
+    back: "Reducer **pur**, actions en **union** : `dispatch({ type: 'connecte', … })`."
+  - id: hook-contexte
+    front: 'Lire un contexte proprement'
+    back: '`useAuth()` qui **lève une erreur** si le Provider manque.'
+  - id: ou-mettre
+    front: 'Où mettre un état ?'
+    back: '**Local** (saisie) · **global** (utilisateur) · **serveur** (Query) · **URL** (filtres). Le plus bas possible.'

@@ -99,6 +99,7 @@ model Chapter {
   title     String
   goal      String
   sheet     String // fiche de révision (Markdown)
+  cards     Json       @default("[]") // cartes de révision (recto, verso, piège)
   course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons   Lesson[]
   exercises Exercise[]

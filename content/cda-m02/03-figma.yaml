@@ -390,3 +390,46 @@ sheet: |
 
   Nommer · dessiner les états · textes réels · accessible (**4,5:1**, 3:1, cibles **44 px**) · décrire les comportements · partager.
   Exporter seulement SVG (icônes) et JPG (photos, 2x max), bien nommés.
+
+cards:
+  - id: maquette-spec
+    front: 'Une maquette est…'
+    back: 'Une **spécification** : chaque couleur, police et marge est une valeur nommée.'
+  - id: frame-groupe
+    front: 'Frame ou groupe ?'
+    back: '**Frame** = boîte (taille, fond, auto layout). **Groupe** = simple lot de calques.'
+    trap: 'Utiliser un groupe dans un composant.'
+  - id: auto-layout
+    front: 'Auto layout ≈ ?'
+    back: '**Flexbox** : direction, gap, padding, alignement, taille.'
+  - id: hug-fill
+    front: 'Hug, Fill, Fixed'
+    back: '**Hug** = la taille du contenu (`fit-content`), **Fill** = remplit le parent (`flex: 1`), **Fixed** = taille fixe.'
+    trap: 'Hauteur : **Hug** presque toujours.'
+  - id: grilles-figma
+    front: 'Grilles Figma'
+    back: 'Mobile **390 px**, 4 col., marges 16. Desktop **1440 px**, 12 col., marges 120, contenu 1200.'
+  - id: variables-styles
+    front: 'Variables, styles, composants'
+    back: '**Variables** pour les valeurs, **styles** pour les ensembles (texte, ombres), **composants** pour ce qui se répète.'
+  - id: nommer-role
+    front: 'Nommer une variable'
+    back: 'Par le **rôle** : `couleur/primaire` → `--couleur-primaire`.'
+    trap: 'Nommer par la valeur (`bleu-500`).'
+  - id: composant-instance
+    front: 'Composant, instance, variante'
+    back: '**Composant** = modèle, **instance** = copie liée, **variante** = déclinaison (`type`, `etat`). Les propriétés deviennent des **props**.'
+    trap: 'Détacher une instance : elle ne suit plus le modèle.'
+  - id: etats-champ
+    front: "États minimum d'un champ"
+    back: 'Normal, **focus**, **erreur**, désactivé.'
+  - id: prototype-test
+    front: 'Tester un prototype'
+    back: "Sur **téléphone**, par **quelqu'un d'autre**."
+    trap: 'Un prototype ne montre jamais la latence ni les erreurs.'
+  - id: relais
+    front: 'Accessibilité dans la maquette'
+    back: 'Contraste **4,5:1** (texte), **3:1** (grand texte, composants), cibles **44 px**.'
+  - id: export
+    front: 'Que faut-il exporter ?'
+    back: "Seulement l'indispensable : **SVG** (icônes), **JPG** (photos, 2x max), bien nommés."

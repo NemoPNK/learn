@@ -5,6 +5,7 @@ import {
   courseListSchema,
   dashboardSchema,
   examResultSchema,
+  courseCardsSchema,
   courseSheetsSchema,
   examSchema,
   flashDeckSchema,
@@ -70,7 +71,12 @@ export const api = {
       body: JSON.stringify(body),
     }),
   reviews: () => apiFetch('/reviews/today', reviewQueueSchema),
-  sprint: () => apiFetch('/sprint', sprintSchema),
+  sprint: (opts?: { chapters: string[]; size: number }) =>
+    apiFetch(
+      opts ? `/sprint?chapters=${opts.chapters.join(',')}&size=${opts.size}` : '/sprint',
+      sprintSchema,
+    ),
+  cards: (c: string) => apiFetch(`/courses/${c}/cards`, courseCardsSchema),
   flash: () => apiFetch('/flash', flashDeckSchema),
   flashFeedback: (questionId: string, known: boolean) =>
     apiFetch(`/flash/${encodeURIComponent(questionId)}`, empty, {

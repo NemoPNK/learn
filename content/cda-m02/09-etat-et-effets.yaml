@@ -496,3 +496,44 @@ sheet: |
   ## Hook personnalisé
 
   `useX` : regroupe des hooks, **partage du code, pas l'état**. Renvoie ce dont l'écran a besoin. `useRef` : valeur ou élément sans rendu (`ref={champ}`, `champ.current?.focus()`).
+
+cards:
+  - id: photo
+    front: "L'état est une photo"
+    back: 'Pendant un rendu il ne change pas ; on le **remplace** par une nouvelle valeur.'
+    trap: "Muter l'état sur place : React ne voit rien."
+  - id: setter-fonction
+    front: "Nouvel état qui dépend de l'ancien"
+    back: '`setX((v) => v + 1)`.'
+  - id: immuable
+    front: "Ajouter, retirer, remplacer dans un tableau d'état"
+    back: '`[...l, x]` · `l.filter(…)` · `l.map(… ? { ...x, nom } : x)`.'
+    trap: '`push` ou `sort` modifient le tableau existant.'
+  - id: hooks-sommet
+    front: 'Où appeler un hook ?'
+    back: 'Au **sommet** du composant, jamais dans un `if`, une boucle ou après un `return`.'
+  - id: plus-bas-commun
+    front: 'Où vit un état partagé ?'
+    back: 'Au **plus bas niveau commun** : props descendent, callbacks remontent.'
+  - id: derive
+    front: 'Valeur calculable'
+    back: 'Ce qui se **calcule** depuis un état ou des props est une **constante**, pas un état.'
+  - id: effet
+    front: 'À quoi sert useEffect ?'
+    back: "**Synchroniser avec l'extérieur** (réseau, minuteur, navigateur)."
+    trap: 'Un clic se gère dans le gestionnaire, pas dans un effet.'
+  - id: deps
+    front: 'Tableau de dépendances'
+    back: 'Absent → chaque rendu. `[]` → montage. `[a, b]` → quand a ou b change.'
+  - id: nettoyage
+    front: "Nettoyage d'un effet"
+    back: 'La fonction renvoyée annule : `return () => c.abort()`.'
+  - id: strictmode
+    front: 'StrictMode en dev'
+    back: 'Monte → nettoie → remonte : révèle les effets sans nettoyage.'
+  - id: custom-hook
+    front: 'Hook personnalisé useX'
+    back: "Partage du **code**, **pas de l'état** : chaque appel a son propre état."
+  - id: useref
+    front: 'useRef'
+    back: 'Garde une valeur ou un **élément du DOM** sans provoquer de rendu (`champ.current?.focus()`).'

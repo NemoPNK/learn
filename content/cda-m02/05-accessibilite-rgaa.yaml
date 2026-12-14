@@ -361,3 +361,45 @@ sheet: |
   ## Auditer
 
   Outil auto (axe, Lighthouse, Accessibility Insights) **+ clavier + lecteur d'écran** (NVDA, VoiceOver). Un 100 Lighthouse ≠ accessible.
+
+cards:
+  - id: chiffre
+    front: 'Combien de personnes handicapées ?'
+    back: '**1 sur 7** chez les 15 ans et plus (7,6 millions), sans compter les situations passagères.'
+  - id: rgaa
+    front: 'RGAA 4.1.2'
+    back: '**106 critères**, **13 thématiques**. Le niveau **AA** est une **obligation légale**.'
+  - id: chaine-normes
+    front: 'WCAG, EN 301 549, RGAA'
+    back: '**WCAG** (W3C, A/AA/AAA) → **EN 301 549** (Europe) → **RGAA** (France).'
+  - id: loi
+    front: 'Sanction en France'
+    back: "Ordonnance 2023-859 : contrôle Arcom, jusqu'à **50 000 €**. L'**EAA** (28/06/2025) étend à une partie du privé."
+  - id: html-dabord
+    front: 'HTML ou ARIA ?'
+    back: "**HTML d'abord** : vrai bouton, vrai label, vrai titre. **ARIA en dernier recours**."
+    trap: "ARIA n'ajoute aucun comportement clavier."
+  - id: contraste
+    front: 'Contrastes minimum'
+    back: '**4,5:1** pour le texte, **3:1** pour le grand texte et les composants.'
+  - id: couleur-seule
+    front: 'Signaler une erreur'
+    back: 'Message **écrit** + `aria-describedby` + `aria-invalid`.'
+    trap: 'Jamais la couleur seule.'
+  - id: alt
+    front: 'Texte alternatif'
+    back: '`alt` utile si l''image informe, **`alt=""`** si décorative ; icône à côté d''un texte → `aria-hidden`.'
+  - id: clavier
+    front: 'Navigation au clavier'
+    back: 'Tout faisable au clavier, `:focus-visible`, ordre DOM = ordre de lecture.'
+    trap: 'Un `tabindex` positif.'
+  - id: live
+    front: 'Annoncer un message'
+    back: '`role="status"` (poli) ; `role="alert"` (immédiat, erreurs urgentes).'
+  - id: zoom
+    front: 'Zoom et reflow'
+    back: 'Zoom **200 %**, **320 px** sans défilement horizontal, `prefers-reduced-motion` respecté.'
+  - id: audit
+    front: 'Auditer'
+    back: "Outil auto (axe, Lighthouse) **+ clavier + lecteur d'écran** (NVDA, VoiceOver)."
+    trap: 'Un 100 Lighthouse ne veut pas dire accessible.'

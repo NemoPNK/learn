@@ -455,3 +455,43 @@ sheet: |
   - Erreurs **RFC 9457** : `type, title, status, detail, errors[]`.
   - **Docker** : image (figée) → conteneur (qui tourne). `-p machine:conteneur`, `--rm`.
   - **Bruno** : requêtes versionnées, `{{baseUrl}}`, `{{token}}`, `bru.setEnvVar`.
+
+cards:
+  - id: dns-http
+    front: "De l'URL à la page"
+    back: '**DNS** (nom → IP) → **TCP** (connexion) → **TLS** (chiffrement) → **HTTP** (requête/réponse) → rendu.'
+  - id: timing
+    front: "Où voir le coût de chaque étape d'une requête ?"
+    back: 'DevTools → Network → onglet **Timing** : DNS, connexion, SSL, attente serveur, téléchargement.'
+  - id: spa
+    front: 'MPA, SPA, hybride'
+    back: '**MPA** : une page HTML par URL. **SPA** : HTML vide + JS (app métier). **Hybride** : HTML serveur + hydratation (Next, Nuxt).'
+  - id: react-angular
+    front: 'React ou Angular ?'
+    back: '**React** = bibliothèque de vue, on choisit le reste. **Angular** = cadre complet, TypeScript obligatoire.'
+  - id: rest
+    front: 'Verbes REST'
+    back: 'GET lit, POST crée, PUT/PATCH modifient, DELETE supprime. Ressources **au pluriel** : `/salles/7`.'
+  - id: codes-2xx
+    front: '200 / 201'
+    back: 'Afficher / confirmer la création.'
+  - id: code-400
+    front: '400'
+    back: 'Erreurs de saisie : les afficher **sous les champs**.'
+  - id: code-401-403
+    front: '401 ou 403 ?'
+    back: "**401** : pas connecté → page de connexion. **403** : connecté mais **pas le droit** → masquer l'action, expliquer."
+    trap: 'Confondre les deux : un 403 ne déconnecte pas.'
+  - id: code-409
+    front: '409'
+    back: '**Conflit** (déjà réservé, doublon) : expliquer le conflit avec le `detail`.'
+  - id: openapi
+    front: 'OpenAPI, Swagger, Bruno'
+    back: "**OpenAPI** décrit le contrat, **Swagger UI** l'affiche et le teste, **Bruno** versionne et rejoue les requêtes."
+  - id: bearer
+    front: 'Envoyer un JWT'
+    back: 'En-tête `Authorization: Bearer <jeton>`.'
+    trap: 'Écrire « Bearer Bearer » en collant le jeton déjà préfixé.'
+  - id: rfc9457
+    front: "Format d'erreur RFC 9457"
+    back: '`type`, `title`, `status`, `detail`, `errors[]` (problem+json).'

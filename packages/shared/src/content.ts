@@ -78,6 +78,15 @@ export const exerciseSchema = z.object({
   solution: md,
 });
 
+/** Carte de révision : une notion au recto, le point clé (et le piège) au verso. */
+export const cardSchema = z.object({
+  id: slug,
+  front: z.string().min(1).max(120),
+  back: md,
+  trap: md.optional(),
+});
+export type Card = z.infer<typeof cardSchema>;
+
 export const chapterSchema = z.object({
   slug,
   number: z.number().int().min(1),
@@ -87,6 +96,10 @@ export const chapterSchema = z.object({
   exercises: z.array(exerciseSchema).default([]),
   quiz: z.array(questionSchema).min(1),
   sheet: md,
+  cards: z
+    .array(cardSchema)
+    .default([])
+    .refine((c) => new Set(c.map((x) => x.id)).size === c.length, 'Identifiant de carte en double'),
 });
 
 export const courseSchema = z.object({

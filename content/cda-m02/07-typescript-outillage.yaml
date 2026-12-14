@@ -549,3 +549,42 @@ sheet: |
   | `typecheck` | `lint` | `format` |
 
   Lire une erreur : `fichier(ligne,col): TSxxxx message` → **la première d'abord**. `npm run verifier` vert, ou rien ne part.
+
+cards:
+  - id: efface
+    front: "Que devient TypeScript à l'exécution ?"
+    back: "Il **vérifie à la compilation puis s'efface** : le navigateur n'exécute que du JS."
+  - id: tsc-vite
+    front: 'tsc ou Vite ?'
+    back: '`tsc` **vérifie** (sans écrire), Vite **efface** les types (sans vérifier) : `build` = `tsc -b && vite build`.'
+  - id: frontieres
+    front: 'Où annoter ?'
+    back: '**Aux frontières** : paramètres, données reçues, `[]` et `null` initiaux. Inférence ailleurs.'
+  - id: union-litteraux
+    front: 'Typer un statut'
+    back: "**Union de littéraux** : `'EN_ATTENTE' | 'VALIDEE'` (pas d'`enum`)."
+  - id: absent
+    front: 'Valeur absente ou facultative'
+    back: 'Absente : **`T | null`**. Facultative : **`?`**.'
+  - id: any-unknown
+    front: 'any ou unknown ?'
+    back: '`any` **éteint** le compilateur (interdit). `unknown` **oblige à vérifier** (JSON reçu, `catch`).'
+    trap: '`as` est une promesse sans preuve : à éviter.'
+  - id: narrowing
+    front: 'Narrowing'
+    back: 'Affiner un type : `typeof`, `in`, `instanceof`, test de vérité, discriminant (`switch (e.etat)`).'
+  - id: type-interface
+    front: 'type ou interface ?'
+    back: '**`type` partout**, `interface` quand on **étend**.'
+  - id: utilitaires
+    front: 'Types utilitaires'
+    back: "`Omit<T,'id'>` (POST), `Pick`, `Partial` (PATCH), `Record<Statut,string>`."
+  - id: generique
+    front: 'Générique'
+    back: '`Page<T>`, `requete<T>(): Promise<T>` : un type paramétré pour ne rien recopier.'
+  - id: outils
+    front: 'tsc, ESLint, Prettier'
+    back: '**tsc vérifie, ESLint signale, Prettier formate.** Rien ne part sans `npm run verifier` au vert.'
+  - id: erreur-ts
+    front: '14 erreurs tsc : par où commencer ?'
+    back: 'Par la **première** : les suivantes en découlent souvent.'
