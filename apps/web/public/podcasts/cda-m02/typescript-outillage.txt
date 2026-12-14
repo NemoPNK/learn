@@ -1,0 +1,28 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre sept : TypeScript et l'outillage. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+Le principe d'abord. TypeScript, c'est du JavaScript, plus des types. Tout JavaScript valide est du TypeScript valide : les types sont le seul ajout. Ils sont vérifiés à la compilation, puis effacés. Pourquoi c'est utile ? Une erreur trouvée par le compilateur coûte une seconde. La même erreur trouvée par un utilisateur coûte un ticket.
+
+Question. Dans un projet Vite, qui vérifie les types : tsc ou Vite ?
+... tsc vérifie les types, mais n'écrit pas de JavaScript. Vite, lui, efface les types sans les vérifier. Il faut donc les deux, et c'est pour ça que le script build enchaîne tsc, puis vite build.
+Côté versions : TypeScript six, strict par défaut, et TypeScript sept, avec un compilateur réécrit en Go. Et attention : Node vingt-quatre sait exécuter des fichiers TypeScript en effaçant les types, mais sans les vérifier. tsc reste nécessaire.
+
+Passons à la façon de typer. La règle : laisser le compilateur deviner à l'intérieur, et annoter aux frontières. On laisse l'inférence faire quand la valeur de départ suffit. On annote les paramètres de fonction, les données reçues de l'extérieur, et les valeurs de départ qui disent trop peu, comme un tableau vide ou null.
+Les types de base : string, number, boolean, null et undefined. Il n'y a pas de type entier : tout nombre est un number. Un objet se décrit avec type, et un point d'interrogation marque un champ facultatif. Une valeur qui peut manquer s'écrit avec une barre, puis null. Et pour un statut, on utilise une union de chaînes, par exemple « en attente », barre, « validée ». Pas d'enum.
+
+Le narrowing, maintenant : c'est réduire une union. Chaque test réduit le type à l'intérieur du bloc qu'il protège. typeof, pour tester si c'est un nombre ou une chaîne. Un simple if, qui élimine null et undefined. in, pour tester si une propriété existe. instanceof, pour tester si c'est une Error. Et le switch sur un champ discriminant, par exemple l'état d'un écran : chargement, erreur ou prêt. C'est l'union discriminée, parfaite pour les états d'un écran.
+
+Quatre mots à bien distinguer. any éteint complètement le compilateur : c'est interdit. unknown, au contraire, l'oblige à vérifier avant tout usage : c'est parfait pour une réponse d'API ou une erreur dans un catch. as, c'est une promesse faite au compilateur, sans preuve : à utiliser rarement, et jamais pour faire taire une erreur. Et satisfies vérifie qu'une valeur respecte un type, sans perdre son type précis.
+
+Question. type ou interface : lequel utiliser ?
+... La règle du module : type partout, interface seulement quand on veut étendre. Pour une union, seul type fonctionne. Et une interface du même nom fusionne, ce qui sert par exemple à compléter les variables d'environnement de Vite.
+
+Pour réutiliser sans recopier, il y a les génériques, comme une page de T, et les utility types. Omit, pour tout garder sauf un champ : idéal pour le corps d'un POST, sans l'identifiant. Pick, pour ne garder que quelques champs. Partial, pour tout rendre facultatif, utile pour une modification partielle. Record, pour une table avec une clé par statut. Et ReturnType, pour réutiliser le type de retour d'une fonction. Avantage : un type dérivé suit l'original. Si l'original change, le dérivé change avec.
+Et pour typer une API depuis le Swagger : integer devient number, un enum devient une union, un champ nullable devient « barre null », et un champ non requis prend un point d'interrogation.
+
+Dernière partie : l'outillage. Trois outils, trois rôles. tsc vérifie les types : c'est le script typecheck. ESLint signale les mauvaises habitudes, comme any, le double égal, ou un catch vide : c'est le script lint. Et Prettier formate le code, sans juger : guillemets simples, points-virgules, largeur de cent caractères, et plus personne n'en parle.
+Lire une erreur dans le terminal : on a le fichier, la ligne et la colonne, puis un code qui commence par TS, qu'on peut chercher tel quel sur le web, puis un message qui nomme le type réel. Le conseil d'or : lis la première erreur d'abord, les suivantes en découlent souvent. Et dans VS Code, survole une variable pour voir son type : c'est le premier geste devant une erreur.
+Enfin, les scripts du projet : dev pendant que tu codes, typecheck et lint avant un commit, format à l'enregistrement, et build pour livrer. Le script vérifier enchaîne les trois contrôles. Vert, ou rien ne part.
+
+On récapitule. TypeScript ajoute des types, vérifiés puis effacés. tsc vérifie, Vite efface. Inférence à l'intérieur, annotation aux frontières. Des unions plutôt que des enum. any interdit, unknown pour ce qui vient de l'extérieur. type partout, interface pour étendre. Omit, Pick, Partial, Record. Et trois outils : tsc vérifie, ESLint signale, Prettier formate.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

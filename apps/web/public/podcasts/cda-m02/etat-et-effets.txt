@@ -1,0 +1,30 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre neuf : l'état et les effets. C'est ce qui donne vie à un écran React. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+On commence par useState. Un hook, c'est une fonction dont le nom commence par use, et qu'on appelle tout en haut du composant. Jamais dans une condition, jamais dans une boucle. Pourquoi l'état ? Parce qu'une variable ordinaire serait remise à zéro à chaque rendu. Seul l'état survit. Le cycle est toujours le même : un événement, puis on appelle la fonction set, puis React refait le rendu, puis l'écran change. Tu n'écris jamais directement dans la page.
+Retiens cette image : l'état est une photo. Pendant un rendu, il ne bouge pas.
+
+Question. Tu appelles trois fois de suite setPlaces, places plus un. Combien de places en plus ?
+... Une seule ! Parce que les trois appels lisent la même photo. Si la nouvelle valeur dépend de l'ancienne, passe une fonction : setPlaces, p flèche p plus un. Là, trois appels donnent bien trois.
+
+Règle d'or : ne jamais muter. React compare les références : un tableau modifié sur place passe inaperçu, et l'écran ne se met pas à jour. Donc pour ajouter, on utilise le spread, pas push. Pour retirer, filter, pas splice. Pour remplacer un élément, map. Pour changer un champ d'un objet, on copie l'objet avec le spread. Et pour trier, toSorted, pas sort.
+Un objet ou plusieurs états ? Si les valeurs sont indépendantes, plusieurs useState. Si elles changent ensemble, comme les critères d'un filtre, un seul objet, remplacé en entier, et bien plat.
+
+Deuxième idée : remonter l'état. Deux composants frères qui partagent une valeur ne peuvent pas se parler directement. L'état vit donc chez leur parent commun. Les données descendent par les props. Les changements remontent par des callbacks.
+Et pour savoir où mettre une valeur, pose-toi la question. Elle vient du parent ? C'est une prop. Elle change à cause de l'utilisateur ou du réseau ? C'est un état. Elle sert à deux frères ? Un état chez le parent. Elle se calcule à partir d'autre chose ? Une simple constante, calculée au rendu. Elle ne change pas l'écran, comme un minuteur ou un élément de la page ? Une ref. Et elle se lit dans l'adresse ? Alors c'est l'URL.
+Un piège : stocke l'identifiant, pas la copie. Si tu mets un objet reçu en prop dans un useState, il n'est lu qu'au premier rendu, et ne suit plus le parent ensuite.
+
+Passons à useEffect. Un effet synchronise ton composant avec quelque chose d'extérieur à React. Le réseau, pour charger des données. Le temps, avec un minuteur. Le navigateur, comme le titre de l'onglet. Ce n'est pas un effet : répondre à un clic, ça va dans un gestionnaire d'événement ; calculer une valeur, c'est une constante.
+
+Le tableau de dépendances. Sans tableau, l'effet tourne après chaque rendu : c'est presque toujours une erreur. Avec un tableau vide, il tourne au montage, et son nettoyage au démontage. Avec des valeurs dedans, il tourne au montage puis chaque fois qu'une d'elles change. La règle : toute valeur du composant lue dans l'effet doit figurer dans le tableau.
+
+Question. En développement, tu vois deux fois « connexion ouverte » dans la console, et aucune fois « fermée ». Qu'est-ce que ça veut dire ?
+... Il manque un nettoyage. En développement, le StrictMode monte, nettoie, puis remonte chaque effet, justement pour vérifier que le nettoyage est complet. Un effet doit renvoyer une fonction qui défait ce qu'il a fait : fermer la connexion, arrêter le minuteur, ou annuler la requête avec un AbortController.
+
+Les erreurs classiques avec les effets. Appeler set dans un effet sans tableau : boucle infinie, la page se fige. Utiliser un effet pour calculer un état dérivé : un rendu en trop et deux vérités. Mettre un objet recréé à chaque rendu dans les dépendances : une requête à chaque rendu. Oublier l'annulation : une réponse lente écrase la plus récente. Écrire useEffect avec une fonction async directement : TypeScript refuse, il faut mettre l'async à l'intérieur. Et tout mettre dans un seul effet : au moindre changement, tout repart. Un effet par synchronisation.
+Pour le chargement de données, on utilise une union à trois états : chargement, erreur, prêt. Et attention, une liste vide, ce n'est pas une erreur.
+
+Dernière notion : le hook personnalisé. C'est une fonction qui commence par use et qui regroupe d'autres hooks. Il partage du code, pas de l'état : deux composants qui appellent useSalles font chacun leur requête. Il renvoie ce dont l'écran a besoin, et le composant n'a plus besoin de connaître fetch ni AbortController.
+
+On récapitule. useState en haut du composant, jamais dans un if. L'état est une photo : si ça dépend de l'ancienne valeur, passe une fonction. On ne mute jamais. On remonte l'état chez le parent commun, et on calcule plutôt que stocker. useEffect, seulement pour l'extérieur, avec toutes ses dépendances et un nettoyage. Et un hook personnalisé pour ranger tout ça.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

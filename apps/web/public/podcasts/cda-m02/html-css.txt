@@ -1,0 +1,32 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre quatre : HTML5 sémantique et CSS moderne. L'idée de fond tient en une phrase : le HTML dit ce que sont les choses, le CSS dit à quoi elles ressemblent. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+On commence par le HTML. Chaque région de la page a sa balise. Header pour l'en-tête, avec le logo et la connexion. Nav pour un bloc de liens de navigation. Main pour le contenu principal, et il n'y en a qu'un seul par page. Section pour une partie thématique, avec son titre. Article pour un contenu autonome, comme une carte de salle. Aside pour un contenu annexe. Et footer pour le pied de page. Les div et les span restent utiles, mais ce sont des boîtes sans sens, juste pour la mise en page.
+
+Pour les titres : un seul h1 par page, puis des h2 et des h3, sans sauter de niveau. Et le niveau dépend de la place dans le plan, jamais de la taille à l'écran. Une suite d'éléments du même type, c'est une liste : u l pour une liste simple, o l quand l'ordre compte.
+
+Question. Quelle est la différence entre un lien et un bouton ?
+... Un lien emmène ailleurs. Un bouton agit sur la page. On n'utilise jamais l'un à la place de l'autre.
+
+Quelques réflexes en plus. Une image a toujours un attribut alt, vide si elle est décorative, ainsi qu'une largeur et une hauteur, et le chargement différé quand elle est loin en bas. Un champ de formulaire a un label relié à son identifiant, un nom, un type, et l'autocomplétion.
+Le navigateur transforme ton HTML en un arbre d'objets : le DOM. Le CSS cible ses nœuds, JavaScript les crée et les modifie. Si une balise est mal fermée, le navigateur devine l'arbre à ta place, et ce n'est jamais bon signe.
+
+Passons au CSS. Le sélecteur du quotidien, c'est la classe, neuf fois sur dix. Ensuite, trois règles du jeu. La cascade : à égalité, c'est la dernière règle qui gagne. La spécificité : un identifiant l'emporte sur une classe, qui l'emporte sur une balise. Et l'héritage : la couleur et la police passent aux enfants, mais pas les marges ni les bordures. Du coup, la police se règle une seule fois, sur le body.
+La règle de la maison : des classes, jamais d'identifiant pour styler, jamais de point d'exclamation important, et jamais d'attribut style dans le HTML.
+
+Le modèle de boîte : chaque élément est une boîte, avec, de l'intérieur vers l'extérieur, le contenu, le padding, la bordure, puis la marge. Avec box-sizing border-box, le padding et la bordure sont inclus dans la largeur, et les tailles deviennent prévisibles.
+Les unités. Le rem, relatif à la police de base, pour les textes et les espaces. Le pixel, fixe, pour les bordures, les rayons et les ombres. Le pourcentage, relatif au parent. Et le fr, une part de l'espace libre, dans Grid.
+
+Question. Pourquoi préférer le rem au pixel pour la taille des textes ?
+... Parce que le rem suit la taille de police choisie par l'utilisateur dans son navigateur. Le pixel, lui, ne bouge pas. C'est une question d'accessibilité.
+
+Maintenant, la mise en page. Flexbox travaille sur un seul axe : une ligne ou une colonne. Grid travaille sur deux axes à la fois : des lignes et des colonnes. Un exemple classique pour une grille de cartes : repeat, auto-fill, minmax seize rem, un fr. Les cartes se rangent toutes seules selon la place.
+Le positionnement, avec position, c'est l'exception. Relative sert de repère. Absolute se place par rapport à ce repère. Sticky suit le défilement puis se colle. Et fixed reste collé à la fenêtre, avec prudence sur mobile.
+
+Le mobile-first, en CSS : on écrit d'abord pour le petit écran, puis chaque media query, en min-width, ajoute quelque chose. Jamais de max-width. Et les points de rupture viennent du contenu, pas d'une liste d'appareils, et s'écrivent en rem.
+Les variables de Figma deviennent des propriétés personnalisées, déclarées dans la racine du document : tiret tiret couleur tiret primaire, par exemple. On peut même prévoir une valeur de secours.
+
+Dernier point : organiser son CSS. Un fichier par composant. Et une convention de nommage, le BEM allégé : un bloc, comme carte-salle ; un élément, avec deux tirets bas, comme carte-salle, tiret bas tiret bas, titre ; et un modificateur, avec deux tirets, comme bouton, tiret tiret, secondaire. Interdites, les classes d'apparence comme « bleu ». Et pour les transitions : sobres, autour de deux dixièmes de seconde, et seulement si l'utilisateur n'a pas demandé à réduire les animations.
+
+On récapitule. Des balises qui ont un sens, un seul main, un seul h1. Un lien emmène, un bouton agit. Identifiant, classe, balise : c'est l'ordre de spécificité. Rem pour les textes, pixel pour les bordures. Flexbox pour un axe, Grid pour deux. Mobile-first en min-width. Et du BEM allégé, sans important ni style en ligne.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

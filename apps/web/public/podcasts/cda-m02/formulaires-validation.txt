@@ -1,0 +1,30 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre dix : les formulaires et la validation. Le but : un formulaire fiable, et accessible. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+Premier réflexe : savoir ce qu'on lit dans un champ. Presque tout est une chaîne de caractères. Le texte, bien sûr, mais aussi un champ nombre, une date, au format année, mois, jour, ou une heure. La seule exception, c'est la case à cocher : on lit checked, qui est un booléen. Et pour un code postal, ce n'est pas un nombre : on utilise un champ texte, avec un clavier numérique sur mobile.
+
+Deux façons de gérer un champ. Le champ contrôlé : React tient la valeur dans un état, avec value et onChange. Souvent un seul objet pour tout le formulaire, qu'on copie en changeant le bon champ. Et le champ non contrôlé : le navigateur garde la valeur, et on lit tout d'un coup à l'envoi, avec FormData.
+
+Passons à l'accessibilité, essentielle dans un formulaire. Chaque champ a une vraie étiquette, un label, reliée à lui. Un simple texte d'exemple dans le champ ne suffit pas. L'aide et le message d'erreur sont reliés au champ avec aria-describedby. Le champ en erreur porte aria-invalid. Et l'erreur est écrite en texte, jamais signalée par la seule couleur.
+Pour créer tous ces identifiants, on utilise useId : un identifiant unique par composant, auquel on ajoute des suffixes, comme tiret aide ou tiret erreur. Mais jamais pour les key d'une liste : celles-là viennent des données.
+
+Question. L'utilisateur envoie le formulaire et il y a trois erreurs. Que doit faire l'interface ?
+... Deux choses. Afficher un résumé des erreurs, avec le rôle alert, pour qu'elles soient toutes annoncées d'un coup, chaque ligne étant un lien vers le champ. Et placer le focus sur le premier champ en erreur.
+
+Un bon message d'erreur dit quoi faire. « Invalide », c'est inutile. « Le mot de passe doit contenir au moins huit caractères », c'est utile. Le message nomme la règle et la valeur attendue. Par exemple : « quatre-vingt-quinze participants : la salle accueille quatre-vingts personnes au maximum ».
+Et un détail : le bouton d'envoi est désactivé seulement pendant l'envoi, pas avant.
+
+Maintenant, Zod, pour décrire les règles. On écrit un schéma : un objet, avec pour chaque champ son type et ses règles. Une chaîne nettoyée des espaces, d'au moins cinq caractères. Un nombre converti depuis le texte avec coerce, entier, au moins un. Une date au bon format. Une case qui doit valoir vrai. Et pour une règle qui touche deux champs, comme « la fin après le début », on ajoute refine, en indiquant le champ où afficher l'erreur. Bonus : z point infer fabrique le type TypeScript à partir du schéma.
+Ensuite, safeParse vérifie les valeurs sans lever d'exception. Et z point flattenError range les messages par champ.
+
+Question. La case « j'accepte » n'est pas cochée, et l'heure de fin est avant l'heure de début. Pourquoi l'erreur sur l'heure n'apparaît-elle pas ?
+... Parce que refine n'est pas exécuté si un champ échoue déjà sur son type. L'erreur sur l'heure n'apparaîtra qu'une fois la case cochée. Il existe une option, when, pour forcer son exécution.
+Et une bonne habitude : ranger les schémas dans leur propre dossier, comme des fonctions pures qu'on peut tester.
+
+Client ou serveur ? La validation côté client, c'est du confort : elle peut être contournée. La validation côté serveur, c'est la vérité. Il faut donc afficher chaque réponse de l'API au bon endroit. Deux cent un, créé : un message de succès, avec le rôle status, et on vide le formulaire. Quatre cents : chaque erreur renvoyée par le serveur sur son champ, plus le résumé et le focus. Quatre cent neuf, conflit : si c'est l'e-mail déjà pris, le message va sur le champ e-mail ; si c'est le créneau déjà pris, une alerte générale avec le détail envoyé par le serveur, affiché tel quel. Et pour un cinq cents ou une panne réseau : un message général, et surtout, on garde les valeurs saisies.
+L'envoi suit quatre états : inactif, envoi, succès, erreur. Et on affiche l'erreur d'un champ quand il a été touché, ou quand le formulaire a été soumis. Pas pendant que la personne tape sa première lettre.
+
+Pour aller plus loin : React Hook Form, avec zodResolver, reprend le même schéma et fait moins de rendus. À adopter sur un gros formulaire, une fois que tu as compris ce qu'il cache.
+
+On récapitule. Tout est une chaîne, sauf checked. Un label pour chaque champ, des erreurs en texte, reliées avec aria-describedby. Après un envoi refusé : résumé et focus. Un message dit la règle et la valeur attendue. Zod décrit les règles, safeParse les vérifie. Le client, c'est le confort ; le serveur, c'est la vérité. Et chaque réponse, deux cent un, quatre cents, quatre cent neuf, cinq cents, a sa place.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

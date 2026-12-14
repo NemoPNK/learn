@@ -1,0 +1,34 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre un : concevoir avant de coder. En cinq minutes, on revoit l'essentiel. Et de temps en temps, je te pose une question : mets sur pause si tu veux, et réponds dans ta tête avant d'écouter la suite.
+
+On commence par une idée simple. L'expérience utilisateur, ce n'est pas juste un écran. Elle naît de la rencontre de trois choses : le produit, ce que tu conçois ; l'interaction, ce que l'utilisateur en fait ; et l'émotion, ce qu'il en garde. Agacement, ou satisfaction. C'est d'ailleurs comme ça que la norme ISO neuf-deux-quatre-un la définit : les perceptions et les réactions liées à l'usage.
+
+De là vient une distinction à bien retenir : UX et UI. L'UX, c'est l'expérience. Elle répond à la question : qui utilise, et pour faire quoi ? On y parle de parcours, d'étapes, de freins. L'UI, c'est l'interface. Elle répond à : à quoi ça ressemble ? Couleurs, polices, espacements, composants. Retiens cette phrase : une belle interface sur un parcours raté, ça reste un échec.
+
+Petite question. Choisir la couleur des boutons, c'est de l'UX ou de l'UI ?
+... C'est de l'UI. Décider des étapes pour réserver une salle, en revanche, c'est de l'UX.
+
+Passons aux sept critères d'une bonne expérience. Un produit doit être utile, utilisable, désirable, trouvable, accessible, crédible, et avoir de la valeur pour l'organisation. Pour t'en souvenir : U, U, D, T, A, C, V. Prenons l'exemple d'Agora, l'appli de réservation de salles. Utile : réserver sans se déplacer en mairie. Accessible : de bons contrastes, le clavier, des cibles assez grandes. Et crédible : on affiche le statut de chaque demande et on annonce un délai de quarante-huit heures. Montrer où en est la demande, ça inspire confiance.
+
+Ensuite, quatre règles d'ergonomie, qu'on retrouve en observant ce qui agace. Un : l'action principale dit ce qu'elle fait. Un bouton qui affiche « Non » pour valider, c'est un piège. On écrit plutôt « Envoyer ma demande ». Deux : un lien ressemble à un lien. Trois : les consignes sont lisibles avant la saisie. Les règles d'un mot de passe, on les montre avant que la personne tape, pas au survol, puisque le survol n'existe pas sur téléphone. Et quatre : l'utilisateur garde la main. Pas de minuteur ni de fenêtres qui surgissent pour mettre la pression.
+
+Maintenant, la démarche en cinq étapes. Chaque étape répond à une question et produit un livrable court.
+Un, le cadrage : pour qui, pour quoi ? On en tire une fiche d'une page.
+Deux, l'exploration : qui sont les utilisateurs ? On construit un persona et un parcours.
+Trois, l'idéation : quelles solutions ? On esquisse huit écrans en quelques minutes, sur une feuille pliée en huit. La première idée est rarement la meilleure.
+Quatre, la conception : quel écran ? Zoning, puis wireframe, puis prototype.
+Et cinq, la validation : est-ce que ça marche ? On teste avec cinq personnes.
+
+Arrêtons-nous sur le persona. C'est un utilisateur type, nommé et concret, construit à partir de vrais entretiens. Il évite de concevoir pour un « tout le monde » flou. Par exemple : Martine, cinquante-huit ans, trésorière bénévole d'une association. Elle réserve trois fois par an, sur son téléphone, souvent pressée. Sa phrase : « Je veux juste savoir si c'est libre. »
+Le parcours, lui, suit Martine pas à pas : les étapes, ses actions, ses freins, ses émotions, et les idées pour l'interface. Le creux de la courbe d'émotion, c'est là que l'interface doit faire le plus d'efforts. Pour Martine, c'est l'attente de la réponse. D'où l'idée d'afficher le statut et le délai.
+
+Question. Selon Jakob Nielsen, combien de testeurs suffisent pour révéler l'essentiel des problèmes ?
+... Cinq. Avec cinq personnes, on fait apparaître environ quatre-vingt-cinq pour cent des problèmes. On corrige, puis on reteste avec cinq autres. Et pendant le test, on donne une tâche précise, pas une visite guidée. On observe, sans aider.
+
+Dernière partie : dessiner l'écran. D'abord, l'ordre des livrables. Le zoning, ce sont des blocs gris et leur ordre : il sert à décider la hiérarchie. Le wireframe place les vrais éléments, mais sans couleur. Le prototype relie les écrans et se clique, pour tester un parcours complet. La règle d'or : la structure d'abord, la couleur ensuite.
+Trois principes pour finir. Le mobile-first : on part d'un écran étroit, trois cent soixante à trois cent quatre-vingt-dix pixels, une seule colonne, l'essentiel en haut. Le desktop ajoute, il ne retire rien. La hiérarchie visuelle : un titre principal, et une seule action principale visible. Et la grille : en général quatre colonnes sur mobile, douze sur ordinateur.
+
+Et attention aux pièges classiques : dessiner l'écran d'ordinateur en premier, mettre des couleurs dès le zoning, ou faire un parcours sans freins, donc sans idées pour l'interface.
+
+On récapitule. L'UX, c'est le parcours ; l'UI, c'est l'apparence. Sept critères : U, U, D, T, A, C, V. Cinq étapes : cadrage, exploration, idéation, conception, validation. Cinq testeurs pour quatre-vingt-cinq pour cent des problèmes. Et toujours : la structure d'abord, la couleur ensuite.
+
+C'est tout pour ce chapitre. Pour vérifier que c'est bien ancré, enchaîne avec le quiz dans l'app. À bientôt !

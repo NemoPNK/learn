@@ -1,0 +1,28 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre douze : l'authentification et l'état global. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+On commence par le flux de connexion, en trois temps. Un : l'application envoie un POST sur la route de connexion, et le serveur renvoie un jeton. Deux : chaque appel suivant présente ce jeton, dans l'en-tête Authorization, après le mot Bearer. Le serveur, lui, ne garde aucun souvenir : il est sans état. Et trois : si le serveur répond quatre cent un, ça veut dire que le jeton ne vaut plus rien, et il faut se reconnecter.
+
+Ce jeton, c'est souvent un JWT, en trois parties séparées par des points. L'en-tête, qui indique l'algorithme. La charge utile, avec qui est l'utilisateur, son rôle, la date d'émission et la date d'expiration. Et la signature, calculée avec un secret que seul le serveur connaît : le client ne peut pas la refaire.
+
+Question. Est-ce que le contenu d'un JWT est secret ?
+... Non ! La charge utile est simplement encodée, pas chiffrée : tout le monde peut la lire. Le client la lit pour afficher, par exemple le nom de l'utilisateur. Mais c'est le serveur qui vérifie la signature pour décider. Donc on n'y met jamais de donnée sensible.
+
+Où garder le jeton dans le navigateur ? Quatre options. En mémoire : sûr, mais perdu à chaque rechargement de la page. Dans le sessionStorage : il survit au rechargement mais pas à la fermeture de l'onglet, et un script malveillant peut le lire. C'est le choix du module. Dans le localStorage : il survit à tout, et un script malveillant peut le lire durablement. À éviter. Et le meilleur, quand le serveur le permet : un cookie HttpOnly, que JavaScript ne peut pas lire du tout, protégé avec l'option SameSite. C'est d'ailleurs ce qu'utilise l'application Learn.
+Mais attention : la vraie défense, c'est d'empêcher le script malveillant d'entrer. Le JSX échappe le texte, on ajoute une politique de sécurité du contenu, et on limite les dépendances.
+
+Chaque code d'erreur a sa réponse. Quatre cent un : on déconnecte, et on va sur la page de connexion. Quatre cent trois : le rôle est insuffisant, on affiche le message, mais on reste connecté. Quatre cent neuf : une règle métier est violée, on affiche le détail près du bouton. Quatre cents : on affiche les erreurs sous les champs. Pour attraper tous les quatre cent un au même endroit, on les écoute dans le cache de TanStack Query, pour les requêtes comme pour les mutations.
+
+Question. Que doit effacer une vraie déconnexion ?
+... Trois choses. Le jeton. L'état de l'utilisateur dans l'application. Et le cache des données personnelles. Sinon, la personne suivante verrait les données de la précédente. Une astuce : préfixer toutes les clés personnelles par « perso ». Le nettoyage tient alors en une ligne, et les données publiques restent en cache.
+
+Les routes protégées, maintenant. Un composant garde l'entrée. D'abord, il attend la vérification de la session. Si la personne n'est pas connectée, il la redirige vers la page de connexion, en notant la page qu'elle voulait voir. Ensuite, il vérifie le rôle. Et si tout va bien, il affiche la page. Après la connexion, on renvoie l'utilisateur là où il voulait aller.
+Mais retiens bien : masquer un bouton ou garder une route côté client, c'est du confort. C'est le serveur qui décide, en répondant quatre cent trois.
+
+Passons à l'état global, avec Context et useReducer. On crée un contexte, et un petit hook, useAuth, qui le lit et lève une erreur s'il est utilisé en dehors de son fournisseur. L'état de connexion est géré par un reducer : une fonction pure, qui reçoit l'état et une action, et renvoie le nouvel état. Les actions sont décrites par une union, comme « connecté » ou « déconnecté ».
+Quand Context suffit-il ? Chaque changement de valeur redessine tous ceux qui la lisent. Donc Context est parfait pour un état rare : l'utilisateur connecté, le thème, la langue, un petit panier. Lu partout, modifié rarement. Pour un état qui change beaucoup, on découpe en plusieurs contextes, on utilise useMemo, ou on passe à un store comme Zustand.
+
+Pour finir, la carte des états : où ranger chaque donnée ? En local, avec useState : un champ en cours de saisie, un menu ouvert. En global, avec Context : l'utilisateur connecté, le panier, le thème. Côté serveur, avec TanStack Query : les salles, les demandes. Et dans l'URL : les filtres et le numéro de page. La question à se poser : qui en est propriétaire, et qui d'autre en a besoin ? Le plus bas possible. Et en cas de doute, commence en local.
+
+On récapitule. Connexion, jeton, Bearer à chaque appel, quatre cent un pour se reconnecter. Un JWT se lit, mais seul le serveur le vérifie. Le cookie HttpOnly, c'est le meilleur stockage. Quatre cent un : on déconnecte ; quatre cent trois : on reste connecté. Une déconnexion efface le jeton, l'état et le cache perso. Le client protège pour le confort, le serveur décide. Context pour un état rare. Et chaque donnée à sa place : local, global, serveur, ou URL.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

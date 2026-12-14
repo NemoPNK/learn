@@ -1,0 +1,30 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre six : JavaScript moderne. Le JavaScript que React utilise partout. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+D'abord, où tourne JavaScript ? À deux endroits. Dans le navigateur, où il a accès à la page, aux événements et à fetch, mais pas librement au disque. Et dans Node, le même moteur sorti du navigateur, qui fait tourner le backend et tes outils. La norme s'appelle ECMAScript, avec une nouvelle édition chaque année. Pour démarrer un projet, on utilise Vite : npm run dev pour développer, npm run build pour produire le dossier final. Et le code se découpe en modules, avec export d'un côté et import de l'autre.
+
+Passons à la syntaxe. Pour déclarer : const par défaut, let seulement si tu dois réaffecter, et jamais var. Attention, const empêche de réaffecter la variable, mais ne gèle pas l'objet : on peut encore modifier son contenu.
+Les fonctions fléchées s'écrivent avec une flèche, et renvoient directement leur résultat quand elles tiennent sur une ligne. Le destructuring permet de sortir des valeurs d'un objet ou d'un tableau en une fois, avec des valeurs par défaut. Tu le verras partout dans React, pour lire les props. Le spread, les trois petits points, copie un tableau ou un objet en ajoutant quelque chose. Et le rest, les mêmes trois points, récupère « tout le reste ».
+
+Deux opérateurs très utiles. Le point d'interrogation point, le chaînage optionnel, lit une propriété sans planter si la valeur au-dessus n'existe pas : on obtient undefined au lieu d'une erreur. Et le double point d'interrogation donne une valeur de repli.
+
+Question piège. La taille vaut zéro. Que donne « taille, double point d'interrogation, douze » ? Et « taille, double barre, douze » ?
+... Avec le double point d'interrogation, on garde zéro, parce qu'il ne remplace que null et undefined. Avec la double barre, on obtient douze, parce que zéro est considéré comme faux. C'est un piège classique.
+
+Les méthodes de tableau, maintenant. Elles renvoient toutes un nouveau résultat, sans toucher au tableau d'origine. filter garde ce qui convient. map transforme chaque élément, et garde la même longueur. find renvoie le premier élément trouvé, ou undefined. some vérifie si au moins un élément convient, every si tous conviennent. Et reduce réduit tout le tableau à une seule valeur, comme un total.
+Et une règle d'or : copier plutôt que muter. Push modifie le tableau sur place. Le spread en crée un nouveau. Pourquoi c'est important ? Parce que React compare les références : s'il voit le même tableau, il ne redessine pas l'écran. Une mutation passe donc inaperçue.
+
+Le DOM, ensuite. On crée un élément avec createElement, on remplit son texte avec textContent, et on l'ajoute avec append. Jamais innerHTML avec des données venant de l'utilisateur : c'est la porte ouverte à une faille XSS. Pour réagir à un événement, on utilise addEventListener. Et sur un formulaire, preventDefault empêche le rechargement de la page.
+Un mot sur les classes : React n'en utilise plus, tout y est fonction. Mais tu en liras, par exemple avec Error ou AbortController, donc sache reconnaître class, constructor, this et extends.
+
+Dernière partie : l'asynchrone. JavaScript fait une seule chose à la fois. Le réseau, les minuteries et les clics sont gérés par le navigateur, en dehors de ton code. Le mot-clé await suspend la fonction en cours, pas toute l'application : l'interface reste fluide. Et l'ordre d'exécution, c'est d'abord le code synchrone, puis les promesses, puis les minuteries.
+
+Question. Le serveur répond quatre cent quatre. Est-ce que fetch rejette sa promesse ?
+... Non ! fetch ne rejette que si le réseau est en panne. Une réponse d'erreur reste une réponse. Il faut donc toujours tester reponse point ok.
+Quelques outils de plus. JSON stringify pour envoyer un objet, reponse point json pour lire la réponse. AbortController pour annuler une requête. Et Promise all pour lancer plusieurs requêtes en parallèle.
+
+Avant d'afficher les données, il faut prévoir quatre écrans. Le chargement, avec un squelette. L'erreur, avec un message et un bouton « Réessayer ». L'introuvable, pour un quatre cent quatre, et là, pas de bouton « Réessayer », puisque ça ne servirait à rien. Et enfin les données.
+Pour une recherche, un dernier réflexe : le debounce. On attend trois cents millisecondes après la dernière frappe avant d'envoyer la requête, et on annule la précédente. Pour taper « vingt mille », ça fait une requête au lieu de onze.
+
+On récapitule. const par défaut, jamais var. Le double point d'interrogation ne remplace que null et undefined. filter, map, find, reduce renvoient du neuf : on copie, on ne mute pas. textContent, jamais innerHTML. fetch ne rejette pas sur un quatre cent quatre : teste reponse point ok. Quatre écrans à prévoir. Et un debounce de trois cents millisecondes pour la recherche.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

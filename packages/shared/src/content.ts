@@ -128,8 +128,7 @@ export function toPublicQuestion(q: Question): PublicQuestion {
 }
 
 export type PublicStep =
-  | Exclude<Step, { type: 'question' }>
-  | { type: 'question'; question: PublicQuestion };
+  Exclude<Step, { type: 'question' }> | { type: 'question'; question: PublicQuestion };
 
 /** Normalise une réponse libre (prédiction de sortie) pour la comparer. */
 export function normalizeAnswer(value: string): string {
