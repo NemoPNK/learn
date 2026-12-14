@@ -82,7 +82,7 @@ export function QuestionCard({
   return (
     <form onSubmit={submit} className="space-y-5" aria-describedby={`${id}-prompt`}>
       {eyebrow && (
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
           {eyebrow}
         </p>
       )}

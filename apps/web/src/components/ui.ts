@@ -13,7 +13,7 @@ export const btn = {
 export const card = 'rounded-2xl border border-border bg-surface shadow-card';
 
 /** Carte cliquable : se soulève légèrement au survol. */
-export const cardLink = `${card} block transition-[border-color,transform] hover:-translate-y-px hover:border-accent/50 motion-reduce:hover:translate-y-0`;
+export const cardLink = `${card} transition-[border-color,transform] hover:-translate-y-px hover:border-accent/50 motion-reduce:hover:translate-y-0`;
 
 /** Petit libellé au-dessus d'un titre (« Chapitre 5 », « À retenir »). */
 export const eyebrow = 'text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong';

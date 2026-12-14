@@ -24,10 +24,10 @@ export function Sheets() {
       </div>
 
       <header className="space-y-1 border-b border-border pb-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
           Fiches de révision · de A à Z
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">{title}</h1>
         <p className="text-sm text-muted">
           Lis d’abord l’essentiel (une page), puis la fiche des chapitres où tu hésites.
         </p>
@@ -51,7 +51,7 @@ export function Sheets() {
       </nav>
 
       <section aria-labelledby="essentiel" className="space-y-4">
-        <h2 id="essentiel" className="text-xl font-semibold tracking-tight">
+        <h2 id="essentiel" className="text-xl font-bold tracking-tight">
           L’essentiel du cours
         </h2>
         <div className="essentials-grid grid gap-3 lg:grid-cols-2">
@@ -72,10 +72,10 @@ export function Sheets() {
           className="sheet-page scroll-mt-20 space-y-4 border-t border-border pt-8"
         >
           <header className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
               Chapitre {s.number}
             </p>
-            <h2 id={`titre-${s.slug}`} className="text-xl font-semibold tracking-tight">
+            <h2 id={`titre-${s.slug}`} className="text-xl font-bold tracking-tight">
               {s.title}
             </h2>
           </header>

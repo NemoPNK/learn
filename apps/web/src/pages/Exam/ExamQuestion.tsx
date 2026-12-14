@@ -15,7 +15,7 @@ export function ExamQuestion({ question, value, onChange }: Props) {
   const id = useId();
   return (
     <div className="space-y-5">
-      <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
         Chapitre {question.chapter.number} · {question.chapter.title}
       </p>
       <div id={`${id}-prompt`}>

@@ -24,7 +24,9 @@ export function Review() {
           <Icon name="check" className="size-7" />
         </div>
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Rien à revoir aujourd’hui</h1>
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">
+            Rien à revoir aujourd’hui
+          </h1>
           <p className="text-muted">
             Les questions que tu rencontres reviennent ici au bon moment : J+1, J+3, J+7…
           </p>

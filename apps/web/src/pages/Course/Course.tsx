@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Markdown } from '../../components/Markdown';
 import { BackLink, ErrorState, Loading } from '../../components/PageState';
 import { ProgressBar } from '../../components/ProgressBar';
-import { card } from '../../components/ui';
+import { cardLink } from '../../components/ui';
 import { api } from '../../lib/queries';
 import { OfflineSheets } from './OfflineSheets';
 
@@ -20,11 +20,13 @@ export function Course() {
       <BackLink to="/cours">Cours</BackLink>
       <header className="space-y-3">
         {c.subtitle && (
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
             {c.subtitle}
           </p>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{c.title}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">
+          {c.title}
+        </h1>
         <Markdown className="text-muted">{c.description}</Markdown>
         <ProgressBar
           value={c.progress.lessonsDone}
@@ -42,7 +44,7 @@ export function Course() {
             <li key={ch.slug}>
               <Link
                 to={`/cours/${c.slug}/${ch.slug}`}
-                className={`${card} flex gap-4 p-4 transition-colors hover:border-accent/50 sm:p-5`}
+                className={`${cardLink} flex gap-4 p-4 sm:p-5`}
               >
                 <span
                   className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold tabular-nums ${
@@ -78,7 +80,7 @@ export function Course() {
 
       <Link
         to={`/cours/${c.slug}/fiches`}
-        className={`${card} flex items-center justify-between gap-4 p-4 transition-colors hover:border-accent/50 sm:p-5`}
+        className={`${cardLink} flex items-center justify-between gap-4 p-4 sm:p-5`}
       >
         <span className="space-y-1">
           <span className="block font-semibold">Fiches de A à Z</span>
@@ -91,7 +93,7 @@ export function Course() {
 
       <Link
         to={`/cours/${c.slug}/examen`}
-        className={`${card} flex items-center justify-between gap-4 p-4 transition-colors hover:border-accent/50 sm:p-5`}
+        className={`${cardLink} flex items-center justify-between gap-4 p-4 sm:p-5`}
       >
         <span className="space-y-1">
           <span className="block font-semibold">Examen blanc</span>

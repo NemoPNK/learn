@@ -6,7 +6,7 @@ import { cardLink, eyebrow } from '../../components/ui';
 export function CourseCard({ course }: { course: CourseSummary }) {
   const p = course.progress;
   return (
-    <Link to={`/cours/${course.slug}`} className={`${cardLink} space-y-4 p-5`}>
+    <Link to={`/cours/${course.slug}`} className={`${cardLink} block space-y-4 p-5`}>
       <div className="space-y-1">
         {course.subtitle && <p className={eyebrow}>{course.subtitle}</p>}
         <h3 className="text-lg font-bold leading-snug">{course.title}</h3>
