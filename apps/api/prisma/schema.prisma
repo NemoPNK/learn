@@ -1,0 +1,10 @@
+// Modèle de données : voir ARCHITECTURE.md. Les tables arrivent phase par phase.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

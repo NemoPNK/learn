@@ -1,0 +1,36 @@
+{
+  "name": "learn",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run build -w @learn/shared && concurrently -n api,web -c blue,magenta \"npm run dev -w @learn/api\" \"npm run dev -w @learn/web\"",
+    "build": "npm run build -w @learn/shared && npm run build -w @learn/api && npm run build -w @learn/web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run build -w @learn/shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @learn/shared && vitest run",
+    "db:migrate": "npm run db:migrate -w @learn/api",
+    "db:generate": "npm run db:generate -w @learn/api",
+    "postinstall": "npm run db:generate -w @learn/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

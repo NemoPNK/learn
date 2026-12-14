@@ -6,13 +6,13 @@ Application web qui aide un étudiant en développement à **apprendre les notio
 
 ## Documentation
 
-| Fichier | Contenu |
-|---|---|
-| [PROJECT.md](PROJECT.md) | Vision, périmètre, parcours utilisateurs, options pédagogiques |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Stack, modèle de données, routes API, IA, sécurité, RGPD |
-| [ROADMAP.md](ROADMAP.md) | Phases de développement |
-| [PROJECT_STATUS.md](PROJECT_STATUS.md) | État d'avancement |
-| [AGENTS.md](AGENTS.md) | Conventions pour les agents et contributeurs |
+| Fichier                                | Contenu                                                        |
+| -------------------------------------- | -------------------------------------------------------------- |
+| [PROJECT.md](PROJECT.md)               | Vision, périmètre, parcours utilisateurs, options pédagogiques |
+| [ARCHITECTURE.md](ARCHITECTURE.md)     | Stack, modèle de données, routes API, IA, sécurité, RGPD       |
+| [ROADMAP.md](ROADMAP.md)               | Phases de développement                                        |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | État d'avancement                                              |
+| [AGENTS.md](AGENTS.md)                 | Conventions pour les agents et contributeurs                   |
 
 ## Stack
 
@@ -40,15 +40,15 @@ npm run dev                   # web : http://localhost:5173 · API : http://loca
 
 ## Scripts
 
-| Commande | Rôle |
-|---|---|
-| `npm run dev` | Front et API en mode développement |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Vérification TypeScript |
-| `npm test` | Tests Vitest |
-| `npm run build` | Build de production |
-| `npm run db:migrate` | Migrations Prisma |
-| `npm run db:seed` | Données de démonstration |
+| Commande             | Rôle                               |
+| -------------------- | ---------------------------------- |
+| `npm run dev`        | Front et API en mode développement |
+| `npm run lint`       | ESLint                             |
+| `npm run typecheck`  | Vérification TypeScript            |
+| `npm test`           | Tests Vitest                       |
+| `npm run build`      | Build de production                |
+| `npm run db:migrate` | Migrations Prisma                  |
+| `npm run db:seed`    | Données de démonstration           |
 
 ## Sécurité et données personnelles
 

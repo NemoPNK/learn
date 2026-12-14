@@ -1,0 +1,84 @@
+import { NavLink, Outlet } from 'react-router';
+import { Icon } from '../components/Icon';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { navItems } from './navigation';
+
+const linkBase =
+  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors';
+
+export function Layout() {
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2"
+      >
+        Aller au contenu
+      </a>
+
+      {/* Barre latérale (tablette et ordinateur) */}
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-surface px-3 py-4 md:flex">
+        <div className="mb-6 flex items-center justify-between px-2">
+          <span className="text-lg font-semibold tracking-tight">Learn</span>
+          <ThemeToggle />
+        </div>
+        <nav aria-label="Navigation principale">
+          <ul className="space-y-1">
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) =>
+                    `${linkBase} ${isActive ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:bg-surface-2 hover:text-text'}`
+                  }
+                >
+                  <Icon name={item.icon} />
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+
+      <div className="flex min-h-dvh flex-col">
+        {/* En-tête mobile */}
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-bg/90 px-4 py-2 backdrop-blur md:hidden">
+          <span className="text-lg font-semibold tracking-tight">Learn</span>
+          <ThemeToggle />
+        </header>
+
+        <main
+          id="contenu"
+          className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-10"
+        >
+          <Outlet />
+        </main>
+
+        {/* Barre d'onglets mobile */}
+        <nav
+          aria-label="Navigation principale"
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        >
+          <ul className="grid grid-cols-4">
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) =>
+                    `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${isActive ? 'text-accent-strong' : 'text-muted'}`
+                  }
+                >
+                  <Icon name={item.icon} />
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  );
+}

@@ -18,26 +18,26 @@ API Express  /api/v1  ── Zod (entrées) ── services ── Prisma ──
 
 Versions relevées sur npm et nodejs.org le 14/12/2026. À revérifier à l'installation.
 
-| Domaine | Choix | Version | Remarque |
-|---|---|---|---|
-| Runtime | Node.js LTS | 26.x (`.nvmrc`) | LTS active « Lithium » |
-| Langage | TypeScript | 7.0 | `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax` |
-| Front | React + Vite | 19.3 / 8.4 | SPA |
-| Routage | React Router | 8.5 | mode « librairie » (pas de SSR) |
-| Données front | TanStack Query | 5.108 | cache et états serveur |
-| Style | Tailwind CSS | 4.3 | thèmes clair/sombre via variables CSS |
-| Éditeur (V2) | @monaco-editor/react | 4.7 | chargé à la demande |
-| API | Express | 5.3 | erreurs async gérées nativement |
-| Validation | Zod | 4.6 | schémas partagés front/back |
-| ORM | Prisma | 7.10 (stable) | 8.0 encore en RC : ne pas l'utiliser |
-| Base | PostgreSQL | 18 (image Docker) | |
-| Auth | Better Auth | 1.7 | adaptateur Prisma, sessions en base, cookie httpOnly — validé le 14/12/2026 |
-| IA | SDK openai | 7.x | sorties structurées validées par Zod |
-| Extraction PDF | unpdf | 3.1 | texte uniquement, côté serveur |
-| Sécurité HTTP | helmet, express-rate-limit | 9.0 / 8.7 | |
-| Logs | pino | 10.4 | champs sensibles masqués |
-| Qualité | ESLint (flat), Prettier, Vitest, Testing Library | 10 / 3.10 / 5.1 | `jsx-a11y`, `react-hooks`, `typescript-eslint` |
-| Infra | Docker Compose, GitHub Actions | | |
+| Domaine        | Choix                                            | Version           | Remarque                                                                    |
+| -------------- | ------------------------------------------------ | ----------------- | --------------------------------------------------------------------------- |
+| Runtime        | Node.js LTS                                      | 26.x (`.nvmrc`)   | LTS active « Lithium »                                                      |
+| Langage        | TypeScript                                       | 7.0               | `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`                |
+| Front          | React + Vite                                     | 19.3 / 8.4        | SPA                                                                         |
+| Routage        | React Router                                     | 8.5               | mode « librairie » (pas de SSR)                                             |
+| Données front  | TanStack Query                                   | 5.108             | cache et états serveur                                                      |
+| Style          | Tailwind CSS                                     | 4.3               | thèmes clair/sombre via variables CSS                                       |
+| Éditeur (V2)   | @monaco-editor/react                             | 4.7               | chargé à la demande                                                         |
+| API            | Express                                          | 5.3               | erreurs async gérées nativement                                             |
+| Validation     | Zod                                              | 4.6               | schémas partagés front/back                                                 |
+| ORM            | Prisma                                           | 7.10 (stable)     | 8.0 encore en RC : ne pas l'utiliser                                        |
+| Base           | PostgreSQL                                       | 18 (image Docker) |                                                                             |
+| Auth           | Better Auth                                      | 1.7               | adaptateur Prisma, sessions en base, cookie httpOnly — validé le 14/12/2026 |
+| IA             | SDK openai                                       | 7.x               | sorties structurées validées par Zod                                        |
+| Extraction PDF | unpdf                                            | 3.1               | texte uniquement, côté serveur                                              |
+| Sécurité HTTP  | helmet, express-rate-limit                       | 9.0 / 8.7         |                                                                             |
+| Logs           | pino                                             | 10.4              | champs sensibles masqués                                                    |
+| Qualité        | ESLint (flat), Prettier, Vitest, Testing Library | 10 / 3.10 / 5.1   | `jsx-a11y`, `react-hooks`, `typescript-eslint`                              |
+| Infra          | Docker Compose, GitHub Actions                   |                   |                                                                             |
 
 **Pourquoi Better Auth plutôt qu'une auth maison** : le hachage, la rotation de session, la protection CSRF et la limitation des tentatives sont déjà faits et audités. La stack demandée exclut Supabase Auth ; Better Auth est la solution maintenue qui s'intègre à Express + Prisma.
 
@@ -284,31 +284,31 @@ model AiUsage {
 
 Toutes les routes, sauf `auth` et `health`, exigent une session. Toute ressource est filtrée par `userId` de la session (jamais par un identifiant envoyé par le client). Corps et paramètres validés par Zod.
 
-| Méthode | Route | Rôle | Phase |
-|---|---|---|---|
-| GET | `/health` | État de l'API et de la base | 0 |
-| * | `/auth/*` | Inscription, connexion, déconnexion, session (Better Auth) | 1 |
-| GET | `/me` | Profil courant | 1 |
-| PATCH | `/me` | Nom, niveau déclaré | 1 |
-| GET | `/me/export` | Export JSON de ses données (RGPD) | 1 |
-| DELETE | `/me` | Suppression définitive du compte (confirmation requise) | 1 |
-| POST | `/tps` | Import : `multipart` (PDF/MD ≤ 5 Mo) ou JSON `{ title, text }` | 2 |
-| GET | `/tps` | Liste des TP de l'utilisateur | 2 |
-| GET | `/tps/:id` | Détail : objectifs, technologies, notions, statut | 2 |
-| DELETE | `/tps/:id` | Suppression d'un TP | 2 |
-| POST | `/tps/:id/analyze` | Lance l'analyse IA (idempotent, cache par `contentHash`) | 3 |
-| GET | `/tps/:id/concepts` | Notions du TP + dépendances + statut utilisateur | 3 |
-| POST | `/tps/:id/diagnostic` | Génère ou renvoie le questionnaire diagnostique | 4 |
-| POST | `/tps/:id/diagnostic/answers` | Soumet les réponses → statuts mis à jour | 4 |
-| POST | `/tps/:id/path` | Crée ou recalcule le parcours | 4 |
-| GET | `/tps/:id/path` | Parcours ordonné, étape courante | 4 |
-| GET | `/concepts/:id/module` | Module de la notion (généré à la demande puis mis en cache) | 5 |
-| POST | `/concepts/:id/explain` | « Explique-moi autrement » `{ stepId, question? }` | 5 |
-| POST | `/path-steps/:id/complete` | Marque une étape terminée | 5 |
-| POST | `/quiz/answers` | Réponse (avec confiance) à une question de pré-test ou de validation → correction expliquée | 5 |
-| GET | `/reviews/today` | Rappels dus aujourd'hui, notions mélangées | 6 |
-| POST | `/reviews/answers` | Réponse à un rappel → nouvel intervalle | 6 |
-| GET | `/dashboard` | « À faire aujourd'hui », progression par TP, notions par statut, reprise | 6 |
+| Méthode | Route                         | Rôle                                                                                        | Phase |
+| ------- | ----------------------------- | ------------------------------------------------------------------------------------------- | ----- |
+| GET     | `/health`                     | État de l'API et de la base                                                                 | 0     |
+| \*      | `/auth/*`                     | Inscription, connexion, déconnexion, session (Better Auth)                                  | 1     |
+| GET     | `/me`                         | Profil courant                                                                              | 1     |
+| PATCH   | `/me`                         | Nom, niveau déclaré                                                                         | 1     |
+| GET     | `/me/export`                  | Export JSON de ses données (RGPD)                                                           | 1     |
+| DELETE  | `/me`                         | Suppression définitive du compte (confirmation requise)                                     | 1     |
+| POST    | `/tps`                        | Import : `multipart` (PDF/MD ≤ 5 Mo) ou JSON `{ title, text }`                              | 2     |
+| GET     | `/tps`                        | Liste des TP de l'utilisateur                                                               | 2     |
+| GET     | `/tps/:id`                    | Détail : objectifs, technologies, notions, statut                                           | 2     |
+| DELETE  | `/tps/:id`                    | Suppression d'un TP                                                                         | 2     |
+| POST    | `/tps/:id/analyze`            | Lance l'analyse IA (idempotent, cache par `contentHash`)                                    | 3     |
+| GET     | `/tps/:id/concepts`           | Notions du TP + dépendances + statut utilisateur                                            | 3     |
+| POST    | `/tps/:id/diagnostic`         | Génère ou renvoie le questionnaire diagnostique                                             | 4     |
+| POST    | `/tps/:id/diagnostic/answers` | Soumet les réponses → statuts mis à jour                                                    | 4     |
+| POST    | `/tps/:id/path`               | Crée ou recalcule le parcours                                                               | 4     |
+| GET     | `/tps/:id/path`               | Parcours ordonné, étape courante                                                            | 4     |
+| GET     | `/concepts/:id/module`        | Module de la notion (généré à la demande puis mis en cache)                                 | 5     |
+| POST    | `/concepts/:id/explain`       | « Explique-moi autrement » `{ stepId, question? }`                                          | 5     |
+| POST    | `/path-steps/:id/complete`    | Marque une étape terminée                                                                   | 5     |
+| POST    | `/quiz/answers`               | Réponse (avec confiance) à une question de pré-test ou de validation → correction expliquée | 5     |
+| GET     | `/reviews/today`              | Rappels dus aujourd'hui, notions mélangées                                                  | 6     |
+| POST    | `/reviews/answers`            | Réponse à un rappel → nouvel intervalle                                                     | 6     |
+| GET     | `/dashboard`                  | « À faire aujourd'hui », progression par TP, notions par statut, reprise                    | 6     |
 
 Format d'erreur unique : `{ "error": { "code": "TP_TOO_LARGE", "message": "Le fichier dépasse 5 Mo." } }`. Jamais de pile d'appels ni de SQL côté client.
 
@@ -317,10 +317,10 @@ Format d'erreur unique : `{ "error": { "code": "TP_TOO_LARGE", "message": "Le fi
 ```ts
 interface AiProvider {
   generateStructured<T>(args: {
-    task: AiTask;               // sert au quota et au journal
-    schema: z.ZodType<T>;       // la sortie est refusée si elle ne valide pas
-    system: string;             // prompt pédagogique versionné
-    input: string;              // contenu non fiable, délimité
+    task: AiTask; // sert au quota et au journal
+    schema: z.ZodType<T>; // la sortie est refusée si elle ne valide pas
+    system: string; // prompt pédagogique versionné
+    input: string; // contenu non fiable, délimité
     userId?: string;
   }): Promise<T>;
 }
@@ -373,13 +373,13 @@ Fonctions pures dans `paths/path.logic.ts`, testées unitairement (c'est le cœu
 
 ## RGPD
 
-| Traitement | Données | Finalité | Durée proposée (à valider) |
-|---|---|---|---|
-| Compte | e-mail, nom, mot de passe haché | Accès au service | Vie du compte ; suppression après 24 mois d'inactivité |
-| TP importés | texte de l'énoncé | Analyse et parcours | Jusqu'à suppression du TP ou du compte |
-| Progression | statuts, réponses, historique | Personnalisation | Vie du compte |
-| Appels IA | énoncé et questions envoyés à OpenAI | Génération pédagogique | Rétention côté OpenAI selon contrat API (à vérifier) |
-| Journal des coûts | compteurs de tokens | Maîtrise des coûts | 12 mois, détaché de l'utilisateur à la suppression |
+| Traitement        | Données                              | Finalité               | Durée proposée (à valider)                             |
+| ----------------- | ------------------------------------ | ---------------------- | ------------------------------------------------------ |
+| Compte            | e-mail, nom, mot de passe haché      | Accès au service       | Vie du compte ; suppression après 24 mois d'inactivité |
+| TP importés       | texte de l'énoncé                    | Analyse et parcours    | Jusqu'à suppression du TP ou du compte                 |
+| Progression       | statuts, réponses, historique        | Personnalisation       | Vie du compte                                          |
+| Appels IA         | énoncé et questions envoyés à OpenAI | Génération pédagogique | Rétention côté OpenAI selon contrat API (à vérifier)   |
+| Journal des coûts | compteurs de tokens                  | Maîtrise des coûts     | 12 mois, détaché de l'utilisateur à la suppression     |
 
 - Minimisation : pas de nom obligatoire, pas de fichier d'origine stocké, pas de texte libre dans l'historique.
 - Droits : export JSON (`GET /me/export`) et suppression (`DELETE /me`) dans l'application.
@@ -396,13 +396,13 @@ Fonctions pures dans `paths/path.logic.ts`, testées unitairement (c'est le cœu
 
 ## Environnements
 
-| Variable | Où | Exemple |
-|---|---|---|
-| `DATABASE_URL` | api | `postgresql://learn:learn@localhost:5432/learn` |
-| `BETTER_AUTH_SECRET` | api | (généré localement) |
-| `WEB_ORIGIN` | api | `http://localhost:5173` |
-| `AI_PROVIDER` | api | `openai` ou `fake` |
-| `OPENAI_API_KEY` | api | (secret, jamais commité) |
-| `AI_MODEL_ANALYSIS`, `AI_MODEL_CONTENT` | api | modèles choisis à l'installation |
-| `AI_DAILY_REQUESTS`, `AI_MONTHLY_BUDGET_EUR` | api | `30`, `20` |
-| `VITE_API_URL` | web | `http://localhost:3000/api/v1` |
+| Variable                                     | Où  | Exemple                                         |
+| -------------------------------------------- | --- | ----------------------------------------------- |
+| `DATABASE_URL`                               | api | `postgresql://learn:learn@localhost:5432/learn` |
+| `BETTER_AUTH_SECRET`                         | api | (généré localement)                             |
+| `WEB_ORIGIN`                                 | api | `http://localhost:5173`                         |
+| `AI_PROVIDER`                                | api | `openai` ou `fake`                              |
+| `OPENAI_API_KEY`                             | api | (secret, jamais commité)                        |
+| `AI_MODEL_ANALYSIS`, `AI_MODEL_CONTENT`      | api | modèles choisis à l'installation                |
+| `AI_DAILY_REQUESTS`, `AI_MONTHLY_BUDGET_EUR` | api | `30`, `20`                                      |
+| `VITE_API_URL`                               | web | `http://localhost:3000/api/v1`                  |

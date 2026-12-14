@@ -6,16 +6,16 @@ _Dernière mise à jour : 14/12/2026_
 
 **Phase actuelle : 0 — Initialisation.** Cadrage validé par Leopold le 14/12/2026.
 
-| Phase | Statut |
-|---|---|
-| Cadrage (documents) | Validé |
-| 0 — Initialisation | En cours |
-| 1 — Authentification | À faire |
-| 2 — Import des TP | À faire |
-| 3 — Analyse IA | À faire |
-| 4 — Évaluation et parcours | À faire |
-| 5 — Modules et quiz | À faire |
-| 6 — Révision espacée et suivi | À faire |
+| Phase                         | Statut   |
+| ----------------------------- | -------- |
+| Cadrage (documents)           | Validé   |
+| 0 — Initialisation            | En cours |
+| 1 — Authentification          | À faire  |
+| 2 — Import des TP             | À faire  |
+| 3 — Analyse IA                | À faire  |
+| 4 — Évaluation et parcours    | À faire  |
+| 5 — Modules et quiz           | À faire  |
+| 6 — Révision espacée et suivi | À faire  |
 
 ## Vérifié
 
