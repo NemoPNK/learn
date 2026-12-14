@@ -1,0 +1,474 @@
+slug: authentification-etat-global
+number: 12
+title: 'Authentification et état global'
+goal: |
+  Brancher une vraie connexion : comprendre un **JWT**, choisir où garder le jeton, réagir au **401** et au **403**, protéger des routes, et partager un état rare (l'utilisateur connecté) avec **Context + useReducer**. Savoir enfin où ranger chaque donnée : local, global, serveur ou URL.
+
+lessons:
+  - slug: jwt
+    title: 'Le flux de connexion et le JWT'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l1-jwt-secret
+          type: single
+          prompt: "Peut-on lire le contenu d'un JWT sans connaître le secret du serveur ?"
+          choices:
+            - { id: a, label: 'Non, il est chiffré' }
+            - {
+                id: b,
+                label: 'Oui : la charge utile est du base64url lisible par tous. Le secret sert seulement à signer',
+              }
+          answer: 'b'
+          explanation: "Un JWT **se lit** par n'importe qui et **ne se modifie pas** sans le secret. Donc rien de secret dedans."
+      - type: text
+        title: 'Le flux'
+        md: |
+          1. `POST /auth/login` (seule route d'authentification sans jeton) → le serveur renvoie un **jeton**.
+          2. Chaque appel le présente : `Authorization: Bearer <jeton>`. Le serveur ne garde **aucun souvenir** (sans état).
+          3. Un **401** dit : ce jeton ne vaut plus rien, reconnecte-toi.
+      - type: text
+        title: 'Un JWT, trois parties'
+        md: |
+          `en-tête.charge.signature`
+
+          | Partie | Contenu |
+          |---|---|
+          | **En-tête** | `alg: HS256`, `typ: JWT` (JSON en base64url) |
+          | **Charge utile** | `sub` (qui), `role`, `iat` (émission), `exp` (expiration) — **lisible, pas chiffrée** |
+          | **Signature** | HMAC-SHA256 des deux premières parties avec le **secret du serveur** : le client ne peut pas la refaire |
+
+          Exemple : `exp − iat = 28 800 s` = 8 h. Passé ce délai, le serveur répond 401.
+      - type: code
+        title: 'Lire la charge, sans la croire'
+        lang: ts
+        code: |
+          export function lireCharge(jeton: string): Charge | null {
+            const partie = jeton.split('.')[1];
+            if (!partie) return null;
+            const json = atob(partie.replace(/-/g, '+').replace(/_/g, '/'));
+            const resultat = chargeSchema.safeParse(JSON.parse(json));
+            return resultat.success ? resultat.data : null;
+          }
+        caption: 'Le client lit pour **afficher** (un rôle, une échéance). Le serveur lit pour **décider**. Décodable ne veut pas dire fiable.'
+      - type: question
+        question:
+          id: l1-role-client
+          type: single
+          prompt: "Le client lit role: 'AGENT' dans le JWT. Peut-il en déduire ce qui est permis ?"
+          choices:
+            - { id: a, label: 'Oui, la signature le garantit' }
+            - {
+                id: b,
+                label: "Non : il s'en sert pour adapter l'affichage, c'est le serveur qui vérifie à chaque requête",
+              }
+          answer: 'b'
+          explanation: "Le client ne vérifie pas la signature (il n'a pas le secret). Seul le serveur décide."
+
+  - slug: stocker-et-reagir
+    title: 'Stocker le jeton, réagir au 401 et au 403'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l2-403
+          type: single
+          prompt: "L'API répond 403 à une action. Faut-il déconnecter l'utilisateur ?"
+          choices:
+            - { id: a, label: 'Oui' }
+            - {
+                id: b,
+                label: "Non : il est bien connecté, il n'a simplement pas le droit. On explique.",
+              }
+          answer: 'b'
+          explanation: '**401** = jeton absent, expiré ou invalide → déconnexion. **403** = jeton valide, rôle insuffisant → message.'
+      - type: text
+        title: 'Où stocker le jeton ?'
+        md: |
+          | Emplacement | Survit à | Script injecté (XSS) | CSRF | Verdict |
+          |---|---|---|---|---|
+          | Mémoire | rien (perdu au F5) | ne le lit pas | non | sûr, mais reconnexion à chaque F5 |
+          | **sessionStorage** | rechargement, pas la fermeture | **le lit** | non | choix du module |
+          | localStorage | tout, tous les onglets | **le lit** | non | à éviter : exposition durable |
+          | **Cookie HttpOnly** | son expiration | ne le lit pas | exposé → `SameSite` | **le meilleur** si le serveur le permet |
+
+          Un cookie HttpOnly empêche de **lire** le jeton, pas d'**agir** pendant l'attaque : la vraie défense reste d'empêcher le script d'entrer (JSX qui échappe, CSP `script-src 'self'`, peu de dépendances).
+      - type: tip
+        md: |
+          **Et Learn ?** Cette appli utilise justement un **cookie de session HttpOnly** (Better Auth), sur le même domaine que le front : aucun jeton n'est visible par JavaScript.
+      - type: text
+        title: 'Chaque code a sa réponse'
+        md: |
+          | Code | Le serveur dit | L'interface |
+          |---|---|---|
+          | **401** | jeton absent / expiré / invalide | se déconnecter, aller à `/connexion` |
+          | **403** | rôle insuffisant | afficher le `detail`, **rester connecté** |
+          | **409** | règle métier violée | `detail` près du bouton (chapitre 11) |
+          | **400** | données invalides | `errors` sous les champs (chapitre 10) |
+      - type: code
+        title: 'Écouter le 401 dans le cache'
+        lang: ts
+        code: |
+          useEffect(() => {
+            const surErreur = (erreur: unknown) => {
+              if (erreur instanceof ErreurApi && erreur.probleme.status === 401) deconnecter();
+            };
+            const d1 = queryClient.getQueryCache().subscribe((e) => {
+              if (e.type === 'updated' && e.action.type === 'error') surErreur(e.action.error);
+            });
+            const d2 = queryClient.getMutationCache().subscribe((e) => {
+              if (e.type === 'updated' && e.action.type === 'error') surErreur(e.action.error);
+            });
+            return () => { d1(); d2(); };   // nettoyage de l'abonnement
+          }, [queryClient, deconnecter]);
+        caption: 'Toute requête et toute mutation passent par le cache : un seul endroit pour réagir au 401.'
+      - type: text
+        title: 'Se déconnecter vraiment'
+        md: |
+          Une déconnexion efface **trois choses**, sinon le suivant verrait les données du précédent :
+
+          1. le **jeton** (`effacerJeton()`) ;
+          2. l'**état** (`dispatch({ type: 'deconnecte' })`) ;
+          3. le **cache personnel** (`queryClient.removeQueries({ queryKey: ['perso'] })`).
+
+          Préfixer les clés personnelles par `['perso', …]` rend ce nettoyage d'une ligne ; les données publiques restent en cache.
+
+  - slug: routes-protegees
+    title: 'Routes gardées et rôles'
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l3-masquer
+          type: single
+          prompt: 'On masque le bouton « Valider » aux associations. Est-ce une sécurité ?'
+          choices:
+            - { id: a, label: 'Oui' }
+            - {
+                id: b,
+                label: "Non : c'est du confort. N'importe qui peut appeler l'API avec curl ; le serveur doit répondre 403",
+              }
+          answer: 'b'
+          explanation: 'Masquer un bouton ou garder une route est du **confort**. Le serveur reste le seul juge.'
+      - type: code
+        title: "RouteProtegee : quatre sorties dans l'ordre"
+        lang: tsx
+        code: |
+          type Props = { children: ReactNode; roleRequis?: Role };
+
+          export function RouteProtegee({ children, roleRequis }: Props) {
+            const { etat } = useAuth();
+            const location = useLocation();
+
+            if (etat.statut === 'verification') return <p role="status">Vérification de la session…</p>;
+            if (etat.statut === 'anonyme') return <Navigate to="/connexion" replace state={{ from: location }} />;
+            if (roleRequis && etat.utilisateur.role !== roleRequis) return <Navigate to="/" replace />;
+            return children;
+          }
+        caption: 'Attendre la session, exiger une connexion, exiger un rôle, laisser passer.'
+      - type: code
+        title: 'On enveloppe la page dans la table des routes'
+        lang: tsx
+        code: |
+          <Route
+            path="tableau-de-bord"
+            element={
+              <RouteProtegee roleRequis="AGENT">
+                <TableauDeBord />
+              </RouteProtegee>
+            }
+          />
+        caption: 'La page ne sait rien de la garde. Sans roleRequis, tout utilisateur connecté passe. Les pages publiques restent sans enveloppe.'
+      - type: text
+        title: 'Revenir à la page demandée'
+        md: |
+          La garde note la page visée dans `state.from` ; après connexion, la page `/connexion` la relit :
+
+          ```ts
+          const from = (location.state as { from?: Location } | null)?.from?.pathname ?? '/';
+          void navigate(from, { replace: true });
+          ```
+
+          L'utilisateur arrive **où il voulait aller**.
+
+  - slug: context-reducer
+    title: 'Context, useReducer, où mettre quoi'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l4-drilling
+          type: single
+          prompt: "Un composant reçoit `utilisateur` en prop uniquement pour le transmettre à son enfant. Comment s'appelle ce problème ?"
+          choices:
+            - { id: a, label: 'Le prop drilling' }
+            - { id: b, label: 'Le lifting state up' }
+          answer: 'a'
+          explanation: "Des props qui **traversent** des composants qui n'en ont pas besoin. Context ouvre un canal direct."
+      - type: code
+        title: 'Le contexte et son hook'
+        lang: ts
+        code: |
+          // AuthContext.ts
+          export const AuthContext = createContext<ValeurAuth | null>(null);
+
+          // useAuth.ts
+          export function useAuth(): ValeurAuth {
+            const valeur = useContext(AuthContext);
+            if (!valeur) throw new Error('useAuth doit être utilisé dans un <AuthProvider>.');
+            return valeur;
+          }
+        caption: 'createContext crée le canal, useContext le lit, useAuth signale un Provider oublié. Deux fichiers séparés : la règle react-refresh veut des fichiers de composants purs.'
+      - type: code
+        title: 'useReducer : une fonction pure'
+        lang: ts
+        code: |
+          type EtatAuth =
+            | { statut: 'verification' }
+            | { statut: 'anonyme' }
+            | { statut: 'connecte'; utilisateur: Utilisateur; jeton: string };
+
+          type ActionAuth =
+            | { type: 'connecte'; utilisateur: Utilisateur; jeton: string }
+            | { type: 'deconnecte' };
+
+          export function reducerAuth(_etat: EtatAuth, action: ActionAuth): EtatAuth {
+            switch (action.type) {
+              case 'connecte':
+                return { statut: 'connecte', utilisateur: action.utilisateur, jeton: action.jeton };
+              case 'deconnecte':
+                return { statut: 'anonyme' };
+            }
+          }
+        caption: "Le reducer calcule le nouvel état à partir de l'ancien et d'une action, sans rien modifier ni rien appeler. Testable seul."
+      - type: text
+        title: 'Context : quand ça suffit'
+        md: |
+          Chaque changement de valeur **redessine tous les lecteurs**.
+
+          - ✅ **Ça suffit** : utilisateur connecté, thème, langue, petit panier. Lu partout, modifié rarement.
+          - ❌ **Ça ne suffit plus** : beaucoup d'écritures (saisie, souris), lecteur qui n'a besoin que d'une part, gros état.
+          - **Remèdes** : plusieurs petits contextes, `useMemo` sur la valeur, un store avec sélecteurs (**Zustand**).
+      - type: text
+        title: 'La carte des états'
+        md: |
+          | Local `useState` | Global Context | Serveur TanStack Query | URL `useSearchParams` |
+          |---|---|---|---|
+          | champ en saisie, menu ouvert | utilisateur connecté, panier, thème | salles, demandes | filtres, page |
+          | vit et meurt avec le composant | lu par des composants éloignés | copie en cache, se périme | partageable, survit au retour |
+
+          **Qui en est propriétaire, et qui d'autre en a besoin ?** Le plus bas possible, le plus partageable nécessaire. En cas de doute, commence en local.
+      - type: tip
+        md: |
+          **Et Angular ?** Une brique par besoin : service singleton + signal (état), `HttpInterceptorFn` (jeton), `CanActivateFn` (garde), NgRx (gros store). React compose des briques générales : plus de liberté, plus de discipline.
+      - type: question
+        question:
+          id: l4-ou
+          type: single
+          prompt: 'Où ranger « le menu mobile est ouvert » ?'
+          choices:
+            - { id: a, label: 'Un Context global' }
+            - { id: b, label: 'Un useState local' }
+            - { id: c, label: "L'URL" }
+          answer: 'b'
+          explanation: "Personne d'autre n'en a besoin : local."
+      - type: docs
+        links:
+          - { label: 'jwt.io : décoder un jeton', url: 'https://www.jwt.io/' }
+          - {
+              label: 'react.dev : passer des données avec un contexte',
+              url: 'https://fr.react.dev/learn/passing-data-deeply-with-context',
+            }
+          - {
+              label: 'OWASP : stockage côté navigateur',
+              url: 'https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage',
+            }
+
+exercises:
+  - slug: connexion-etat-global
+    title: 'Connexion et état global'
+    minutes: 80
+    goal: "Brancher une vraie connexion sur l'application de la Médiathèque : un jeton, des routes gardées par connexion et par rôle, un état partagé, et le 401 géré."
+    statement: |
+      Départ : ton exercice 11 (ou `exo11-corrige`). Aujourd'hui l'appli tourne avec un jeton collé à la main, chacun voit les pages personnelles, et le 401 n'est pas géré.
+
+      Comptes de test : Nora (adhérente) et Inès (bibliothécaire), fournis dans l'énoncé.
+
+      1. **Reducer et contexte** : `reducerAuth`, `AuthContext`, `useAuth`, `jeton.ts`.
+      2. **Provider** : `AuthProvider` avec `connecter`, `deconnecter`, `GET /auth/moi` au démarrage.
+      3. **Page `/connexion`** : 401 lisible, retour par `state.from`, en-tête adapté.
+      4. **Routes gardées** : `RouteProtegee`, `/mes-emprunts`, `/bibliotheque` (rôle bibliothécaire).
+      5. **Jeton et 401** : `skipToken` si anonyme, plus de jeton provisoire, déconnexion sur 401.
+      6. **Bonus** : `PanierContext` + `useReducer`, compteur dans l'en-tête.
+    hints:
+      - 'jeton.ts est le seul fichier qui touche sessionStorage (lire, écrire, effacer). Jamais localStorage.'
+      - "Au démarrage, l'état vaut 'verification' tant que GET /auth/moi n'a pas répondu : sinon la garde renvoie vers /connexion à chaque F5."
+      - 'Dans useEmprunts : queryFn: jeton ? () => listerEmprunts(jeton) : skipToken. Aucune requête si anonyme.'
+      - "Écoute les erreurs du QueryCache et du MutationCache dans AuthProvider, et n'oublie pas de te désabonner dans le nettoyage."
+      - 'Sur un 401 à la connexion (mauvais mot de passe), affiche « Adresse ou mot de passe incorrect. » dans un role="alert" : ne précise jamais lequel des deux.'
+    solution: |
+      | Fichier | Rôle | À vérifier |
+      |---|---|---|
+      | `auth/reducerAuth.ts` | état, actions en union, reducer pur | aucune mutation, switch complet |
+      | `auth/AuthContext.ts`, `useAuth.ts` | contexte, hook qui lève | `null` par défaut, message clair |
+      | `auth/AuthProvider.tsx` | useReducer, connexion, 401, session | nettoyage de l'abonnement |
+      | `auth/jeton.ts` | seul accès à sessionStorage | pas de localStorage |
+      | `auth/RouteProtegee.tsx` | garde connexion + rôle | `state.from`, attente de `/auth/moi` |
+      | `hooks/useEmprunts.ts` | jeton du contexte, `skipToken` | aucune requête si anonyme |
+      | `pages/Connexion.tsx` | formulaire, 401 lisible, retour | `role="alert"`, bouton désactivé pendant l'envoi |
+
+      ```ts
+      // auth/jeton.ts
+      const CLE = 'mediatheque.jeton';
+      export const lireJeton = () => sessionStorage.getItem(CLE);
+      export const ecrireJeton = (j: string) => sessionStorage.setItem(CLE, j);
+      export const effacerJeton = () => sessionStorage.removeItem(CLE);
+
+      // AuthProvider : deconnecter
+      const deconnecter = useCallback(() => {
+        effacerJeton();
+        dispatch({ type: 'deconnecte' });
+        queryClient.removeQueries({ queryKey: ['perso'] });
+      }, [queryClient]);
+      ```
+
+      **RouteProtegee** : quatre sorties dans l'ordre (attendre la session, exiger une connexion, exiger un rôle, laisser passer). Chaque `case` du reducer renvoie un **nouvel état complet**.
+
+quiz:
+  - id: q-jwt-parties
+    type: single
+    prompt: "Quelles sont les trois parties d'un JWT ?"
+    choices:
+      - { id: a, label: 'En-tête, charge utile, signature' }
+      - { id: b, label: 'Login, mot de passe, rôle' }
+      - { id: c, label: 'Clé publique, clé privée, sel' }
+    answer: 'a'
+    explanation: 'Séparées par des points, en base64url.'
+  - id: q-jwt-modif
+    type: single
+    prompt: "Un utilisateur modifie role: 'AGENT' dans la charge de son JWT. Que se passe-t-il côté serveur ?"
+    choices:
+      - { id: a, label: 'Il devient agent' }
+      - { id: b, label: 'La signature ne correspond plus : le serveur refuse (401)' }
+    answer: 'b'
+    explanation: 'Sans le secret, impossible de recalculer la signature.'
+  - id: q-localstorage
+    type: single
+    prompt: 'Pourquoi éviter localStorage pour un jeton ?'
+    choices:
+      - { id: a, label: 'Il est trop petit' }
+      - {
+          id: b,
+          label: "Un script injecté le lit, et il survit à la fermeture : l'exposition dure",
+        }
+      - { id: c, label: 'Il est envoyé automatiquement au serveur' }
+    answer: 'b'
+    explanation: 'sessionStorage limite la durée ; le cookie HttpOnly empêche la lecture.'
+  - id: q-httponly
+    type: single
+    prompt: 'Quel est le meilleur stockage quand le serveur le permet ?'
+    choices:
+      - { id: a, label: 'Un cookie HttpOnly, Secure, SameSite' }
+      - { id: b, label: 'localStorage' }
+      - { id: c, label: 'Une variable globale window.jeton' }
+    answer: 'a'
+    explanation: 'JavaScript ne peut pas le lire ; SameSite limite le CSRF.'
+  - id: q-401-403
+    type: multi
+    prompt: 'Associe les bons comportements :'
+    choices:
+      - { id: a, label: '401 → déconnecter et aller à /connexion' }
+      - { id: b, label: '403 → déconnecter' }
+      - { id: c, label: '403 → afficher le detail, rester connecté' }
+      - { id: d, label: '409 → afficher le detail près du bouton' }
+    answer: [a, c, d]
+    explanation: 'Se déconnecter sur un 403 est une erreur.'
+  - id: q-deconnexion
+    type: multi
+    prompt: 'Que doit effacer une déconnexion ?'
+    choices:
+      - { id: a, label: 'Le jeton' }
+      - { id: b, label: "L'état d'authentification" }
+      - { id: c, label: 'Le cache des données personnelles' }
+      - { id: d, label: 'Le cache des salles publiques' }
+    answer: [a, b, c]
+    explanation: 'Sinon le suivant verrait les données du précédent. Les données publiques peuvent rester.'
+  - id: q-garde
+    type: single
+    prompt: 'Une RouteProtegee bloque /tableau-de-bord aux associations. Le serveur doit-il quand même vérifier le rôle ?'
+    choices:
+      - { id: a, label: 'Non, la garde suffit' }
+      - { id: b, label: 'Oui : la garde est du confort, le serveur reste le seul juge' }
+    answer: 'b'
+    explanation: "N'importe qui peut appeler l'API sans l'interface."
+  - id: q-reducer-pur
+    type: single
+    prompt: "Qu'est-ce qu'un reducer n'a PAS le droit de faire ?"
+    choices:
+      - { id: a, label: 'Renvoyer un nouvel état' }
+      - { id: b, label: "Appeler l'API ou modifier l'état reçu" }
+      - { id: c, label: 'Utiliser un switch' }
+    answer: 'b'
+    explanation: "Une fonction pure : ancien état + action → nouvel état, rien d'autre."
+  - id: q-context-limite
+    type: single
+    prompt: 'Quand un Context ne suffit-il plus ?'
+    choices:
+      - { id: a, label: "Pour l'utilisateur connecté" }
+      - {
+          id: b,
+          label: 'Pour un état modifié très souvent (saisie, souris) et lu en partie seulement',
+        }
+    answer: 'b'
+    explanation: 'Chaque changement redessine tous les lecteurs : plusieurs contextes, useMemo ou Zustand.'
+  - id: q-ou-favoris
+    type: single
+    prompt: 'Les salles mises en favori, lues par la liste, la fiche et un compteur. Où les ranger ?'
+    choices:
+      - { id: a, label: 'Local' }
+      - { id: b, label: 'Global (Context)' }
+      - { id: c, label: 'URL' }
+    answer: 'b'
+    explanation: 'Lues par des composants éloignés, propres à ce navigateur.'
+
+sheet: |
+  ## Flux
+
+  `POST /auth/login` → jeton → `Authorization: Bearer …` à chaque appel → **401** = reconnecte-toi.
+
+  ## JWT
+
+  `en-tête.charge.signature` (base64url). Charge **lisible par tous** (`sub`, `role`, `iat`, `exp`), signature HMAC avec le **secret serveur**. Client : lit pour **afficher**. Serveur : vérifie pour **décider**.
+
+  ## Stockage
+
+  | Mémoire | sessionStorage | localStorage | Cookie HttpOnly |
+  |---|---|---|---|
+  | perdu au F5 | onglet ; XSS le lit | durable ; XSS le lit ❌ | non lisible ; `SameSite` ✅ |
+
+  + CSP `script-src 'self'`, JSX qui échappe, peu de dépendances.
+
+  ## Codes
+
+  **401** → déconnexion + `/connexion` · **403** → message, reste connecté · **409** → detail près du bouton · **400** → erreurs par champ. Écoute du 401 dans le **QueryCache + MutationCache** (désabonnement au nettoyage).
+
+  Déconnexion = **jeton + état + cache perso** (`removeQueries(['perso'])`).
+
+  ## Routes
+
+  `RouteProtegee` : vérification → anonyme (`<Navigate to="/connexion" state={{ from }} />`) → rôle → `children`. Masquer/garder = **confort** ; le **serveur** décide (403).
+
+  ## Context + useReducer
+
+  ```ts
+  const Ctx = createContext<V | null>(null);
+  function useAuth() { const v = useContext(Ctx); if (!v) throw new Error('…'); return v; }
+  const [etat, dispatch] = useReducer(reducer, { statut: 'verification' });
+  ```
+
+  Reducer **pur**, actions en **union**. Context pour un état **rare** (utilisateur, thème) ; sinon plusieurs contextes, `useMemo`, Zustand.
+
+  ## Où mettre quoi
+
+  **Local** (saisie, menu) · **Global** (utilisateur, panier) · **Serveur** (Query) · **URL** (filtres). Le plus bas possible ; en cas de doute, local.
