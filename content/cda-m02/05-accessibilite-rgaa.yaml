@@ -1,27 +1,27 @@
 slug: accessibilite-rgaa
 number: 5
-title: "Accessibilité numérique et RGAA"
+title: 'Accessibilité numérique et RGAA'
 goal: |
   Savoir **pour qui** et **pourquoi** une interface doit être accessible, ce que la **loi** impose, appliquer les règles qui dépendent du développeur, et **auditer** une page (outil, clavier, lecteur d'écran).
 
 lessons:
   - slug: pour-qui-et-la-loi
-    title: "Pour qui, et ce que dit la loi"
+    title: 'Pour qui, et ce que dit la loi'
     minutes: 5
     steps:
       - type: question
         question:
           id: l1-proportion
           type: single
-          prompt: "En France, quelle part des personnes de 15 ans ou plus vit avec un handicap ?"
+          prompt: 'En France, quelle part des personnes de 15 ans ou plus vit avec un handicap ?'
           choices:
-            - { id: a, label: "1 sur 50" }
-            - { id: b, label: "1 sur 7" }
-            - { id: c, label: "1 sur 2" }
-          answer: "b"
-          explanation: "**7,6 millions**, soit environ **14 %** (DREES 2021). Sans compter les situations temporaires."
+            - { id: a, label: '1 sur 50' }
+            - { id: b, label: '1 sur 7' }
+            - { id: c, label: '1 sur 2' }
+          answer: 'b'
+          explanation: '**7,6 millions**, soit environ **14 %** (DREES 2021). Sans compter les situations temporaires.'
       - type: text
-        title: "Permanent, temporaire, de situation"
+        title: 'Permanent, temporaire, de situation'
         md: |
           La même règle sert une personne handicapée, une personne blessée et une personne pressée :
 
@@ -30,7 +30,7 @@ lessons:
           - **Bouger** : tremblements, bras dans le plâtre, enfant dans les bras → clavier, cibles de 44 px.
           - **Comprendre** : dyslexie, stress, langue mal maîtrisée → textes clairs, erreurs écrites.
       - type: text
-        title: "Ce que dit la loi"
+        title: 'Ce que dit la loi'
         md: |
           - **Loi 2005-102, art. 47** : services publics en ligne accessibles (administrations, collectivités).
           - **Décret 2019-768** : le **RGAA**, la **déclaration d'accessibilité**, un schéma pluriannuel.
@@ -40,7 +40,7 @@ lessons:
 
           Agora est un service de la Ville : il est soumis au RGAA.
       - type: text
-        title: "WCAG, EN 301 549, RGAA"
+        title: 'WCAG, EN 301 549, RGAA'
         md: |
           - **WCAG** (W3C) : les règles internationales. 2.2 depuis octobre 2023. Niveaux A, AA, AAA. Principes : perceptible, utilisable, compréhensible, robuste.
           - **EN 301 549** : la norme européenne, reprend les WCAG 2.1 AA.
@@ -54,44 +54,44 @@ lessons:
         question:
           id: l1-rgaa-chiffres
           type: single
-          prompt: "Combien de critères compte le RGAA 4.1.2 ?"
+          prompt: 'Combien de critères compte le RGAA 4.1.2 ?'
           choices:
-            - { id: a, label: "50 critères en 4 principes" }
-            - { id: b, label: "106 critères en 13 thématiques" }
-            - { id: c, label: "13 critères en 106 thématiques" }
-          answer: "b"
-          explanation: "106 critères, 13 thématiques (images, cadres, couleurs, multimédia, tableaux, liens, scripts, éléments obligatoires, structuration, présentation, formulaires, navigation, consultation)."
+            - { id: a, label: '50 critères en 4 principes' }
+            - { id: b, label: '106 critères en 13 thématiques' }
+            - { id: c, label: '13 critères en 106 thématiques' }
+          answer: 'b'
+          explanation: '106 critères, 13 thématiques (images, cadres, couleurs, multimédia, tableaux, liens, scripts, éléments obligatoires, structuration, présentation, formulaires, navigation, consultation).'
 
   - slug: structure-alternatives-contrastes
-    title: "Structure, alternatives et contrastes"
+    title: 'Structure, alternatives et contrastes'
     minutes: 4
     steps:
       - type: question
         question:
           id: l2-alt-deco
           type: single
-          prompt: "Quel attribut `alt` pour une image purement décorative ?"
+          prompt: 'Quel attribut `alt` pour une image purement décorative ?'
           choices:
             - { id: a, label: "Pas d'attribut alt du tout" }
-            - { id: b, label: "alt=\"\" (vide)" }
-            - { id: c, label: "alt=\"image\"" }
-          answer: "b"
-          explanation: "Une image décorative **se tait** avec `alt=\"\"`. Sans attribut alt, certains lecteurs d'écran lisent le **nom du fichier**."
+            - { id: b, label: 'alt="" (vide)' }
+            - { id: c, label: 'alt="image"' }
+          answer: 'b'
+          explanation: 'Une image décorative **se tait** avec `alt=""`. Sans attribut alt, certains lecteurs d''écran lisent le **nom du fichier**.'
       - type: text
-        title: "Structure et régions"
+        title: 'Structure et régions'
         md: |
           - Un **lien d'évitement** (« Aller au contenu »), premier élément focusable (critère 12.7).
           - `header`, `nav`, `main`, `footer` deviennent des **repères** (touche D de NVDA, rotor de VoiceOver).
           - Un `h1` puis des `h2` : la touche H parcourt le plan (9.1).
           - `aria-label` distingue deux `nav` sur la même page.
       - type: text
-        title: "Alternatives textuelles"
+        title: 'Alternatives textuelles'
         md: |
           - Image **utile** → elle se décrit : `alt="Couverture : un sous-marin dans les profondeurs"`.
           - Image **décorative** → elle se tait : `alt=""`.
           - Icône **à côté d'un texte** → elle se masque : `aria-hidden="true"`.
       - type: text
-        title: "Les contrastes se mesurent"
+        title: 'Les contrastes se mesurent'
         md: |
           - Texte courant : **4,5:1** minimum.
           - Grand texte (24 px, ou 18,7 px gras) : **3:1**.
@@ -102,15 +102,15 @@ lessons:
         question:
           id: l2-bordure
           type: single
-          prompt: "Une bordure de champ `#D8D5CC` sur blanc fait 1,5:1. Est-ce conforme ?"
+          prompt: 'Une bordure de champ `#D8D5CC` sur blanc fait 1,5:1. Est-ce conforme ?'
           choices:
             - { id: a, label: "Oui, c'est une bordure, pas du texte" }
             - { id: b, label: "Non, un composant d'interface doit atteindre 3:1" }
-          answer: "b"
+          answer: 'b'
           explanation: "Les composants porteurs d'information (bordure de champ, icône) doivent atteindre **3:1**. Agora passe à `#7C868D` (3,7:1)."
 
   - slug: clavier-formulaires-aria
-    title: "Clavier, formulaires et ARIA"
+    title: 'Clavier, formulaires et ARIA'
     minutes: 5
     steps:
       - type: question
@@ -119,35 +119,38 @@ lessons:
           type: single
           prompt: "Pourquoi un `<div onclick>` n'est-il pas un bon bouton ?"
           choices:
-            - { id: a, label: "Il est plus lent" }
-            - { id: b, label: "Il n'est ni focusable ni activable au clavier, ni annoncé comme bouton" }
-            - { id: c, label: "Il ne peut pas avoir de couleur" }
-          answer: "b"
+            - { id: a, label: 'Il est plus lent' }
+            - {
+                id: b,
+                label: "Il n'est ni focusable ni activable au clavier, ni annoncé comme bouton",
+              }
+            - { id: c, label: 'Il ne peut pas avoir de couleur' }
+          answer: 'b'
           explanation: "Un `<button>` reçoit le focus, réagit à Entrée et Espace et s'annonce comme bouton, gratuitement."
       - type: text
-        title: "Le clavier et le focus visible"
+        title: 'Le clavier et le focus visible'
         md: |
           - Tout ce qui se fait à la souris doit se faire **au clavier**.
           - `:focus-visible` montre l'anneau au clavier, pas au clic. **Jamais** `outline: none` sans remplacement.
           - L'ordre de tabulation suit l'ordre du **DOM** : écris le HTML dans l'ordre de lecture.
           - `tabindex="0"` rend focusable, `"-1"` réservé au script. **Jamais de valeur positive.**
       - type: code
-        title: "Une erreur de formulaire accessible"
+        title: 'Une erreur de formulaire accessible'
         lang: html
         code: |
           <label for="email">E-mail (obligatoire)</label>
           <input id="email" type="email" aria-invalid="true"
                  aria-describedby="email-erreur" />
           <p id="email-erreur">Saisis une adresse au format nom@exemple.fr.</p>
-        caption: "Erreur écrite près du champ, reliée par aria-describedby, aria-invalid sur le champ. Jamais la couleur seule."
+        caption: 'Erreur écrite près du champ, reliée par aria-describedby, aria-invalid sur le champ. Jamais la couleur seule.'
       - type: text
-        title: "Liens explicites et groupes"
+        title: 'Liens explicites et groupes'
         md: |
           - Un lien dit **où il mène** : « Consulter les conditions de prêt », pas « Cliquez ici ».
           - `fieldset` + `legend` regroupent des cases : la légende est lue avec le groupe.
           - « (obligatoire) » écrit en toutes lettres.
       - type: text
-        title: "ARIA en dernier recours"
+        title: 'ARIA en dernier recours'
         md: |
           **Règle n°1** : si une balise HTML fait déjà le travail, n'utilise pas ARIA.
 
@@ -159,12 +162,12 @@ lessons:
         question:
           id: l3-tabindex
           type: single
-          prompt: "Quelle valeur de `tabindex` ne faut-il **jamais** utiliser ?"
+          prompt: 'Quelle valeur de `tabindex` ne faut-il **jamais** utiliser ?'
           choices:
-            - { id: a, label: "0" }
-            - { id: b, label: "-1" }
-            - { id: c, label: "Une valeur positive (1, 2…)" }
-          answer: "c"
+            - { id: a, label: '0' }
+            - { id: b, label: '-1' }
+            - { id: c, label: 'Une valeur positive (1, 2…)' }
+          answer: 'c'
           explanation: "Une valeur positive casse l'ordre naturel : le premier Tab saute n'importe où."
 
   - slug: zoom-et-audit
@@ -175,14 +178,14 @@ lessons:
         question:
           id: l4-lighthouse
           type: single
-          prompt: "Un score Lighthouse accessibilité de 100 signifie que…"
+          prompt: 'Un score Lighthouse accessibilité de 100 signifie que…'
           choices:
-            - { id: a, label: "La page est conforme au RGAA" }
-            - { id: b, label: "Les tests automatisables passent, rien de plus" }
-          answer: "b"
+            - { id: a, label: 'La page est conforme au RGAA' }
+            - { id: b, label: 'Les tests automatisables passent, rien de plus' }
+          answer: 'b'
           explanation: "Les outils automatiques ne voient qu'une partie des défauts (environ **29 %** selon une étude GDS). Le clavier et le lecteur d'écran trouvent le reste."
       - type: text
-        title: "Zoom, petits écrans, mouvement"
+        title: 'Zoom, petits écrans, mouvement'
         md: |
           - **Zoom 200 %** (10.4) : tailles en `rem`, pas de hauteur fixe, rien ne se coupe.
           - **320 px** (10.11) : pas de défilement horizontal. Le mobile-first y conduit.
@@ -203,15 +206,18 @@ lessons:
           **Lecteur d'écran** : VoiceOver (macOS, **Cmd+F5**) ou NVDA (Windows, gratuit). Titre suivant : **H** (NVDA) ; région suivante : **D** ; liste des titres/liens : **Insert+F7** (NVDA) ou le rotor **Ctrl+Option+U** (VoiceOver).
       - type: docs
         links:
-          - { label: "RGAA 4.1.2 : les critères", url: "https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/" }
-          - { label: "WCAG 2.2 (W3C)", url: "https://www.w3.org/TR/WCAG22/" }
-          - { label: "ARIA Authoring Practices", url: "https://www.w3.org/WAI/ARIA/apg/" }
+          - {
+              label: 'RGAA 4.1.2 : les critères',
+              url: 'https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/',
+            }
+          - { label: 'WCAG 2.2 (W3C)', url: 'https://www.w3.org/TR/WCAG22/' }
+          - { label: 'ARIA Authoring Practices', url: 'https://www.w3.org/WAI/ARIA/apg/' }
 
 exercises:
   - slug: audit-fiche-livre
-    title: "Auditer et corriger une fiche livre"
+    title: 'Auditer et corriger une fiche livre'
     minutes: 90
-    goal: "Auditer la fiche « Vingt mille lieues sous les mers », lister ses défauts avec le RGAA, puis la corriger."
+    goal: 'Auditer la fiche « Vingt mille lieues sous les mers », lister ses défauts avec le RGAA, puis la corriger.'
     statement: |
       La page semble correcte à l'œil. Elle a été livrée par un prestataire pressé, avec des défauts volontaires.
 
@@ -224,7 +230,7 @@ exercises:
     hints:
       - "Il y a **10 défauts**. axe n'en voit qu'environ la moitié : le clavier t'en montrera d'autres."
       - "Regarde la balise html, le titre principal, l'image de couverture, et le bouton Emprunter (est-ce vraiment un bouton ?)."
-      - "Appuie une seule fois sur Tab depuis le haut de la page. Où arrive le focus ? Le vois-tu ?"
+      - 'Appuie une seule fois sur Tab depuis le haut de la page. Où arrive le focus ? Le vois-tu ?'
       - "Provoque l'erreur du formulaire : comment est-elle signalée ? Seulement en rouge ?"
     solution: |
       | N° | Critère | Constat | Correction |
@@ -247,74 +253,74 @@ quiz:
     type: single
     prompt: "Depuis quand l'European Accessibility Act s'applique-t-il à une partie du secteur privé ?"
     choices:
-      - { id: a, label: "2005" }
-      - { id: b, label: "28 juin 2025" }
-      - { id: c, label: "Fin 2026" }
-    answer: "b"
-    explanation: "Commerce en ligne, banque, transports… sauf micro-entreprises de services."
+      - { id: a, label: '2005' }
+      - { id: b, label: '28 juin 2025' }
+      - { id: c, label: 'Fin 2026' }
+    answer: 'b'
+    explanation: 'Commerce en ligne, banque, transports… sauf micro-entreprises de services.'
   - id: q-sanction
     type: single
     prompt: "Qui contrôle l'accessibilité des services publics en ligne, et jusqu'à combien peut aller la sanction ?"
     choices:
-      - { id: a, label: "La CNIL, 20 M€" }
+      - { id: a, label: 'La CNIL, 20 M€' }
       - { id: b, label: "L'Arcom, 50 000 € renouvelable" }
-      - { id: c, label: "Le W3C, 1 000 €" }
-    answer: "b"
+      - { id: c, label: 'Le W3C, 1 000 €' }
+    answer: 'b'
     explanation: "Ordonnance 2023-859 : contrôle par l'Arcom, jusqu'à 50 000 €, renouvelable."
   - id: q-niveau
     type: single
-    prompt: "Quel niveau est une obligation légale ?"
+    prompt: 'Quel niveau est une obligation légale ?'
     choices:
-      - { id: a, label: "A" }
-      - { id: b, label: "AA" }
-      - { id: c, label: "AAA" }
-    answer: "b"
-    explanation: "AA est obligatoire ; AAA reste une bonne pratique."
+      - { id: a, label: 'A' }
+      - { id: b, label: 'AA' }
+      - { id: c, label: 'AAA' }
+    answer: 'b'
+    explanation: 'AA est obligatoire ; AAA reste une bonne pratique.'
   - id: q-contraste-grand
     type: single
-    prompt: "Contraste minimal pour un **grand** texte (24 px, ou 18,7 px gras) ?"
+    prompt: 'Contraste minimal pour un **grand** texte (24 px, ou 18,7 px gras) ?'
     choices:
-      - { id: a, label: "3:1" }
-      - { id: b, label: "4,5:1" }
-      - { id: c, label: "7:1" }
-    answer: "a"
-    explanation: "4,5:1 pour le texte courant, 3:1 pour le grand texte et les composants."
+      - { id: a, label: '3:1' }
+      - { id: b, label: '4,5:1' }
+      - { id: c, label: '7:1' }
+    answer: 'a'
+    explanation: '4,5:1 pour le texte courant, 3:1 pour le grand texte et les composants.'
   - id: q-placeholder
     type: single
     prompt: "Un placeholder peut-il remplacer l'étiquette d'un champ ?"
     choices:
       - { id: a, label: "Oui, s'il est explicite" }
       - { id: b, label: "Non, il disparaît à la saisie et n'est pas une étiquette fiable" }
-    answer: "b"
-    explanation: "Il faut un vrai `label` relié par `for`/`id` (critère 11.1)."
+    answer: 'b'
+    explanation: 'Il faut un vrai `label` relié par `for`/`id` (critère 11.1).'
   - id: q-aria-rule
     type: single
     prompt: "Quelle est la règle n°1 d'ARIA ?"
     choices:
-      - { id: a, label: "Mettre un role sur chaque élément" }
-      - { id: b, label: "Si une balise HTML fait déjà le travail, ne pas utiliser ARIA" }
-      - { id: c, label: "Toujours préférer aria-label au texte visible" }
-    answer: "b"
-    explanation: "ARIA ne change que les annonces, pas le comportement. Le HTML natif fait mieux."
+      - { id: a, label: 'Mettre un role sur chaque élément' }
+      - { id: b, label: 'Si une balise HTML fait déjà le travail, ne pas utiliser ARIA' }
+      - { id: c, label: 'Toujours préférer aria-label au texte visible' }
+    answer: 'b'
+    explanation: 'ARIA ne change que les annonces, pas le comportement. Le HTML natif fait mieux.'
   - id: q-live
     type: single
-    prompt: "Comment faire annoncer « Demande envoyée » qui apparaît après un envoi ?"
+    prompt: 'Comment faire annoncer « Demande envoyée » qui apparaît après un envoi ?'
     choices:
-      - { id: a, label: "role=\"status\" (ou aria-live=\"polite\") sur le conteneur du message" }
-      - { id: b, label: "Un title sur le bouton" }
-      - { id: c, label: "Rien, le lecteur le lit tout seul" }
-    answer: "a"
-    explanation: "Une région live annonce un message qui apparaît. `role=\"alert\"` l'annonce immédiatement (erreurs urgentes)."
+      - { id: a, label: 'role="status" (ou aria-live="polite") sur le conteneur du message' }
+      - { id: b, label: 'Un title sur le bouton' }
+      - { id: c, label: 'Rien, le lecteur le lit tout seul' }
+    answer: 'a'
+    explanation: 'Une région live annonce un message qui apparaît. `role="alert"` l''annonce immédiatement (erreurs urgentes).'
   - id: q-outils
     type: multi
     prompt: "Qu'est-ce qu'un outil automatique comme axe **ne voit pas** ?"
     choices:
-      - { id: a, label: "Si le texte alternatif a du sens" }
-      - { id: b, label: "Si on peut tout faire au clavier" }
-      - { id: c, label: "Un img sans attribut alt" }
-      - { id: d, label: "Si une erreur de formulaire est compréhensible" }
+      - { id: a, label: 'Si le texte alternatif a du sens' }
+      - { id: b, label: 'Si on peut tout faire au clavier' }
+      - { id: c, label: 'Un img sans attribut alt' }
+      - { id: d, label: 'Si une erreur de formulaire est compréhensible' }
     answer: [a, b, d]
-    explanation: "axe détecte un `alt` manquant, mais pas son sens, ni le parcours clavier, ni la clarté des messages."
+    explanation: 'axe détecte un `alt` manquant, mais pas son sens, ni le parcours clavier, ni la clarté des messages.'
 
 sheet: |
   ## Pourquoi

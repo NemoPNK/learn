@@ -23,7 +23,15 @@ export type Env = z.infer<typeof envSchema>;
 
 /** Lit et valide les variables d'environnement. Échoue au démarrage si une valeur manque. */
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const result = envSchema.safeParse(source);
+  // Sur Vercel, front et API partagent le domaine de production : il sert de valeur par défaut.
+  const vercelUrl = source.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${source.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined;
+  const result = envSchema.safeParse({
+    ...source,
+    WEB_ORIGIN: source.WEB_ORIGIN ?? vercelUrl,
+    API_URL: source.API_URL ?? vercelUrl,
+  });
   if (!result.success) {
     const fields = result.error.issues.map((issue) => issue.path.join('.')).join(', ');
     throw new Error(`Variables d'environnement invalides ou manquantes : ${fields}`);

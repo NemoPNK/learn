@@ -1,27 +1,30 @@
 slug: figma
 number: 3
-title: "Figma, de la maquette au prototype"
+title: 'Figma, de la maquette au prototype'
 goal: |
   Construire une maquette au pixel près avec des **pièces réutilisables** (grille, auto layout, variables, styles, composants), la décliner en desktop, la prototyper et la transmettre au développeur.
 
 lessons:
   - slug: frames-et-grilles
-    title: "Frames, calques et grilles"
+    title: 'Frames, calques et grilles'
     minutes: 4
     steps:
       - type: question
         question:
           id: l1-frame-groupe
           type: single
-          prompt: "Quelle différence entre une **frame** et un **groupe** dans Figma ?"
+          prompt: 'Quelle différence entre une **frame** et un **groupe** dans Figma ?'
           choices:
-            - { id: a, label: "Aucune" }
-            - { id: b, label: "La frame a sa taille, son fond et accepte l'auto layout ; le groupe n'est qu'un lot de calques" }
+            - { id: a, label: 'Aucune' }
+            - {
+                id: b,
+                label: "La frame a sa taille, son fond et accepte l'auto layout ; le groupe n'est qu'un lot de calques",
+              }
             - { id: c, label: "Le groupe accepte l'auto layout, pas la frame" }
-          answer: "b"
-          explanation: "Une frame est une **boîte**, comme un élément HTML. Un groupe prend la taille de son contenu, sans auto layout ni marges : à éviter dans un composant."
+          answer: 'b'
+          explanation: 'Une frame est une **boîte**, comme un élément HTML. Un groupe prend la taille de son contenu, sans auto layout ni marges : à éviter dans un composant.'
       - type: text
-        title: "Frame, groupe, calque"
+        title: 'Frame, groupe, calque'
         md: |
           - **Frame** : un écran ou un bloc. Taille, fond, rayon, auto layout, guides, peut masquer ce qui dépasse.
           - **Groupe** : un lot de calques déplacés ensemble. Ni auto layout, ni marges.
@@ -29,7 +32,7 @@ lessons:
 
           Un écran est une frame : **390 px** en mobile, **1440 px** en desktop.
       - type: text
-        title: "Deux frames, deux grilles"
+        title: 'Deux frames, deux grilles'
         md: |
           | | Mobile | Desktop |
           |---|---|---|
@@ -46,13 +49,13 @@ lessons:
         question:
           id: l1-desktop-cols
           type: single
-          prompt: "Sur une grille desktop de 12 colonnes, combien de colonnes occupe une carte pour en avoir 3 par ligne ?"
+          prompt: 'Sur une grille desktop de 12 colonnes, combien de colonnes occupe une carte pour en avoir 3 par ligne ?'
           choices:
-            - { id: a, label: "3" }
-            - { id: b, label: "4" }
-            - { id: c, label: "6" }
-          answer: "b"
-          explanation: "12 ÷ 3 = **4 colonnes** par carte."
+            - { id: a, label: '3' }
+            - { id: b, label: '4' }
+            - { id: c, label: '6' }
+          answer: 'b'
+          explanation: '12 ÷ 3 = **4 colonnes** par carte.'
 
   - slug: auto-layout
     title: "L'auto layout, comme Flexbox"
@@ -64,13 +67,13 @@ lessons:
           type: single
           prompt: "Un bouton qui s'allonge avec son libellé est en mode…"
           choices:
-            - { id: a, label: "Fixed" }
-            - { id: b, label: "Fill container" }
-            - { id: c, label: "Hug contents" }
-          answer: "c"
-          explanation: "**Hug** : la taille épouse le contenu. En CSS : `fit-content`."
+            - { id: a, label: 'Fixed' }
+            - { id: b, label: 'Fill container' }
+            - { id: c, label: 'Hug contents' }
+          answer: 'c'
+          explanation: '**Hug** : la taille épouse le contenu. En CSS : `fit-content`.'
       - type: text
-        title: "La frame range ses enfants"
+        title: 'La frame range ses enfants'
         md: |
           Avec l'auto layout, tu ne places plus les calques, tu **décris une règle** :
 
@@ -81,7 +84,7 @@ lessons:
 
           L'ordre des calques devient l'ordre d'affichage… et plus tard l'ordre du HTML.
       - type: text
-        title: "Hug, Fill, Fixed"
+        title: 'Hug, Fill, Fixed'
         md: |
           | Réglage | Qui décide | Exemple | En CSS |
           |---|---|---|---|
@@ -98,14 +101,14 @@ lessons:
           type: single
           prompt: "Quel est l'équivalent CSS de **Fill container** dans une pile flex ?"
           choices:
-            - { id: a, label: "width: fit-content" }
-            - { id: b, label: "flex: 1" }
-            - { id: c, label: "position: absolute" }
-          answer: "b"
-          explanation: "Fill = prendre la place libre du parent, soit `flex: 1`."
+            - { id: a, label: 'width: fit-content' }
+            - { id: b, label: 'flex: 1' }
+            - { id: c, label: 'position: absolute' }
+          answer: 'b'
+          explanation: 'Fill = prendre la place libre du parent, soit `flex: 1`.'
 
   - slug: variables-styles-composants
-    title: "Variables, styles et composants"
+    title: 'Variables, styles et composants'
     minutes: 5
     steps:
       - type: question
@@ -114,13 +117,13 @@ lessons:
           type: single
           prompt: "Comment nommer la couleur principale bleu foncé d'Agora ?"
           choices:
-            - { id: a, label: "couleur/bleu-fonce" }
-            - { id: b, label: "couleur/primaire" }
-            - { id: c, label: "#1F4E5F" }
-          answer: "b"
+            - { id: a, label: 'couleur/bleu-fonce' }
+            - { id: b, label: 'couleur/primaire' }
+            - { id: c, label: '#1F4E5F' }
+          answer: 'b'
           explanation: "On nomme par le **rôle**, jamais par l'apparence. Si la couleur change, le nom reste juste."
       - type: text
-        title: "Variable ou style ?"
+        title: 'Variable ou style ?'
         md: |
           - **Variable** : une valeur nommée (couleur, nombre). S'applique au fond, au gap, au rayon.
           - **Style** : un ensemble de propriétés (texte : police + taille + graisse ; effet : ombre ; grille).
@@ -129,7 +132,7 @@ lessons:
 
           Le nom Figma devient la variable CSS : `couleur/primaire` → `--couleur-primaire`, `espace/16` → `--espace-16`. Une barre oblique crée un groupe.
       - type: text
-        title: "Six styles de texte suffisent"
+        title: 'Six styles de texte suffisent'
         md: |
           | Style | Taille / interligne | Graisse |
           |---|---|---|
@@ -142,7 +145,7 @@ lessons:
 
           Une seule famille en trois graisses : chaque graisse est un fichier que le navigateur télécharge.
       - type: text
-        title: "Composant, instance, variante"
+        title: 'Composant, instance, variante'
         md: |
           - **Composant** : le modèle, créé une fois (Ctrl+Alt+K).
           - **Instance** : une copie liée. On modifie textes et propriétés ; **détacher casse le lien**.
@@ -156,16 +159,16 @@ lessons:
         question:
           id: l3-instance
           type: single
-          prompt: "Tu changes le rayon du composant `carte-salle`. Que deviennent les 12 cartes du catalogue ?"
+          prompt: 'Tu changes le rayon du composant `carte-salle`. Que deviennent les 12 cartes du catalogue ?'
           choices:
-            - { id: a, label: "Rien, il faut les modifier une à une" }
-            - { id: b, label: "Elles suivent, ce sont des instances liées" }
-            - { id: c, label: "Elles sont détachées automatiquement" }
-          answer: "b"
+            - { id: a, label: 'Rien, il faut les modifier une à une' }
+            - { id: b, label: 'Elles suivent, ce sont des instances liées' }
+            - { id: c, label: 'Elles sont détachées automatiquement' }
+          answer: 'b'
           explanation: "Un composant se modifie **une fois**, ses instances suivent. C'est déjà l'idée d'un composant React."
 
   - slug: desktop-prototype-relais
-    title: "Desktop, prototype et passage de relais"
+    title: 'Desktop, prototype et passage de relais'
     minutes: 5
     steps:
       - type: question
@@ -175,12 +178,12 @@ lessons:
           prompt: "Qu'est-ce qu'un **point de rupture** ?"
           choices:
             - { id: a, label: "La largeur d'un modèle de téléphone précis" }
-            - { id: b, label: "Une largeur où la mise en page change" }
+            - { id: b, label: 'Une largeur où la mise en page change' }
             - { id: c, label: "Une erreur d'affichage" }
-          answer: "b"
+          answer: 'b'
           explanation: "C'est le **contenu** qui décide (ligne trop longue, carte trop étroite), pas un modèle d'appareil."
       - type: text
-        title: "Points de rupture et desktop"
+        title: 'Points de rupture et desktop'
         md: |
           - **< 640 px** : une colonne, filtres empilés, menu replié.
           - **640 à 1023 px** : deux colonnes.
@@ -188,13 +191,13 @@ lessons:
 
           En desktop, on **réarrange**, on ne redessine pas : mêmes composants, mêmes variables.
       - type: text
-        title: "Prototyper"
+        title: 'Prototyper'
         md: |
           Une interaction = **déclencheur** (On tap, While hovering, After delay…) + **action** (Navigate to, Back, Open overlay, Change to) + **animation** (Instant, Dissolve, Smart animate…).
 
           Un prototype se juge **dans la main, sur téléphone, par quelqu'un qui ne l'a pas dessiné**. Il ne montre jamais la latence ni les erreurs.
       - type: text
-        title: "Inspecter et exporter"
+        title: 'Inspecter et exporter'
         md: |
           Sans Dev Mode (plan gratuit) : **sélectionner** (valeurs dans le panneau Design), **mesurer** (Alt + survol), **copier le CSS** (à relire), **exporter**.
 
@@ -202,7 +205,7 @@ lessons:
           - **Rien** pour ce que le CSS dessine : dégradés, rayons, ombres, bordures.
           - Nomme l'export comme le fichier attendu : `icone-recherche.svg`, pas `Vector 12.svg`.
       - type: text
-        title: "Passer le relais"
+        title: 'Passer le relais'
         md: |
           1. **Nommer** : les noms du futur code.
           2. **Dessiner les états** : survol, focus, désactivé, erreur, chargement, liste vide.
@@ -214,21 +217,27 @@ lessons:
         question:
           id: l4-contraste
           type: single
-          prompt: "Quel contraste minimal pour un texte de taille normale (WCAG AA) ?"
+          prompt: 'Quel contraste minimal pour un texte de taille normale (WCAG AA) ?'
           choices:
-            - { id: a, label: "3:1" }
-            - { id: b, label: "4,5:1" }
-            - { id: c, label: "7:1" }
-          answer: "b"
+            - { id: a, label: '3:1' }
+            - { id: b, label: '4,5:1' }
+            - { id: c, label: '7:1' }
+          answer: 'b'
           explanation: "**4,5:1** pour le texte, 3:1 pour les grands textes et les composants d'interface (bordures de champ, icônes)."
       - type: docs
         links:
-          - { label: "Figma : guide de l'auto layout", url: "https://help.figma.com/hc/en-us/articles/360040451373" }
-          - { label: "Figma : variables", url: "https://help.figma.com/hc/en-us/articles/15339657135383" }
+          - {
+              label: "Figma : guide de l'auto layout",
+              url: 'https://help.figma.com/hc/en-us/articles/360040451373',
+            }
+          - {
+              label: 'Figma : variables',
+              url: 'https://help.figma.com/hc/en-us/articles/15339657135383',
+            }
 
 exercises:
   - slug: maquette-mediatheque
-    title: "Maquette, desktop et prototype de la Médiathèque"
+    title: 'Maquette, desktop et prototype de la Médiathèque'
     minutes: 120
     goal: "Transformer le wireframe de l'exercice 1 en maquette Figma à base de composants, la décliner en desktop et la prototyper."
     statement: |
@@ -241,10 +250,10 @@ exercises:
       - Prototype : catalogue → fiche → confirmation, retour au catalogue, testé sur téléphone.
       - **Fiche d'inspection** de la carte livre : couleurs, police, graisse, taille, marges, écarts, rayons.
     hints:
-      - "Crée les variables et les styles **avant** de dessiner : chaque valeur posée ensuite doit être liée."
-      - "Construis la carte en piles auto layout imbriquées, textes en Hug, la carte en Fill dans sa colonne."
+      - 'Crée les variables et les styles **avant** de dessiner : chaque valeur posée ensuite doit être liée.'
+      - 'Construis la carte en piles auto layout imbriquées, textes en Hug, la carte en Fill dans sa colonne.'
       - "L'accent jaune n'accepte que du texte sombre : #1C1C1C sur #E3B23C fait 8,7:1, le blanc seulement 2:1."
-      - "Desktop : 4 cartes par ligne = 3 colonnes chacune. Calcule 3 × 78 + 2 × 24."
+      - 'Desktop : 4 cartes par ligne = 3 colonnes chacune. Calcule 3 × 78 + 2 × 24.'
     solution: |
       **Fiche d'inspection de référence (desktop entre parenthèses)**
 
@@ -266,77 +275,77 @@ exercises:
 quiz:
   - id: q-figma-f
     type: single
-    prompt: "Quel raccourci crée une frame ?"
+    prompt: 'Quel raccourci crée une frame ?'
     choices:
-      - { id: a, label: "F" }
-      - { id: b, label: "R" }
-      - { id: c, label: "K" }
-    answer: "a"
+      - { id: a, label: 'F' }
+      - { id: b, label: 'R' }
+      - { id: c, label: 'K' }
+    answer: 'a'
     explanation: "F = frame, R = rectangle, K = mise à l'échelle, Maj+A = auto layout."
   - id: q-mobile-grille
     type: single
-    prompt: "Grille mobile de référence du module ?"
+    prompt: 'Grille mobile de référence du module ?'
     choices:
-      - { id: a, label: "4 colonnes, marges 16, gouttière 16" }
-      - { id: b, label: "12 colonnes, marges 120, gouttière 24" }
-      - { id: c, label: "2 colonnes, sans marge" }
-    answer: "a"
-    explanation: "Mobile 390 px, 4 colonnes, 16/16. Desktop 1440 px, 12 colonnes, 120/24."
+      - { id: a, label: '4 colonnes, marges 16, gouttière 16' }
+      - { id: b, label: '12 colonnes, marges 120, gouttière 24' }
+      - { id: c, label: '2 colonnes, sans marge' }
+    answer: 'a'
+    explanation: 'Mobile 390 px, 4 colonnes, 16/16. Desktop 1440 px, 12 colonnes, 120/24.'
   - id: q-hauteur
     type: single
-    prompt: "En hauteur, quel réglage laisser presque toujours ?"
+    prompt: 'En hauteur, quel réglage laisser presque toujours ?'
     choices:
-      - { id: a, label: "Fixed" }
-      - { id: b, label: "Hug" }
-      - { id: c, label: "Fill" }
-    answer: "b"
+      - { id: a, label: 'Fixed' }
+      - { id: b, label: 'Hug' }
+      - { id: c, label: 'Fill' }
+    answer: 'b'
     explanation: "Hug en hauteur, pour qu'un texte plus long que prévu ne déborde jamais."
   - id: q-var-style
     type: multi
     prompt: "Qu'est-ce qui va dans des **variables** (règle du module) ?"
     choices:
-      - { id: a, label: "Les couleurs" }
-      - { id: b, label: "Les espacements" }
-      - { id: c, label: "La typographie" }
-      - { id: d, label: "Les rayons" }
+      - { id: a, label: 'Les couleurs' }
+      - { id: b, label: 'Les espacements' }
+      - { id: c, label: 'La typographie' }
+      - { id: d, label: 'Les rayons' }
     answer: [a, b, d]
-    explanation: "Couleurs, espacements, rayons en variables. Typographie et ombres en **styles**."
+    explanation: 'Couleurs, espacements, rayons en variables. Typographie et ombres en **styles**.'
   - id: q-detacher
     type: single
-    prompt: "Que se passe-t-il quand on **détache** une instance ?"
+    prompt: 'Que se passe-t-il quand on **détache** une instance ?'
     choices:
-      - { id: a, label: "Elle suit toujours le composant" }
-      - { id: b, label: "Le lien avec le composant est cassé" }
-      - { id: c, label: "Elle devient une variante" }
-    answer: "b"
-    explanation: "Détacher casse le lien : les changements du composant ne la suivront plus. À éviter."
+      - { id: a, label: 'Elle suit toujours le composant' }
+      - { id: b, label: 'Le lien avec le composant est cassé' }
+      - { id: c, label: 'Elle devient une variante' }
+    answer: 'b'
+    explanation: 'Détacher casse le lien : les changements du composant ne la suivront plus. À éviter.'
   - id: q-props
     type: single
-    prompt: "Les propriétés de composant Figma préfigurent…"
+    prompt: 'Les propriétés de composant Figma préfigurent…'
     choices:
       - { id: a, label: "Les props d'un composant React" }
       - { id: b, label: "Les routes d'API" }
-      - { id: c, label: "Les tables de la base" }
-    answer: "a"
+      - { id: c, label: 'Les tables de la base' }
+    answer: 'a'
     explanation: "Variante, texte, booléen, échange d'instance → props du futur composant."
   - id: q-export
     type: single
-    prompt: "Que faut-il exporter depuis Figma ?"
+    prompt: 'Que faut-il exporter depuis Figma ?'
     choices:
-      - { id: a, label: "Tout, y compris les dégradés et les ombres en PNG" }
-      - { id: b, label: "Seulement ce que le CSS ne sait pas dessiner (icônes SVG, photos)" }
-      - { id: c, label: "Rien, le développeur redessine tout" }
-    answer: "b"
-    explanation: "Chaque fichier exporté est une requête de plus. Le CSS dessine rayons, ombres, dégradés, bordures."
+      - { id: a, label: 'Tout, y compris les dégradés et les ombres en PNG' }
+      - { id: b, label: 'Seulement ce que le CSS ne sait pas dessiner (icônes SVG, photos)' }
+      - { id: c, label: 'Rien, le développeur redessine tout' }
+    answer: 'b'
+    explanation: 'Chaque fichier exporté est une requête de plus. Le CSS dessine rayons, ombres, dégradés, bordures.'
   - id: q-cible
     type: single
-    prompt: "Taille de cible tactile minimale retenue pour Agora ?"
+    prompt: 'Taille de cible tactile minimale retenue pour Agora ?'
     choices:
-      - { id: a, label: "24 px" }
-      - { id: b, label: "44 px" }
-      - { id: c, label: "64 px" }
-    answer: "b"
-    explanation: "44 px pour Agora (WCAG 2.2 exige au moins 24 × 24 px en AA)."
+      - { id: a, label: '24 px' }
+      - { id: b, label: '44 px' }
+      - { id: c, label: '64 px' }
+    answer: 'b'
+    explanation: '44 px pour Agora (WCAG 2.2 exige au moins 24 × 24 px en AA).'
 
 sheet: |
   ## Structure

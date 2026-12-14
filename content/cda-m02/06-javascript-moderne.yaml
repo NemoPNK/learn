@@ -1,26 +1,26 @@
 slug: javascript-moderne
 number: 6
-title: "JavaScript moderne"
+title: 'JavaScript moderne'
 goal: |
   Maîtriser le JavaScript que React utilise partout (const, fléchées, destructuring, spread, modules, méthodes de tableau), manipuler le DOM et les événements, et appeler une API avec `fetch` et `async/await` en gérant **chargement, erreur et données**.
 
 lessons:
   - slug: environnement-et-modules
-    title: "Où tourne JavaScript, Vite et les modules"
+    title: 'Où tourne JavaScript, Vite et les modules'
     minutes: 4
     steps:
       - type: question
         question:
           id: l1-node-dom
           type: single
-          prompt: "Peut-on utiliser `document.querySelector` dans un script Node.js ?"
+          prompt: 'Peut-on utiliser `document.querySelector` dans un script Node.js ?'
           choices:
-            - { id: a, label: "Oui, comme dans le navigateur" }
+            - { id: a, label: 'Oui, comme dans le navigateur' }
             - { id: b, label: "Non, Node n'a ni DOM ni window" }
-          answer: "b"
+          answer: 'b'
           explanation: "Node, c'est le moteur V8 **hors du navigateur** : fichiers, réseau, serveurs, outils (npm, Vite, ESLint), mais pas de DOM."
       - type: text
-        title: "Un langage, deux environnements"
+        title: 'Un langage, deux environnements'
         md: |
           - **Navigateur** : un moteur par navigateur (V8, SpiderMonkey), accès au DOM, aux événements, à `fetch`. Pas d'accès libre au disque.
           - **Node.js** : V8 hors du navigateur. Fait tourner le backend et tes outils.
@@ -28,7 +28,7 @@ lessons:
 
           Versions à connaître : **Node 26** LTS active, **Node 24** LTS de maintenance, **Vite 8** (Node ≥ 20.19 ou 22.12).
       - type: code
-        title: "Un projet Vite en quatre commandes"
+        title: 'Un projet Vite en quatre commandes'
         lang: bash
         code: |
           npm create vite@latest fiche-salle -- --template vanilla
@@ -37,7 +37,7 @@ lessons:
           npm run dev   # http://localhost:5173
         caption: "npm run build produit dist/ (JS et CSS minifiés). L'API Agora n'accepte que le port 5173 (et 4173) — sinon erreur CORS."
       - type: code
-        title: "Modules ES"
+        title: 'Modules ES'
         lang: js
         code: |
           // src/api.js
@@ -45,21 +45,21 @@ lessons:
 
           // src/main.js
           import { lireJson } from './api.js';
-        caption: "Ce qui n'est pas exporté reste privé. Le chemin commence par ./ et finit par .js. Activé par script type=\"module\"."
+        caption: 'Ce qui n''est pas exporté reste privé. Le chemin commence par ./ et finit par .js. Activé par script type="module".'
       - type: question
         question:
           id: l1-build
           type: single
-          prompt: "Que produit `npm run build` avec Vite ?"
+          prompt: 'Que produit `npm run build` avec Vite ?'
           choices:
-            - { id: a, label: "Un serveur de développement" }
-            - { id: b, label: "Un dossier dist/ avec JS et CSS minifiés, prêts pour un serveur" }
-            - { id: c, label: "Un fichier .exe" }
-          answer: "b"
-          explanation: "`dev` sert les fichiers un par un avec rechargement ; `build` assemble pour la production dans `dist/`."
+            - { id: a, label: 'Un serveur de développement' }
+            - { id: b, label: 'Un dossier dist/ avec JS et CSS minifiés, prêts pour un serveur' }
+            - { id: c, label: 'Un fichier .exe' }
+          answer: 'b'
+          explanation: '`dev` sert les fichiers un par un avec rechargement ; `build` assemble pour la production dans `dist/`.'
 
   - slug: syntaxe-moderne
-    title: "const, fléchées, destructuring, spread"
+    title: 'const, fléchées, destructuring, spread'
     minutes: 5
     steps:
       - type: question
@@ -71,15 +71,15 @@ lessons:
             const salle = { nom: 'Port', capacite: 120 };
             salle.capacite = 150;
             console.log(salle.capacite);
-          answer: "150"
+          answer: '150'
           explanation: "`const` interdit de **réaffecter** le nom, mais ne gèle pas l'objet : ses propriétés restent modifiables."
       - type: text
-        title: "Déclarer"
+        title: 'Déclarer'
         md: |
           - `const` **par défaut** ; `let` seulement si tu réaffectes ; **jamais `var`** (portée surprenante).
           - Template literal : `` `Salle ${nom}, ${capacite} places` `` (accent grave : Alt Gr + 7 sur Windows, touche £ sur Mac).
       - type: code
-        title: "Fonctions fléchées"
+        title: 'Fonctions fléchées'
         lang: js
         code: |
           function prixClassique(heures, tarif = 30) { return heures * tarif; }
@@ -88,7 +88,7 @@ lessons:
           prix(3); // 90
         caption: "La fléchée est la forme utilisée partout en React. Elle garde le this de son contexte (React n'en a plus besoin)."
       - type: code
-        title: "Destructuring"
+        title: 'Destructuring'
         lang: js
         code: |
           const { nom, quartier, photo = 'salle.svg' } = salle; // objet : par nom
@@ -96,7 +96,7 @@ lessons:
 
           function Carte({ nom, capacite }) { /* … */ }          // c'est ainsi que React reçoit ses props
       - type: code
-        title: "Spread et rest"
+        title: 'Spread et rest'
         lang: js
         code: |
           const toutes = [...salles, nouvelle];          // nouveau tableau, l'ancien intact
@@ -112,11 +112,11 @@ lessons:
             const a = [1, 2];
             const b = [...a, 3];
             console.log(a.length);
-          answer: "2"
-          explanation: "Spread crée un **nouveau** tableau : `a` est intact (2 éléments), `b` en a 3."
+          answer: '2'
+          explanation: 'Spread crée un **nouveau** tableau : `a` est intact (2 éléments), `b` en a 3.'
 
   - slug: optional-chaining-tableaux
-    title: "?. et ??, puis map, filter, find, reduce"
+    title: '?. et ??, puis map, filter, find, reduce'
     minutes: 5
     steps:
       - type: question
@@ -127,10 +127,10 @@ lessons:
           code: |
             const parametres = { taille: 0 };
             console.log(parametres.taille ?? 12);
-          answer: "0"
-          explanation: "`??` ne remplace que `null` et `undefined`. 0 est une vraie valeur, elle est gardée. Avec `||`, on aurait 12."
+          answer: '0'
+          explanation: '`??` ne remplace que `null` et `undefined`. 0 est une vraie valeur, elle est gardée. Avec `||`, on aurait 12.'
       - type: text
-        title: "Lire sans planter, prévoir un repli"
+        title: 'Lire sans planter, prévoir un repli'
         md: |
           | Expression | Résultat |
           |---|---|
@@ -141,7 +141,7 @@ lessons:
           | `parametres.taille \|\| 12` (taille = 0) | `12` ← piège |
           | `utilisateur?.nom ?? "Invité"` (null) | `"Invité"` |
       - type: code
-        title: "filter choisit, map transforme"
+        title: 'filter choisit, map transforme'
         lang: js
         code: |
           const grandes = salles.filter((s) => s.capacite >= 100);
@@ -151,7 +151,7 @@ lessons:
           const total = salles.reduce((somme, s) => somme + s.capacite, 0);
         caption: "Toutes renvoient du neuf, sans modifier l'original. En React, map transforme une liste de données en liste de composants."
       - type: text
-        title: "Copier plutôt que muter"
+        title: 'Copier plutôt que muter'
         md: |
           `salles.push(x)` modifie sur place ; `[...salles, x]` crée un nouveau tableau.
 
@@ -160,12 +160,12 @@ lessons:
         question:
           id: l3-find
           type: single
-          prompt: "Que renvoie `find` si aucun élément ne convient ?"
+          prompt: 'Que renvoie `find` si aucun élément ne convient ?'
           choices:
-            - { id: a, label: "-1" }
-            - { id: b, label: "undefined" }
-            - { id: c, label: "Un tableau vide" }
-          answer: "b"
+            - { id: a, label: '-1' }
+            - { id: b, label: 'undefined' }
+            - { id: c, label: 'Un tableau vide' }
+          answer: 'b'
           explanation: "`find` renvoie le premier élément qui convient, ou `undefined`. C'est `findIndex` qui renvoie -1."
       - type: question
         question:
@@ -175,11 +175,11 @@ lessons:
           code: |
             const capacites = [150, 300];
             console.log(capacites.reduce((t, c) => t + c, 0));
-          answer: "450"
+          answer: '450'
           explanation: "L'accumulateur part de 0, puis 0 + 150 + 300 = 450."
 
   - slug: dom-et-evenements
-    title: "DOM, événements et classes"
+    title: 'DOM, événements et classes'
     minutes: 4
     steps:
       - type: question
@@ -188,12 +188,12 @@ lessons:
           type: single
           prompt: "Pour afficher le nom d'une salle reçu de l'API, tu utilises…"
           choices:
-            - { id: a, label: "element.innerHTML = salle.nom" }
-            - { id: b, label: "element.textContent = salle.nom" }
-          answer: "b"
-          explanation: "`textContent` insère du **texte**. `innerHTML` interprète du HTML : une donnée piégée devient du script (**XSS**)."
+            - { id: a, label: 'element.innerHTML = salle.nom' }
+            - { id: b, label: 'element.textContent = salle.nom' }
+          answer: 'b'
+          explanation: '`textContent` insère du **texte**. `innerHTML` interprète du HTML : une donnée piégée devient du script (**XSS**).'
       - type: code
-        title: "Créer des éléments"
+        title: 'Créer des éléments'
         lang: js
         code: |
           const carte = document.createElement('article');
@@ -203,7 +203,7 @@ lessons:
           carte.append(titre);
           grille.replaceChildren(...cartes);   // remplace tout le contenu
       - type: code
-        title: "Réagir aux événements"
+        title: 'Réagir aux événements'
         lang: js
         code: |
           formulaire.addEventListener('submit', (evenement) => {
@@ -211,35 +211,35 @@ lessons:
             rechercher(champ.value);
           });
       - type: text
-        title: "Les classes, pour savoir les lire"
+        title: 'Les classes, pour savoir les lire'
         md: |
           `class`, `constructor`, `this`, `extends`/`super()`, `new`, `instanceof`. React n'en utilise plus (tout est fonction), mais tu en liras : `Error`, `AbortController`, Angular.
       - type: question
         question:
           id: l4-prevent
           type: single
-          prompt: "Sans `preventDefault()` dans le gestionnaire `submit`, que se passe-t-il ?"
+          prompt: 'Sans `preventDefault()` dans le gestionnaire `submit`, que se passe-t-il ?'
           choices:
-            - { id: a, label: "Rien" }
-            - { id: b, label: "Le navigateur envoie le formulaire et recharge la page" }
-            - { id: c, label: "Une erreur est levée" }
-          answer: "b"
+            - { id: a, label: 'Rien' }
+            - { id: b, label: 'Le navigateur envoie le formulaire et recharge la page' }
+            - { id: c, label: 'Une erreur est levée' }
+          answer: 'b'
           explanation: "Le comportement par défaut d'un formulaire est de recharger la page avec l'envoi."
 
   - slug: asynchrone-et-fetch
-    title: "Promesses, fetch et les trois états"
+    title: 'Promesses, fetch et les trois états'
     minutes: 5
     steps:
       - type: question
         question:
           id: l5-fetch-404
           type: single
-          prompt: "`fetch` reçoit une réponse 404. Que se passe-t-il ?"
+          prompt: '`fetch` reçoit une réponse 404. Que se passe-t-il ?'
           choices:
-            - { id: a, label: "La promesse est rejetée, on passe dans catch" }
-            - { id: b, label: "La promesse est tenue ; il faut tester reponse.ok" }
-          answer: "b"
-          explanation: "`fetch` ne rejette que si le **réseau** échoue (serveur coupé, CORS). Un 401, 404 ou 500 arrive normalement : teste `reponse.ok` (200 à 299)."
+            - { id: a, label: 'La promesse est rejetée, on passe dans catch' }
+            - { id: b, label: 'La promesse est tenue ; il faut tester reponse.ok' }
+          answer: 'b'
+          explanation: '`fetch` ne rejette que si le **réseau** échoue (serveur coupé, CORS). Un 401, 404 ou 500 arrive normalement : teste `reponse.ok` (200 à 299).'
       - type: text
         title: "La boucle d'événements"
         md: |
@@ -247,7 +247,7 @@ lessons:
 
           `await` **suspend la fonction** async (pas tout le programme) et libère le fil : l'interface reste fluide. Les promesses passent avant les clics et minuteries.
       - type: code
-        title: "fetch complet"
+        title: 'fetch complet'
         lang: js
         code: |
           async function creerReservation(donnees, token) {
@@ -259,9 +259,9 @@ lessons:
             if (!reponse.ok) throw new Error(`Erreur ${reponse.status}`);
             return reponse.json();
           }
-        caption: "JSON.stringify objet → texte ; json() texte → objet."
+        caption: 'JSON.stringify objet → texte ; json() texte → objet.'
       - type: code
-        title: "Annuler et paralléliser"
+        title: 'Annuler et paralléliser'
         lang: js
         code: |
           const controleur = new AbortController();
@@ -269,7 +269,7 @@ lessons:
           controleur.abort(); // promesse rejetée avec AbortError
 
           const [salle, creneaux] = await Promise.all([lireSalle(id), lireCreneaux(id)]);
-        caption: "Promise.all lance ensemble et attend les deux ; un seul échoue, tout échoue."
+        caption: 'Promise.all lance ensemble et attend les deux ; un seul échoue, tout échoue.'
       - type: tip
         md: |
           **Quatre écrans à prévoir avant le succès** : chargement (squelette), erreur (message + « Réessayer »), **introuvable** (404 : pas de « Réessayer »), données.
@@ -278,18 +278,27 @@ lessons:
         question:
           id: l5-await
           type: single
-          prompt: "Où peut-on utiliser `await` ?"
+          prompt: 'Où peut-on utiliser `await` ?'
           choices:
-            - { id: a, label: "Partout" }
+            - { id: a, label: 'Partout' }
             - { id: b, label: "Dans une fonction async ou au niveau d'un module" }
-            - { id: c, label: "Seulement dans un then" }
-          answer: "b"
+            - { id: c, label: 'Seulement dans un then' }
+          answer: 'b'
           explanation: "`await` est permis dans une fonction `async` ou au premier niveau d'un module ES."
       - type: docs
         links:
-          - { label: "MDN : utiliser fetch", url: "https://developer.mozilla.org/fr/docs/Web/API/Fetch_API/Using_Fetch" }
-          - { label: "MDN : async et await", url: "https://developer.mozilla.org/fr/docs/Learn_web_development/Extensions/Async_JS/Promises" }
-          - { label: "MDN : Array", url: "https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array" }
+          - {
+              label: 'MDN : utiliser fetch',
+              url: 'https://developer.mozilla.org/fr/docs/Web/API/Fetch_API/Using_Fetch',
+            }
+          - {
+              label: 'MDN : async et await',
+              url: 'https://developer.mozilla.org/fr/docs/Learn_web_development/Extensions/Async_JS/Promises',
+            }
+          - {
+              label: 'MDN : Array',
+              url: 'https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array',
+            }
 
 exercises:
   - slug: catalogue-javascript-natif
@@ -309,7 +318,7 @@ exercises:
       - "Écris une fonction par état de l'écran (afficherChargement, afficherErreur, afficherLivres) avant d'écrire le fetch."
       - "Pour le délai de 300 ms : garde l'identifiant de minuterie dans une variable, fais clearTimeout puis setTimeout à chaque frappe."
       - "Pour annuler l'ancienne recherche : un AbortController par requête ; avant d'en lancer une nouvelle, appelle abort() sur la précédente, et ignore l'erreur AbortError."
-      - "Erreurs fréquentes : port 5174 (CORS), q vide (400), reponse.ok oublié, spread oublié dans replaceChildren(...cartes)."
+      - 'Erreurs fréquentes : port 5174 (CORS), q vide (400), reponse.ok oublié, spread oublié dans replaceChildren(...cartes).'
     solution: |
       ```js
       let minuterie;
@@ -353,20 +362,20 @@ exercises:
 quiz:
   - id: q-var
     type: single
-    prompt: "Quelle déclaration utiliser par défaut ?"
+    prompt: 'Quelle déclaration utiliser par défaut ?'
     choices:
-      - { id: a, label: "var" }
-      - { id: b, label: "let" }
-      - { id: c, label: "const" }
-    answer: "c"
-    explanation: "const par défaut, let si tu réaffectes, jamais var."
+      - { id: a, label: 'var' }
+      - { id: b, label: 'let' }
+      - { id: c, label: 'const' }
+    answer: 'c'
+    explanation: 'const par défaut, let si tu réaffectes, jamais var.'
   - id: q-arrow-return
     type: predict
     prompt: "Qu'affiche ce code ?"
     code: |
       const double = (n) => n * 2;
       console.log(double(21));
-    answer: "42"
+    answer: '42'
     explanation: "Sans accolades, la fléchée renvoie l'expression (return implicite)."
   - id: q-destructuring-default
     type: predict
@@ -374,43 +383,43 @@ quiz:
     code: |
       const { photo = 'salle.svg' } = { nom: 'Port' };
       console.log(photo);
-    answer: "salle.svg"
+    answer: 'salle.svg'
     accept: ["'salle.svg'"]
-    explanation: "La propriété manque : la valeur par défaut est utilisée."
+    explanation: 'La propriété manque : la valeur par défaut est utilisée.'
   - id: q-or-piege
     type: predict
     prompt: "Qu'affiche ce code ?"
     code: |
       const taille = 0;
       console.log(taille || 12);
-    answer: "12"
+    answer: '12'
     explanation: "`||` remplace toute valeur « fausse » (0, '', false). Pour ne remplacer que null/undefined, utilise `??`."
   - id: q-map-length
     type: single
-    prompt: "`map` sur un tableau de 12 salles renvoie…"
+    prompt: '`map` sur un tableau de 12 salles renvoie…'
     choices:
-      - { id: a, label: "Un tableau de 12 éléments transformés" }
-      - { id: b, label: "Un tableau filtré, de taille variable" }
-      - { id: c, label: "Une seule valeur" }
-    answer: "a"
-    explanation: "map garde la longueur ; filter choisit ; reduce accumule une valeur."
+      - { id: a, label: 'Un tableau de 12 éléments transformés' }
+      - { id: b, label: 'Un tableau filtré, de taille variable' }
+      - { id: c, label: 'Une seule valeur' }
+    answer: 'a'
+    explanation: 'map garde la longueur ; filter choisit ; reduce accumule une valeur.'
   - id: q-ok
     type: single
-    prompt: "`reponse.ok` vaut true pour quels codes ?"
+    prompt: '`reponse.ok` vaut true pour quels codes ?'
     choices:
-      - { id: a, label: "200 seulement" }
-      - { id: b, label: "200 à 299" }
-      - { id: c, label: "Tout sauf 500" }
-    answer: "b"
-    explanation: "ok est vrai pour tous les 2xx."
+      - { id: a, label: '200 seulement' }
+      - { id: b, label: '200 à 299' }
+      - { id: c, label: 'Tout sauf 500' }
+    answer: 'b'
+    explanation: 'ok est vrai pour tous les 2xx.'
   - id: q-promise-all
     type: single
-    prompt: "Avec `Promise.all([a, b])`, si `b` échoue…"
+    prompt: 'Avec `Promise.all([a, b])`, si `b` échoue…'
     choices:
-      - { id: a, label: "On reçoit le résultat de a seul" }
-      - { id: b, label: "Tout échoue, un seul catch suffit" }
-      - { id: c, label: "b est relancé automatiquement" }
-    answer: "b"
+      - { id: a, label: 'On reçoit le résultat de a seul' }
+      - { id: b, label: 'Tout échoue, un seul catch suffit' }
+      - { id: c, label: 'b est relancé automatiquement' }
+    answer: 'b'
     explanation: "Promise.all rejette dès qu'une promesse rejette."
   - id: q-order
     type: predict
@@ -420,16 +429,16 @@ quiz:
       setTimeout(() => console.log('B'), 0);
       Promise.resolve().then(() => console.log('C'));
       console.log('D');
-    answer: "ADCB"
+    answer: 'ADCB'
     explanation: "Le code synchrone d'abord (A, D), puis les promesses (C), puis les minuteries (B)."
   - id: q-debounce
     type: single
-    prompt: "Pourquoi attendre 300 ms après la dernière frappe avant de chercher ?"
+    prompt: 'Pourquoi attendre 300 ms après la dernière frappe avant de chercher ?'
     choices:
-      - { id: a, label: "Pour faire joli" }
+      - { id: a, label: 'Pour faire joli' }
       - { id: b, label: "Pour n'envoyer qu'une requête quand la frappe s'arrête" }
       - { id: c, label: "Parce que l'API l'exige" }
-    answer: "b"
+    answer: 'b'
     explanation: "1 requête au lieu d'une par lettre : moins de charge, moins de réponses périmées."
 
 sheet: |

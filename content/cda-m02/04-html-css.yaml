@@ -1,25 +1,28 @@
 slug: html-css
 number: 4
-title: "HTML5 sémantique et CSS moderne"
+title: 'HTML5 sémantique et CSS moderne'
 goal: |
   Écrire un HTML qui **dit ce que sont les choses** et un CSS qui dit **à quoi elles ressemblent** : balises sémantiques, cascade, modèle de boîte, unités, Flexbox, Grid, mobile-first et variables CSS.
 
 lessons:
   - slug: squelette-et-semantique
-    title: "Le squelette et les balises qui ont un sens"
+    title: 'Le squelette et les balises qui ont un sens'
     minutes: 5
     steps:
       - type: question
         question:
           id: l1-viewport
           type: single
-          prompt: "Que se passe-t-il sur téléphone si on oublie la balise `<meta name=\"viewport\">` ?"
+          prompt: 'Que se passe-t-il sur téléphone si on oublie la balise `<meta name="viewport">` ?'
           choices:
-            - { id: a, label: "Rien de visible" }
-            - { id: b, label: "La page est dessinée dans une fenêtre virtuelle d'environ 980 px puis réduite" }
+            - { id: a, label: 'Rien de visible' }
+            - {
+                id: b,
+                label: "La page est dessinée dans une fenêtre virtuelle d'environ 980 px puis réduite",
+              }
             - { id: c, label: "La page ne s'affiche pas" }
-          answer: "b"
-          explanation: "Sans viewport, le téléphone simule un écran de bureau (~980 px) et rétrécit tout. Illisible."
+          answer: 'b'
+          explanation: 'Sans viewport, le téléphone simule un écran de bureau (~980 px) et rétrécit tout. Illisible.'
       - type: code
         title: "Le squelette d'une page"
         lang: html
@@ -36,7 +39,7 @@ lessons:
           </html>
         caption: "Type, langue (lecteur d'écran), encodage, écran, titre (onglet, favori, première annonce), style."
       - type: text
-        title: "Une balise par région"
+        title: 'Une balise par région'
         md: |
           | Balise | Rôle | Dans Agora |
           |---|---|---|
@@ -50,7 +53,7 @@ lessons:
 
           `div` et `span` restent utiles : des boîtes **sans sens**, pour la mise en page.
       - type: text
-        title: "Titres, listes, liens, boutons"
+        title: 'Titres, listes, liens, boutons'
         md: |
           - **Un seul `h1`** par page, puis `h2`, `h3` **sans sauter de niveau**. Le niveau dépend de la place dans le plan, jamais de la taille à l'écran.
           - Une suite d'éléments du même type est une **liste** : `ul` (cartes), `ol` (quand l'ordre compte).
@@ -61,38 +64,38 @@ lessons:
           type: single
           prompt: "Un élément ouvre la fiche d'une salle sur une autre URL. Quelle balise ?"
           choices:
-            - { id: a, label: "<button>" }
-            - { id: b, label: "<a href>" }
-            - { id: c, label: "<div onclick>" }
-          answer: "b"
-          explanation: "Naviguer vers une autre page = un **lien**. Un bouton agit sur la page en cours (ouvrir un menu, envoyer un formulaire)."
+            - { id: a, label: '<button>' }
+            - { id: b, label: '<a href>' }
+            - { id: c, label: '<div onclick>' }
+          answer: 'b'
+          explanation: 'Naviguer vers une autre page = un **lien**. Un bouton agit sur la page en cours (ouvrir un menu, envoyer un formulaire).'
 
   - slug: images-et-formulaires
-    title: "Images, formulaires et DOM"
+    title: 'Images, formulaires et DOM'
     minutes: 4
     steps:
       - type: question
         question:
           id: l2-lazy
           type: single
-          prompt: "À quoi sert `loading=\"lazy\"` sur une image ?"
+          prompt: 'À quoi sert `loading="lazy"` sur une image ?'
           choices:
-            - { id: a, label: "À la compresser" }
+            - { id: a, label: 'À la compresser' }
             - { id: b, label: "À ne la télécharger qu'à l'approche de l'écran" }
             - { id: c, label: "À l'afficher en flou" }
-          answer: "b"
+          answer: 'b'
           explanation: "L'image loin de l'écran n'est téléchargée qu'à l'approche. Des octets en moins."
       - type: code
-        title: "Une image bien écrite"
+        title: 'Une image bien écrite'
         lang: html
         code: |
           <img src="salle-port-640.jpg"
                srcset="salle-port-640.jpg 640w, salle-port-1280.jpg 1280w"
                alt="La salle du Port, baie vitrée sur la terrasse"
                width="640" height="400" loading="lazy" />
-        caption: "alt utile (alt=\"\" si décorative), width/height réservent la place, srcset laisse le navigateur choisir."
+        caption: 'alt utile (alt="" si décorative), width/height réservent la place, srcset laisse le navigateur choisir.'
       - type: code
-        title: "Un champ de formulaire correct"
+        title: 'Un champ de formulaire correct'
         lang: html
         code: |
           <label for="email">Adresse e-mail</label>
@@ -109,31 +112,31 @@ lessons:
         question:
           id: l2-label
           type: single
-          prompt: "Comment relier une étiquette à son champ ?"
+          prompt: 'Comment relier une étiquette à son champ ?'
           choices:
-            - { id: a, label: "Avec un placeholder" }
+            - { id: a, label: 'Avec un placeholder' }
             - { id: b, label: "L'attribut for du label reprend l'id du champ" }
-            - { id: c, label: "En plaçant le texte juste au-dessus, sans balise" }
-          answer: "b"
-          explanation: "`<label for=\"email\">` + `<input id=\"email\">`. Un placeholder n'est pas une étiquette : il disparaît à la saisie."
+            - { id: c, label: 'En plaçant le texte juste au-dessus, sans balise' }
+          answer: 'b'
+          explanation: '`<label for="email">` + `<input id="email">`. Un placeholder n''est pas une étiquette : il disparaît à la saisie.'
 
   - slug: cascade-boite-unites
-    title: "Sélecteurs, cascade, boîte et unités"
+    title: 'Sélecteurs, cascade, boîte et unités'
     minutes: 5
     steps:
       - type: question
         question:
           id: l3-specificite
           type: single
-          prompt: "Qui gagne entre `#titre { color: red }` et `.carte-salle h2 { color: blue }` ?"
+          prompt: 'Qui gagne entre `#titre { color: red }` et `.carte-salle h2 { color: blue }` ?'
           choices:
-            - { id: a, label: "La dernière règle écrite" }
-            - { id: b, label: "#titre, car un id est plus spécifique" }
-            - { id: c, label: "Celle avec le plus de mots" }
-          answer: "b"
+            - { id: a, label: 'La dernière règle écrite' }
+            - { id: b, label: '#titre, car un id est plus spécifique' }
+            - { id: c, label: 'Celle avec le plus de mots' }
+          answer: 'b'
           explanation: "Spécificité **id > classe > balise**. C'est pourquoi on ne style jamais avec des id."
       - type: text
-        title: "Les sélecteurs utiles"
+        title: 'Les sélecteurs utiles'
         md: |
           - `.carte-salle` : une classe, **le cas général** (9 fois sur 10).
           - `.carte-salle h2` : un descendant, à garder court.
@@ -142,7 +145,7 @@ lessons:
           - `li:nth-child(6n + 2)` : une position.
           - `::before` : un élément décoratif généré.
       - type: text
-        title: "Cascade, spécificité, héritage"
+        title: 'Cascade, spécificité, héritage'
         md: |
           - **Cascade** : à égalité, la **dernière** règle gagne ; l'ordre des fichiers compte.
           - **Spécificité** : id > classe > balise.
@@ -150,7 +153,7 @@ lessons:
 
           **Règle de la maison** : des classes, jamais d'id pour styler, jamais `!important`.
       - type: text
-        title: "Modèle de boîte et unités"
+        title: 'Modèle de boîte et unités'
         md: |
           Tout élément est une boîte : **contenu → padding → bordure → marge**. `box-sizing: border-box` inclut padding et bordure dans la largeur : tailles prévisibles.
 
@@ -170,29 +173,29 @@ lessons:
           type: single
           prompt: "Quelle unité pour les textes et espacements, afin de respecter la taille de police de l'utilisateur ?"
           choices:
-            - { id: a, label: "px" }
-            - { id: b, label: "rem" }
-            - { id: c, label: "vh" }
-          answer: "b"
+            - { id: a, label: 'px' }
+            - { id: b, label: 'rem' }
+            - { id: c, label: 'vh' }
+          answer: 'b'
           explanation: "`rem` est relatif à la police racine : si l'utilisateur passe à 20 px, tout suit."
 
   - slug: flexbox-grid-mobile-first
-    title: "Flexbox, Grid et mobile-first"
+    title: 'Flexbox, Grid et mobile-first'
     minutes: 5
     steps:
       - type: question
         question:
           id: l4-flex-grid
           type: single
-          prompt: "Pour une grille de cartes sur deux dimensions (lignes et colonnes), tu prends…"
+          prompt: 'Pour une grille de cartes sur deux dimensions (lignes et colonnes), tu prends…'
           choices:
-            - { id: a, label: "Flexbox" }
-            - { id: b, label: "Grid" }
-            - { id: c, label: "position: absolute" }
-          answer: "b"
+            - { id: a, label: 'Flexbox' }
+            - { id: b, label: 'Grid' }
+            - { id: c, label: 'position: absolute' }
+          answer: 'b'
           explanation: "**Flexbox aligne sur un axe**, **Grid range sur deux**. Le positionnement reste l'exception."
       - type: code
-        title: "Flexbox, aligner sur un axe"
+        title: 'Flexbox, aligner sur un axe'
         lang: css
         code: |
           .carte-salle__corps {
@@ -205,7 +208,7 @@ lessons:
           }
         caption: "justify-content agit le long de l'axe principal, align-items en travers. flex 1 prend la place libre."
       - type: code
-        title: "Grid, autant de colonnes que la place le permet"
+        title: 'Grid, autant de colonnes que la place le permet'
         lang: css
         code: |
           .catalogue__grille {
@@ -216,22 +219,22 @@ lessons:
           @media (min-width: 64rem) {
             .catalogue__grille { grid-template-columns: repeat(3, 1fr); }
           }
-        caption: "Une colonne sur téléphone, deux ou trois ensuite, sans media query. À partir de 1024 px, on impose 3."
+        caption: 'Une colonne sur téléphone, deux ou trois ensuite, sans media query. À partir de 1024 px, on impose 3.'
       - type: text
-        title: "Le positionnement, en dernier recours"
+        title: 'Le positionnement, en dernier recours'
         md: |
           - `relative` : reste en place, devient le **repère** de ses enfants.
           - `absolute` : placé par rapport au repère, ne prend plus de place.
           - `sticky` : suit le défilement puis se colle.
           - `fixed` : collé à la fenêtre, prudence sur mobile.
       - type: text
-        title: "Mobile-first et variables CSS"
+        title: 'Mobile-first et variables CSS'
         md: |
           - On écrit d'abord pour le petit écran, puis chaque media query **en `min-width`** ajoute. Aucune en `max-width`.
           - Les points de rupture viennent du **contenu**, en `rem`.
           - Les variables Figma deviennent des **propriétés personnalisées** dans `:root` : `--couleur-primaire`, `--espace-16: 1rem`. Valeur de secours : `var(--teinte, var(--couleur-primaire))`.
       - type: text
-        title: "Organiser son CSS"
+        title: 'Organiser son CSS'
         md: |
           - Un fichier par composant : `variables.css`, `base.css`, `carte-salle.css`…
           - **BEM allégé** : bloc `.carte-salle`, élément `.carte-salle__titre`, modificateur `.bouton--secondaire`.
@@ -243,21 +246,24 @@ lessons:
           type: single
           prompt: "En mobile-first, comment s'écrivent les media queries ?"
           choices:
-            - { id: a, label: "En max-width, pour retirer sur petit écran" }
-            - { id: b, label: "En min-width, chacune ajoute pour les écrans plus grands" }
-            - { id: c, label: "Une par modèle de téléphone" }
-          answer: "b"
-          explanation: "Les règles hors media query sont celles du téléphone. Chaque `min-width` **ajoute**, aucune ne retire."
+            - { id: a, label: 'En max-width, pour retirer sur petit écran' }
+            - { id: b, label: 'En min-width, chacune ajoute pour les écrans plus grands' }
+            - { id: c, label: 'Une par modèle de téléphone' }
+          answer: 'b'
+          explanation: 'Les règles hors media query sont celles du téléphone. Chaque `min-width` **ajoute**, aucune ne retire.'
       - type: docs
         links:
-          - { label: "MDN : éléments HTML", url: "https://developer.mozilla.org/fr/docs/Web/HTML/Element" }
-          - { label: "Flexbox Froggy", url: "https://flexboxfroggy.com/#fr" }
-          - { label: "Grid Garden", url: "https://cssgridgarden.com/#fr" }
-          - { label: "Validateur W3C", url: "https://validator.w3.org/" }
+          - {
+              label: 'MDN : éléments HTML',
+              url: 'https://developer.mozilla.org/fr/docs/Web/HTML/Element',
+            }
+          - { label: 'Flexbox Froggy', url: 'https://flexboxfroggy.com/#fr' }
+          - { label: 'Grid Garden', url: 'https://cssgridgarden.com/#fr' }
+          - { label: 'Validateur W3C', url: 'https://validator.w3.org/' }
 
 exercises:
   - slug: integration-catalogue
-    title: "Intégrer le catalogue en HTML et CSS"
+    title: 'Intégrer le catalogue en HTML et CSS'
     minutes: 120
     goal: "Intégrer la maquette de l'exercice 3 en HTML sémantique et CSS, sans framework."
     statement: |
@@ -273,7 +279,7 @@ exercises:
       - "Structure d'abord : header, main (h1 + ul de cartes), footer. Chaque carte est un article dans un li, avec un h2."
       - "Le livre emprunté garde son bouton, avec l'attribut disabled : il ne reçoit plus le focus et il est annoncé indisponible."
       - "Commence le CSS par `:root` avec toutes les variables de la fiche d'inspection."
-      - "La grille : deux colonnes sur téléphone, quatre au-delà de 64rem, dans une seule media query en fin de fichier."
+      - 'La grille : deux colonnes sur téléphone, quatre au-delà de 64rem, dans une seule media query en fin de fichier.'
     solution: |
       ```html
       <ul class="catalogue__grille">
@@ -310,77 +316,77 @@ exercises:
 quiz:
   - id: q-lang
     type: single
-    prompt: "À quoi sert `lang=\"fr\"` sur la balise html ?"
+    prompt: 'À quoi sert `lang="fr"` sur la balise html ?'
     choices:
       - { id: a, label: "Au lecteur d'écran (bonne voix) et au traducteur" }
-      - { id: b, label: "À charger une police française" }
+      - { id: b, label: 'À charger une police française' }
       - { id: c, label: "À rien, c'est facultatif" }
-    answer: "a"
+    answer: 'a'
     explanation: "Le lecteur d'écran choisit la bonne prononciation, le traducteur sait d'où partir."
   - id: q-main
     type: single
-    prompt: "Combien de `<main>` par page ?"
+    prompt: 'Combien de `<main>` par page ?'
     choices:
-      - { id: a, label: "Un seul" }
-      - { id: b, label: "Un par section" }
+      - { id: a, label: 'Un seul' }
+      - { id: b, label: 'Un par section' }
       - { id: c, label: "Autant qu'on veut" }
-    answer: "a"
-    explanation: "Un seul contenu principal par page."
+    answer: 'a'
+    explanation: 'Un seul contenu principal par page.'
   - id: q-h-saut
     type: single
     prompt: "Peut-on passer d'un `h1` directement à un `h3` parce que le `h2` est trop gros ?"
     choices:
       - { id: a, label: "Oui, si c'est plus joli" }
-      - { id: b, label: "Non, on choisit le niveau pour le plan et on règle la taille en CSS" }
-    answer: "b"
+      - { id: b, label: 'Non, on choisit le niveau pour le plan et on règle la taille en CSS' }
+    answer: 'b'
     explanation: "Les titres forment le plan de la page. La taille, c'est le travail du CSS."
   - id: q-heritage
     type: multi
-    prompt: "Quelles propriétés sont **héritées** par les enfants ?"
+    prompt: 'Quelles propriétés sont **héritées** par les enfants ?'
     choices:
-      - { id: a, label: "color" }
-      - { id: b, label: "font-family" }
-      - { id: c, label: "margin" }
-      - { id: d, label: "border" }
+      - { id: a, label: 'color' }
+      - { id: b, label: 'font-family' }
+      - { id: c, label: 'margin' }
+      - { id: d, label: 'border' }
     answer: [a, b]
-    explanation: "Couleur et police passent aux enfants ; marges et bordures, non."
+    explanation: 'Couleur et police passent aux enfants ; marges et bordures, non.'
   - id: q-border-box
     type: single
-    prompt: "Que fait `box-sizing: border-box` ?"
+    prompt: 'Que fait `box-sizing: border-box` ?'
     choices:
-      - { id: a, label: "Ajoute une bordure à toutes les boîtes" }
-      - { id: b, label: "Inclut padding et bordure dans la largeur déclarée" }
-      - { id: c, label: "Supprime les marges" }
-    answer: "b"
-    explanation: "La largeur déclarée est la largeur finale : les tailles deviennent prévisibles."
+      - { id: a, label: 'Ajoute une bordure à toutes les boîtes' }
+      - { id: b, label: 'Inclut padding et bordure dans la largeur déclarée' }
+      - { id: c, label: 'Supprime les marges' }
+    answer: 'b'
+    explanation: 'La largeur déclarée est la largeur finale : les tailles deviennent prévisibles.'
   - id: q-predict-specificity
     type: predict
-    prompt: "Quelle couleur aura le titre ? (réponds par le nom de couleur)"
+    prompt: 'Quelle couleur aura le titre ? (réponds par le nom de couleur)'
     code: |
       <h2 class="titre">Salle du Port</h2>
 
       .titre { color: blue; }
       h2 { color: green; }
-    answer: "blue"
-    accept: ["bleu"]
+    answer: 'blue'
+    accept: ['bleu']
     explanation: "Une classe est plus spécifique qu'une balise : `.titre` gagne même si `h2` est écrit après."
   - id: q-bem
     type: single
-    prompt: "En BEM allégé, comment nommer le titre de la carte salle ?"
+    prompt: 'En BEM allégé, comment nommer le titre de la carte salle ?'
     choices:
-      - { id: a, label: ".carteSalleTitre" }
-      - { id: b, label: ".carte-salle__titre" }
-      - { id: c, label: ".titre-bleu" }
-    answer: "b"
-    explanation: "Bloc `carte-salle`, élément `__titre`, modificateur `--secondaire`."
+      - { id: a, label: '.carteSalleTitre' }
+      - { id: b, label: '.carte-salle__titre' }
+      - { id: c, label: '.titre-bleu' }
+    answer: 'b'
+    explanation: 'Bloc `carte-salle`, élément `__titre`, modificateur `--secondaire`.'
   - id: q-disabled
     type: single
     prompt: "Comment rendre le bouton d'un livre emprunté inactif, proprement ?"
     choices:
-      - { id: a, label: "Le griser en CSS seulement" }
+      - { id: a, label: 'Le griser en CSS seulement' }
       - { id: b, label: "L'attribut disabled sur le button" }
-      - { id: c, label: "Le remplacer par un div" }
-    answer: "b"
+      - { id: c, label: 'Le remplacer par un div' }
+    answer: 'b'
     explanation: "`disabled` retire le focus et annonce l'état aux lecteurs d'écran. Le gris seul ne suffit pas."
 
 sheet: |

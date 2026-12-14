@@ -15,13 +15,13 @@ lessons:
           type: single
           prompt: "Dans quel ordre se passent ces étapes lors d'une première visite de github.com ?"
           choices:
-            - { id: a, label: "HTTP → DNS → TLS → TCP" }
-            - { id: b, label: "DNS → TCP → TLS → HTTP" }
-            - { id: c, label: "TCP → DNS → HTTP → TLS" }
-          answer: "b"
-          explanation: "On **résout le nom** (DNS), on **ouvre la connexion** (TCP), on la **chiffre** (TLS), puis on **envoie la requête** (HTTP)."
+            - { id: a, label: 'HTTP → DNS → TLS → TCP' }
+            - { id: b, label: 'DNS → TCP → TLS → HTTP' }
+            - { id: c, label: 'TCP → DNS → HTTP → TLS' }
+          answer: 'b'
+          explanation: 'On **résout le nom** (DNS), on **ouvre la connexion** (TCP), on la **chiffre** (TLS), puis on **envoie la requête** (HTTP).'
       - type: text
-        title: "Quatre étapes avant le premier pixel"
+        title: 'Quatre étapes avant le premier pixel'
         md: |
           1. **DNS** : traduire `github.com` en adresse IP.
           2. **TCP** : ouvrir une connexion avec le serveur.
@@ -40,7 +40,7 @@ lessons:
           github.com. 60     IN A  140.82.121.4
         caption: "La racine renvoie vers .com, qui renvoie vers les serveurs de github.com, qui donnent l'IP. 60 = durée de cache en secondes."
       - type: code
-        title: "curl -v, une requête HTTPS en clair"
+        title: 'curl -v, une requête HTTPS en clair'
         lang: bash
         code: |
           $ curl -sv -o /dev/null https://github.com
@@ -50,7 +50,7 @@ lessons:
           > Host: github.com
           < HTTP/2 200
           < content-type: text/html; charset=utf-8
-        caption: "* = connexion et TLS, > = ce que tu envoies, < = ce que le serveur répond."
+        caption: '* = connexion et TLS, > = ce que tu envoies, < = ce que le serveur répond.'
       - type: text
         title: "L'onglet Timing des DevTools"
         md: |
@@ -61,16 +61,16 @@ lessons:
         question:
           id: l1-curl
           type: single
-          prompt: "Dans la sortie de `curl -v`, que signifient les lignes qui commencent par `<` ?"
+          prompt: 'Dans la sortie de `curl -v`, que signifient les lignes qui commencent par `<` ?'
           choices:
-            - { id: a, label: "La requête envoyée" }
-            - { id: b, label: "La réponse du serveur" }
-            - { id: c, label: "Les étapes de connexion" }
-          answer: "b"
-          explanation: "`*` raconte la connexion, `>` ce que tu envoies, `<` ce que le serveur répond (code et en-têtes)."
+            - { id: a, label: 'La requête envoyée' }
+            - { id: b, label: 'La réponse du serveur' }
+            - { id: c, label: 'Les étapes de connexion' }
+          answer: 'b'
+          explanation: '`*` raconte la connexion, `>` ce que tu envoies, `<` ce que le serveur répond (code et en-têtes).'
 
   - slug: poids-et-ecoconception
-    title: "Le poids du numérique"
+    title: 'Le poids du numérique'
     minutes: 3
     steps:
       - type: question
@@ -79,13 +79,13 @@ lessons:
           type: single
           prompt: "Quelle est la première part du poids d'une page web mobile ?"
           choices:
-            - { id: a, label: "Le HTML" }
-            - { id: b, label: "Les images" }
-            - { id: c, label: "Les polices" }
-          answer: "b"
+            - { id: a, label: 'Le HTML' }
+            - { id: b, label: 'Les images' }
+            - { id: c, label: 'Les polices' }
+          answer: 'b'
           explanation: "Les **images** d'abord, puis le **JavaScript**."
       - type: text
-        title: "Quelques chiffres"
+        title: 'Quelques chiffres'
         md: |
           - Le numérique pèse **4,4 %** de l'empreinte carbone de la France (ADEME-Arcep, 2022).
           - **50 %** viennent des terminaux, **46 %** des centres de données.
@@ -97,7 +97,7 @@ lessons:
           **Les 5 réflexes** : compter les requêtes · alléger les images · peser les dépendances · utiliser les caches · trier les scripts tiers.
 
   - slug: mpa-spa-frameworks
-    title: "MPA, SPA et frameworks"
+    title: 'MPA, SPA et frameworks'
     minutes: 4
     steps:
       - type: question
@@ -106,13 +106,16 @@ lessons:
           type: single
           prompt: "Qu'est-ce qu'une **SPA** ?"
           choices:
-            - { id: a, label: "Un site où le serveur génère une page HTML à chaque clic" }
-            - { id: b, label: "Un HTML presque vide, puis du JavaScript qui dessine chaque écran sans recharger" }
-            - { id: c, label: "Un site statique sans JavaScript" }
-          answer: "b"
-          explanation: "*Single Page Application* : une seule page HTML, puis le navigateur dessine les écrans. Navigation sans rechargement."
+            - { id: a, label: 'Un site où le serveur génère une page HTML à chaque clic' }
+            - {
+                id: b,
+                label: 'Un HTML presque vide, puis du JavaScript qui dessine chaque écran sans recharger',
+              }
+            - { id: c, label: 'Un site statique sans JavaScript' }
+          answer: 'b'
+          explanation: '*Single Page Application* : une seule page HTML, puis le navigateur dessine les écrans. Navigation sans rechargement.'
       - type: text
-        title: "Trois façons de rendre une page"
+        title: 'Trois façons de rendre une page'
         md: |
           | | MPA | SPA | Rendu serveur hybride |
           |---|---|---|---|
@@ -130,7 +133,7 @@ lessons:
 
           Pour trois pages statiques, HTML et CSS suffisent.
       - type: text
-        title: "Le paysage en 2026"
+        title: 'Le paysage en 2026'
         md: |
           | Nom | Origine | Philosophie |
           |---|---|---|
@@ -144,16 +147,16 @@ lessons:
         question:
           id: l3-react-angular
           type: single
-          prompt: "Quelle affirmation est juste ?"
+          prompt: 'Quelle affirmation est juste ?'
           choices:
-            - { id: a, label: "React inclut un routeur et un client HTTP officiels" }
-            - { id: b, label: "Angular impose TypeScript et fournit routeur, HTTP et formulaires" }
-            - { id: c, label: "React impose les classes et les décorateurs" }
-          answer: "b"
-          explanation: "Angular est un cadre complet, TypeScript natif. React est une bibliothèque de vue : routeur et données sont à choisir."
+            - { id: a, label: 'React inclut un routeur et un client HTTP officiels' }
+            - { id: b, label: 'Angular impose TypeScript et fournit routeur, HTTP et formulaires' }
+            - { id: c, label: 'React impose les classes et les décorateurs' }
+          answer: 'b'
+          explanation: 'Angular est un cadre complet, TypeScript natif. React est une bibliothèque de vue : routeur et données sont à choisir.'
 
   - slug: rest-et-codes-http
-    title: "REST, JSON et codes HTTP"
+    title: 'REST, JSON et codes HTTP'
     minutes: 5
     steps:
       - type: question
@@ -162,13 +165,13 @@ lessons:
           type: single
           prompt: "L'API répond **409** quand tu essaies de réserver un créneau. Que fait l'interface ?"
           choices:
-            - { id: a, label: "Elle renvoie vers la page de connexion" }
-            - { id: b, label: "Elle explique le conflit (créneau déjà pris)" }
-            - { id: c, label: "Elle affiche « Réessayer plus tard »" }
-          answer: "b"
+            - { id: a, label: 'Elle renvoie vers la page de connexion' }
+            - { id: b, label: 'Elle explique le conflit (créneau déjà pris)' }
+            - { id: c, label: 'Elle affiche « Réessayer plus tard »' }
+          answer: 'b'
           explanation: "**409 Conflict** : la demande contredit l'état actuel (créneau pris, livre indisponible). On l'explique."
       - type: text
-        title: "REST en quatre idées"
+        title: 'REST en quatre idées'
         md: |
           1. **Ressources** : des noms au pluriel, en minuscules (`salles`, `reservations`).
           2. **URL** : `/salles` (collection), `/salles/7` (un élément), `?quartier=Port-Neuf` (filtre).
@@ -177,7 +180,7 @@ lessons:
 
           Agora traite les actions métier comme des sous-ressources : `POST /reservations/7/annulation`.
       - type: code
-        title: "Une réponse paginée"
+        title: 'Une réponse paginée'
         lang: json
         code: |
           {
@@ -186,9 +189,9 @@ lessons:
             ],
             "page": 0, "taille": 12, "total": 2, "totalPages": 1
           }
-        caption: "Les noms de champs sont ceux du contrat (capacite, pas capacity). 12 éléments par page par défaut."
+        caption: 'Les noms de champs sont ceux du contrat (capacite, pas capacity). 12 éléments par page par défaut.'
       - type: text
-        title: "Les codes utiles au frontend"
+        title: 'Les codes utiles au frontend'
         md: |
           | Code | Sens | L'interface… |
           |---|---|---|
@@ -204,31 +207,34 @@ lessons:
         question:
           id: l4-401-403
           type: single
-          prompt: "Quelle est la différence entre **401** et **403** ?"
+          prompt: 'Quelle est la différence entre **401** et **403** ?'
           choices:
-            - { id: a, label: "Aucune, ce sont deux synonymes" }
-            - { id: b, label: "401 = pas ou plus authentifié ; 403 = authentifié mais pas autorisé" }
-            - { id: c, label: "401 = serveur en panne ; 403 = page introuvable" }
-          answer: "b"
+            - { id: a, label: 'Aucune, ce sont deux synonymes' }
+            - {
+                id: b,
+                label: '401 = pas ou plus authentifié ; 403 = authentifié mais pas autorisé',
+              }
+            - { id: c, label: '401 = serveur en panne ; 403 = page introuvable' }
+          answer: 'b'
           explanation: "401 → se (re)connecter. 403 → on sait qui tu es, mais ton rôle ne permet pas l'action."
 
   - slug: swagger-jwt-bruno
-    title: "Swagger, jeton et Bruno"
+    title: 'Swagger, jeton et Bruno'
     minutes: 5
     steps:
       - type: question
         question:
           id: l5-bearer
           type: single
-          prompt: "Comment joint-on un jeton JWT à une requête protégée ?"
+          prompt: 'Comment joint-on un jeton JWT à une requête protégée ?'
           choices:
             - { id: a, label: "Dans l'URL : ?token=…" }
             - { id: b, label: "Dans l'en-tête Authorization: Bearer <jeton>" }
-            - { id: c, label: "Dans le corps JSON de chaque requête" }
-          answer: "b"
-          explanation: "En-tête `Authorization: Bearer <jeton>`. Piège : coller « Bearer » dans le champ du jeton envoie « Bearer Bearer »."
+            - { id: c, label: 'Dans le corps JSON de chaque requête' }
+          answer: 'b'
+          explanation: 'En-tête `Authorization: Bearer <jeton>`. Piège : coller « Bearer » dans le champ du jeton envoie « Bearer Bearer ».'
       - type: text
-        title: "Lire une route dans Swagger UI"
+        title: 'Lire une route dans Swagger UI'
         md: |
           Le contrat **OpenAPI** décrit chaque route. **Swagger UI** le rend lisible :
 
@@ -250,28 +256,31 @@ lessons:
 
           GET /api/agora/reservations
           Authorization: Bearer eyJhbGciOi…
-        caption: "Le JWT est signé et valable 8 h. Sans jeton ou expiré → 401. Rôle insuffisant → 403."
+        caption: 'Le JWT est signé et valable 8 h. Sans jeton ou expiré → 401. Rôle insuffisant → 403.'
       - type: text
-        title: "Les erreurs au format RFC 9457"
+        title: 'Les erreurs au format RFC 9457'
         md: |
           Toutes les erreurs ont la même forme (`application/problem+json`) : `type`, `title`, `status`, `detail`, `instance`, et `errors` (champ + message) pour les 400.
 
           → Un seul morceau de code côté interface pour toutes les erreurs.
       - type: text
-        title: "Docker et Bruno"
+        title: 'Docker et Bruno'
         md: |
           - **Image** : un paquet figé (code, Node, dépendances). **Conteneur** : l'image qui tourne. `--rm` le supprime à l'arrêt.
           - `docker run --rm -p 8080:8080 lennylouis/agora-api:latest` → Swagger sur `localhost:8080/docs`. `-p` = port machine : port conteneur.
           - **Bruno** enregistre les requêtes en fichiers texte versionnables. Variables d'environnement `{{baseUrl}}` et `{{token}}` ; un script range le jeton après la connexion : `bru.setEnvVar("token", res.body.token)`.
       - type: docs
         links:
-          - { label: "MDN : codes de réponse HTTP", url: "https://developer.mozilla.org/fr/docs/Web/HTTP/Status" }
-          - { label: "RFC 9457 : Problem Details", url: "https://www.rfc-editor.org/rfc/rfc9457" }
-          - { label: "Documentation Bruno", url: "https://docs.usebruno.com/" }
+          - {
+              label: 'MDN : codes de réponse HTTP',
+              url: 'https://developer.mozilla.org/fr/docs/Web/HTTP/Status',
+            }
+          - { label: 'RFC 9457 : Problem Details', url: 'https://www.rfc-editor.org/rfc/rfc9457' }
+          - { label: 'Documentation Bruno', url: 'https://docs.usebruno.com/' }
 
 exercises:
   - slug: lire-contrat-api
-    title: "Documenter le parcours « emprunter un livre » dans Bruno"
+    title: 'Documenter le parcours « emprunter un livre » dans Bruno'
     minutes: 60
     goal: "Lire le contrat de l'API Médiathèque et documenter chaque appel dans Bruno, sans écrire une ligne de code."
     statement: |
@@ -284,7 +293,7 @@ exercises:
 
       Pour chaque appel : méthode, route, en-têtes, corps, code attendu.
     hints:
-      - "Toutes les routes sont sous `/api/mediatheque`. Les exemples de Swagger donnent les noms exacts des champs."
+      - 'Toutes les routes sont sous `/api/mediatheque`. Les exemples de Swagger donnent les noms exacts des champs.'
       - "Sur la requête de connexion, ajoute un script qui range le jeton dans l'environnement, puis utilise `{{token}}` en Bearer."
       - "Pour le 409, essaie d'emprunter un livre dont tous les exemplaires sont pris (Dracula, livreId 10)."
       - "Le 201 de l'emprunt renvoie l'id de l'emprunt : réutilise-le pour le retour."
@@ -312,86 +321,86 @@ exercises:
 quiz:
   - id: q-dns
     type: single
-    prompt: "À quoi sert le DNS ?"
+    prompt: 'À quoi sert le DNS ?'
     choices:
-      - { id: a, label: "Chiffrer la connexion" }
-      - { id: b, label: "Traduire un nom de domaine en adresse IP" }
-      - { id: c, label: "Compresser la page" }
-    answer: "b"
+      - { id: a, label: 'Chiffrer la connexion' }
+      - { id: b, label: 'Traduire un nom de domaine en adresse IP' }
+      - { id: c, label: 'Compresser la page' }
+    answer: 'b'
     explanation: "Le DNS est l'annuaire du web. Le chiffrement, c'est TLS."
   - id: q-tls
     type: single
-    prompt: "Quelle étape correspond au « S » de HTTPS ?"
+    prompt: 'Quelle étape correspond au « S » de HTTPS ?'
     choices:
-      - { id: a, label: "TCP" }
-      - { id: b, label: "TLS" }
-      - { id: c, label: "DNS" }
-    answer: "b"
+      - { id: a, label: 'TCP' }
+      - { id: b, label: 'TLS' }
+      - { id: c, label: 'DNS' }
+    answer: 'b'
     explanation: "TLS chiffre la connexion TCP avant l'échange HTTP."
   - id: q-cache-60
     type: single
-    prompt: "Dans `github.com. 60 IN A 140.82.121.4`, que signifie 60 ?"
+    prompt: 'Dans `github.com. 60 IN A 140.82.121.4`, que signifie 60 ?'
     choices:
-      - { id: a, label: "Le numéro de port" }
-      - { id: b, label: "La réponse peut être gardée 60 s en cache" }
-      - { id: c, label: "60 ms de temps de réponse" }
-    answer: "b"
+      - { id: a, label: 'Le numéro de port' }
+      - { id: b, label: 'La réponse peut être gardée 60 s en cache' }
+      - { id: c, label: '60 ms de temps de réponse' }
+    answer: 'b'
     explanation: "C'est le TTL, la durée de vie en cache de la réponse DNS."
   - id: q-post
     type: single
-    prompt: "Quelle méthode HTTP crée une ressource ?"
+    prompt: 'Quelle méthode HTTP crée une ressource ?'
     choices:
-      - { id: a, label: "GET" }
-      - { id: b, label: "POST" }
-      - { id: c, label: "DELETE" }
-    answer: "b"
-    explanation: "GET lit, POST crée, PUT/PATCH modifient, DELETE supprime."
+      - { id: a, label: 'GET' }
+      - { id: b, label: 'POST' }
+      - { id: c, label: 'DELETE' }
+    answer: 'b'
+    explanation: 'GET lit, POST crée, PUT/PATCH modifient, DELETE supprime.'
   - id: q-url-rest
     type: single
-    prompt: "Quelle URL respecte les conventions REST ?"
+    prompt: 'Quelle URL respecte les conventions REST ?'
     choices:
-      - { id: a, label: "/getSalles" }
-      - { id: b, label: "/salles/7" }
-      - { id: c, label: "/Salle/supprimer/7" }
-    answer: "b"
+      - { id: a, label: '/getSalles' }
+      - { id: b, label: '/salles/7' }
+      - { id: c, label: '/Salle/supprimer/7' }
+    answer: 'b'
     explanation: "Des noms au pluriel et en minuscules, l'action est portée par la méthode HTTP."
   - id: q-400
     type: single
     prompt: "L'API répond 400 avec une liste `errors`. Que fait l'interface ?"
     choices:
-      - { id: a, label: "Elle affiche chaque message sous le champ concerné" }
+      - { id: a, label: 'Elle affiche chaque message sous le champ concerné' }
       - { id: b, label: "Elle déconnecte l'utilisateur" }
-      - { id: c, label: "Elle recharge la page" }
-    answer: "a"
-    explanation: "400 = requête invalide. On montre les erreurs au bon endroit."
+      - { id: c, label: 'Elle recharge la page' }
+    answer: 'a'
+    explanation: '400 = requête invalide. On montre les erreurs au bon endroit.'
   - id: q-500
     type: single
     prompt: "Que fait l'interface face à un 500 ?"
     choices:
-      - { id: a, label: "Message générique et bouton « Réessayer »" }
+      - { id: a, label: 'Message générique et bouton « Réessayer »' }
       - { id: b, label: "Affiche la pile d'erreurs du serveur" }
-      - { id: c, label: "Renvoie vers la connexion" }
-    answer: "a"
+      - { id: c, label: 'Renvoie vers la connexion' }
+    answer: 'a'
     explanation: "C'est le serveur qui a échoué, pas l'utilisateur. Jamais de détail technique à l'écran."
   - id: q-docker-p
     type: single
-    prompt: "Dans `docker run -p 8080:8080`, que fait `-p` ?"
+    prompt: 'Dans `docker run -p 8080:8080`, que fait `-p` ?'
     choices:
-      - { id: a, label: "Il fixe la priorité du conteneur" }
-      - { id: b, label: "Il relie un port de la machine à un port du conteneur" }
-      - { id: c, label: "Il rend le conteneur persistant" }
-    answer: "b"
+      - { id: a, label: 'Il fixe la priorité du conteneur' }
+      - { id: b, label: 'Il relie un port de la machine à un port du conteneur' }
+      - { id: c, label: 'Il rend le conteneur persistant' }
+    answer: 'b'
     explanation: "port de la machine : port du conteneur. C'est `--rm` qui supprime le conteneur à l'arrêt."
   - id: q-spa-cout
     type: multi
     prompt: "Quels sont des **coûts** d'un framework comme React ?"
     choices:
-      - { id: a, label: "Du JavaScript à télécharger et exécuter" }
+      - { id: a, label: 'Du JavaScript à télécharger et exécuter' }
       - { id: b, label: "Un écran vide tant que le JS n'a pas tourné" }
       - { id: c, label: "L'impossibilité de faire des composants" }
-      - { id: d, label: "Des mises à jour à suivre" }
+      - { id: d, label: 'Des mises à jour à suivre' }
     answer: [a, b, d]
-    explanation: "Les composants sont justement un **apport** du framework."
+    explanation: 'Les composants sont justement un **apport** du framework.'
 
 sheet: |
   ## De l'URL à la page

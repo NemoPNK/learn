@@ -1,33 +1,33 @@
 slug: typescript-outillage
 number: 7
-title: "TypeScript et outillage"
+title: 'TypeScript et outillage'
 goal: |
   Comprendre ce que TypeScript ajoute à JavaScript et où s'arrête sa vérification, typer variables, fonctions, objets et unions **en laissant le compilateur deviner le reste**, et outiller un projet pour qu'il reste propre tout seul : tsconfig strict, ESLint, Prettier, scripts npm.
 
 lessons:
   - slug: ce-que-fait-typescript
-    title: "Ce que TypeScript ajoute (et efface)"
+    title: 'Ce que TypeScript ajoute (et efface)'
     minutes: 4
     steps:
       - type: question
         question:
           id: l1-navigateur-types
           type: single
-          prompt: "Le navigateur exécute-t-il les annotations de type TypeScript ?"
+          prompt: 'Le navigateur exécute-t-il les annotations de type TypeScript ?'
           choices:
             - { id: a, label: "Oui, il vérifie les types à l'exécution" }
-            - { id: b, label: "Non, elles sont effacées avant : il ne voit que du JavaScript" }
-            - { id: c, label: "Seulement dans Chrome" }
-          answer: "b"
+            - { id: b, label: 'Non, elles sont effacées avant : il ne voit que du JavaScript' }
+            - { id: c, label: 'Seulement dans Chrome' }
+          answer: 'b'
           explanation: "TypeScript vérifie **à la compilation** puis efface ses annotations. Le navigateur n'en voit jamais une."
       - type: text
-        title: "Un sur-ensemble de JavaScript"
+        title: 'Un sur-ensemble de JavaScript'
         md: |
           Tout JavaScript valide est du TypeScript valide : **les types sont le seul ajout**.
 
           Une erreur trouvée par le compilateur coûte une seconde. La même trouvée par un utilisateur coûte un ticket.
       - type: code
-        title: "Avant et après tsc"
+        title: 'Avant et après tsc'
         lang: ts
         code: |
           // ce que tu écris (.ts)
@@ -39,9 +39,9 @@ lessons:
           function prixTTC(prixHT, taux = 0.2) {
             return prixHT * (1 + taux);
           }
-        caption: "Les annotations disparaissent, la logique reste identique."
+        caption: 'Les annotations disparaissent, la logique reste identique.'
       - type: text
-        title: "tsc vérifie, Vite efface"
+        title: 'tsc vérifie, Vite efface'
         md: |
           | Outil | Vérifie les types ? | Écrit du JS ? |
           |---|---|---|
@@ -56,31 +56,31 @@ lessons:
         question:
           id: l1-vite-erreur
           type: single
-          prompt: "Tu lances `npm run dev` (Vite seul) avec une erreur de type dans ton code. Que se passe-t-il ?"
+          prompt: 'Tu lances `npm run dev` (Vite seul) avec une erreur de type dans ton code. Que se passe-t-il ?'
           choices:
-            - { id: a, label: "Vite refuse de démarrer" }
+            - { id: a, label: 'Vite refuse de démarrer' }
             - { id: b, label: "La page s'affiche quand même : Vite efface sans vérifier" }
             - { id: c, label: "Le navigateur affiche l'erreur TS" }
-          answer: "b"
+          answer: 'b'
           explanation: "Vite ne vérifie rien. C'est `npm run typecheck` (ou `build`) qui bloque, d'où l'intérêt de le lancer avant chaque commit."
 
   - slug: typer-les-bases
-    title: "Primitifs, fonctions, objets, unions"
+    title: 'Primitifs, fonctions, objets, unions'
     minutes: 5
     steps:
       - type: question
         question:
           id: l2-inference
           type: single
-          prompt: "Que se passe-t-il ici ?"
+          prompt: 'Que se passe-t-il ici ?'
           code: |
             let titre = 'Vingt mille lieues';
             titre = 42;
           choices:
-            - { id: a, label: "Rien, titre devient un number" }
-            - { id: b, label: "Erreur : titre a été inféré string, pour toujours" }
+            - { id: a, label: 'Rien, titre devient un number' }
+            - { id: b, label: 'Erreur : titre a été inféré string, pour toujours' }
             - { id: c, label: "Erreur seulement à l'exécution" }
-          answer: "b"
+          answer: 'b'
           explanation: "**Inférence** : la valeur initiale fixe le type. Pas besoin d'écrire `: string`, TypeScript l'a deviné."
       - type: text
         title: "Annoter seulement ce qui vient de l'extérieur"
@@ -90,7 +90,7 @@ lessons:
           - **Annote** quand la valeur initiale manque ou dit trop peu : `[]`, `null`.
           - Une variable remplie plus tard porte `| null` dès le départ : `let salle: Salle | null = null;`
       - type: code
-        title: "Fonctions"
+        title: 'Fonctions'
         lang: ts
         code: |
           // paramètres : toujours typés
@@ -101,7 +101,7 @@ lessons:
 
           const estPleine = (inscrits: number, capacite: number) => inscrits >= capacite;
       - type: code
-        title: "Objets, tableaux, tuples"
+        title: 'Objets, tableaux, tuples'
         lang: ts
         code: |
           type Salle = {
@@ -113,9 +113,9 @@ lessons:
 
           const salles: Salle[] = [];
           const coord: [number, number] = [48.11, -1.68]; // tuple
-        caption: "Le compilateur refuse toute propriété manquante ou en trop."
+        caption: 'Le compilateur refuse toute propriété manquante ou en trop.'
       - type: code
-        title: "Unions de littéraux"
+        title: 'Unions de littéraux'
         lang: ts
         code: |
           type Statut = 'EN_ATTENTE' | 'CONFIRMEE' | 'ANNULEE';
@@ -127,33 +127,33 @@ lessons:
         question:
           id: l2-union
           type: single
-          prompt: "Quel type pour un champ `role` qui ne peut valoir que ADHERENT ou BIBLIOTHECAIRE ?"
+          prompt: 'Quel type pour un champ `role` qui ne peut valoir que ADHERENT ou BIBLIOTHECAIRE ?'
           choices:
-            - { id: a, label: "string" }
+            - { id: a, label: 'string' }
             - { id: b, label: "'ADHERENT' | 'BIBLIOTHECAIRE'" }
-            - { id: c, label: "any" }
-          answer: "b"
+            - { id: c, label: 'any' }
+          answer: 'b'
           explanation: "`string` accepte n'importe quel texte ; l'union de littéraux n'accepte que les deux valeurs prévues."
 
   - slug: narrowing-et-unknown
-    title: "null, narrowing, unknown"
+    title: 'null, narrowing, unknown'
     minutes: 5
     steps:
       - type: question
         question:
           id: l3-null
           type: single
-          prompt: "Sous `strict`, ce code compile-t-il ?"
+          prompt: 'Sous `strict`, ce code compile-t-il ?'
           code: |
             const salle = salles.find((s) => s.id === 3);
             console.log(salle.nom);
           choices:
-            - { id: a, label: "Oui" }
-            - { id: b, label: "Non : find peut renvoyer undefined, il faut tester avant de lire" }
-          answer: "b"
-          explanation: "`find` renvoie `Salle | undefined`. Sous strict, le compilateur exige un test (`if (salle)`) ou `salle?.nom`."
+            - { id: a, label: 'Oui' }
+            - { id: b, label: 'Non : find peut renvoyer undefined, il faut tester avant de lire' }
+          answer: 'b'
+          explanation: '`find` renvoie `Salle | undefined`. Sous strict, le compilateur exige un test (`if (salle)`) ou `salle?.nom`.'
       - type: text
-        title: "Narrowing : réduire une union"
+        title: 'Narrowing : réduire une union'
         md: |
           Chaque test réduit le type **dans le bloc qu'il garde** :
 
@@ -182,7 +182,7 @@ lessons:
             }
           }
       - type: text
-        title: "any, unknown, as, satisfies"
+        title: 'any, unknown, as, satisfies'
         md: |
           - `any` **éteint** le compilateur : à bannir.
           - `unknown` l'**oblige à vérifier** avant usage : parfait pour une réponse d'API ou un `catch`.
@@ -192,16 +192,16 @@ lessons:
         question:
           id: l3-catch
           type: single
-          prompt: "Dans `catch (erreur)`, comment lire `erreur.message` proprement ?"
+          prompt: 'Dans `catch (erreur)`, comment lire `erreur.message` proprement ?'
           choices:
-            - { id: a, label: "(erreur as any).message" }
-            - { id: b, label: "if (erreur instanceof Error) { erreur.message }" }
-            - { id: c, label: "// @ts-ignore puis erreur.message" }
-          answer: "b"
-          explanation: "`erreur` est `unknown` : on le réduit avec `instanceof`. Les deux autres font taire le compilateur au lieu de corriger."
+            - { id: a, label: '(erreur as any).message' }
+            - { id: b, label: 'if (erreur instanceof Error) { erreur.message }' }
+            - { id: c, label: '// @ts-ignore puis erreur.message' }
+          answer: 'b'
+          explanation: '`erreur` est `unknown` : on le réduit avec `instanceof`. Les deux autres font taire le compilateur au lieu de corriger.'
 
   - slug: types-reutilisables
-    title: "type, interface, génériques, utility types"
+    title: 'type, interface, génériques, utility types'
     minutes: 5
     steps:
       - type: question
@@ -210,12 +210,12 @@ lessons:
           type: single
           prompt: "L'API renvoie des pages de salles et des pages de livres, de même forme. Combien de types Page écrire ?"
           choices:
-            - { id: a, label: "Deux : PageSalle et PageLivre" }
-            - { id: b, label: "Un seul, générique : Page<T>" }
-          answer: "b"
-          explanation: "Un générique est un **type à trou** : `Page<Salle>` et `Page<Livre>` partagent une seule définition."
+            - { id: a, label: 'Deux : PageSalle et PageLivre' }
+            - { id: b, label: 'Un seul, générique : Page<T>' }
+          answer: 'b'
+          explanation: 'Un générique est un **type à trou** : `Page<Salle>` et `Page<Livre>` partagent une seule définition.'
       - type: text
-        title: "type ou interface ?"
+        title: 'type ou interface ?'
         md: |
           Règle du module : **`type` partout, `interface` quand on étend**.
 
@@ -223,7 +223,7 @@ lessons:
           - Pour une **union**, seul `type` convient.
           - Une `interface` du même nom **fusionne** : c'est ainsi qu'on complète `ImportMetaEnv` de Vite.
       - type: code
-        title: "Génériques"
+        title: 'Génériques'
         lang: ts
         code: |
           type Page<T> = { contenu: T[]; page: number; total: number };
@@ -237,7 +237,7 @@ lessons:
           const page = await requete<Page<Livre>>('/livres');
           page.contenu[0]?.titre; // typé
       - type: text
-        title: "Utility types : dériver sans recopier"
+        title: 'Utility types : dériver sans recopier'
         md: |
           | Type | Résultat | Usage |
           |---|---|---|
@@ -261,29 +261,29 @@ lessons:
           type: single
           prompt: "Pourquoi préférer `type Genre = 'ROMAN' | 'BD'` à un `enum Genre` ?"
           choices:
-            - { id: a, label: "Une union ne pèse rien au runtime, un enum génère du JavaScript" }
+            - { id: a, label: 'Une union ne pèse rien au runtime, un enum génère du JavaScript' }
             - { id: b, label: "Les enum n'existent pas en TypeScript" }
-            - { id: c, label: "Une union est plus rapide à taper" }
-          answer: "a"
+            - { id: c, label: 'Une union est plus rapide à taper' }
+          answer: 'a'
           explanation: "L'enum produit du code (et Node l'interdit en mode effacement). L'union disparaît à la compilation."
 
   - slug: outillage
-    title: "tsconfig, ESLint, Prettier, scripts"
+    title: 'tsconfig, ESLint, Prettier, scripts'
     minutes: 5
     steps:
       - type: question
         question:
           id: l5-roles
           type: single
-          prompt: "Quel outil remet tes guillemets et retours à la ligne en forme, sans rien juger ?"
+          prompt: 'Quel outil remet tes guillemets et retours à la ligne en forme, sans rien juger ?'
           choices:
-            - { id: a, label: "tsc" }
-            - { id: b, label: "ESLint" }
-            - { id: c, label: "Prettier" }
-          answer: "c"
-          explanation: "**tsc vérifie, ESLint signale, Prettier formate** : aucun ne fait le travail des deux autres."
+            - { id: a, label: 'tsc' }
+            - { id: b, label: 'ESLint' }
+            - { id: c, label: 'Prettier' }
+          answer: 'c'
+          explanation: '**tsc vérifie, ESLint signale, Prettier formate** : aucun ne fait le travail des deux autres.'
       - type: text
-        title: "Trois outils, trois rôles"
+        title: 'Trois outils, trois rôles'
         md: |
           | Outil | Rôle | Commande | Lit |
           |---|---|---|---|
@@ -293,7 +293,7 @@ lessons:
 
           Prettier met fin aux débats de style : `singleQuote: true`, `semi: true`, `printWidth: 100`, et personne n'en reparle.
       - type: code
-        title: "ESLint 10, configuration à plat"
+        title: 'ESLint 10, configuration à plat'
         lang: js
         code: |
           import js from '@eslint/js';
@@ -311,7 +311,7 @@ lessons:
           );
         caption: "Plus de .eslintrc : des blocs, chacun dit à quels fichiers il s'applique. Une règle vaut 'error', 'warn' ou 'off'."
       - type: text
-        title: "Lire une erreur dans le terminal"
+        title: 'Lire une erreur dans le terminal'
         md: |
           ```
           src/api/livres.ts(16,19): error TS2339: Property 'title' does not exist on type 'Livre'.
@@ -325,7 +325,7 @@ lessons:
         md: |
           **VS Code** : extensions ESLint + Prettier, `editor.formatOnSave: true`, `source.fixAll.eslint`. Panneau Problèmes : Ctrl+Maj+M. Correction rapide : Ctrl+. — et **survole une variable** pour voir son type, c'est le premier geste devant une erreur.
       - type: text
-        title: "Les scripts du projet"
+        title: 'Les scripts du projet'
         md: |
           | Script | Commande | Quand |
           |---|---|---|
@@ -338,13 +338,16 @@ lessons:
           `verifier` = `typecheck && lint && format:check`. **Vert, ou rien ne part.**
       - type: docs
         links:
-          - { label: "Handbook TypeScript", url: "https://www.typescriptlang.org/docs/handbook/intro.html" }
-          - { label: "typescript-eslint", url: "https://typescript-eslint.io/getting-started" }
-          - { label: "Options de Prettier", url: "https://prettier.io/docs/options" }
+          - {
+              label: 'Handbook TypeScript',
+              url: 'https://www.typescriptlang.org/docs/handbook/intro.html',
+            }
+          - { label: 'typescript-eslint', url: 'https://typescript-eslint.io/getting-started' }
+          - { label: 'Options de Prettier', url: 'https://prettier.io/docs/options' }
 
 exercises:
   - slug: client-api-type
-    title: "Client API typé"
+    title: 'Client API typé'
     minutes: 45
     goal: "Corriger un client d'API porté depuis JavaScript jusqu'à ce que tsc, ESLint et Prettier n'aient plus rien à dire, sans changer les signatures exportées."
     statement: |
@@ -360,9 +363,9 @@ exercises:
       Livrable : `npm run verifier` au vert.
     hints:
       - "Lis la première erreur de tsc et corrige-la avant de regarder les suivantes : beaucoup disparaissent d'un coup."
-      - "Sept erreurs TS2322 ont la même cause : requete renvoie Promise<unknown>. Rends-la générique (requete<T>) et tout se débloque."
+      - 'Sept erreurs TS2322 ont la même cause : requete renvoie Promise<unknown>. Rends-la générique (requete<T>) et tout se débloque.'
       - "TS2315 « Page n'est pas générique » : écris type Page<T> = { contenu: T[]; … }."
-      - "erreur.message dans un catch : erreur est unknown, réduis-la avec instanceof Error ou instanceof ErreurApi."
+      - 'erreur.message dans un catch : erreur est unknown, réduis-la avec instanceof Error ou instanceof ErreurApi.'
       - "typeof renvoie 'object' (en anglais), jamais 'objet' : ESLint (valid-typeof) le voit."
     solution: |
       **Les types (22 erreurs, 8 causes)**
@@ -405,94 +408,97 @@ exercises:
 quiz:
   - id: q-efface
     type: single
-    prompt: "Que devient `function f(n: number): string` après compilation ?"
+    prompt: 'Que devient `function f(n: number): string` après compilation ?'
     choices:
-      - { id: a, label: "function f(n: number): string" }
-      - { id: b, label: "function f(n)" }
+      - { id: a, label: 'function f(n: number): string' }
+      - { id: b, label: 'function f(n)' }
       - { id: c, label: "Une vérification de type à l'exécution" }
-    answer: "b"
+    answer: 'b'
     explanation: "Les annotations sont effacées ; aucune vérification n'est ajoutée au runtime."
   - id: q-build
     type: single
-    prompt: "Pourquoi le script build est-il `tsc -b && vite build` ?"
+    prompt: 'Pourquoi le script build est-il `tsc -b && vite build` ?'
     choices:
-      - { id: a, label: "Vite ne sait pas lire le TypeScript" }
-      - { id: b, label: "Vite efface sans vérifier : tsc bloque la livraison s'il reste une erreur de type" }
-      - { id: c, label: "Pour aller plus vite" }
-    answer: "b"
-    explanation: "tsc vérifie sans écrire, Vite écrit sans vérifier : il faut les deux."
+      - { id: a, label: 'Vite ne sait pas lire le TypeScript' }
+      - {
+          id: b,
+          label: "Vite efface sans vérifier : tsc bloque la livraison s'il reste une erreur de type",
+        }
+      - { id: c, label: 'Pour aller plus vite' }
+    answer: 'b'
+    explanation: 'tsc vérifie sans écrire, Vite écrit sans vérifier : il faut les deux.'
   - id: q-annoter
     type: multi
-    prompt: "Où faut-il **annoter** explicitement ?"
+    prompt: 'Où faut-il **annoter** explicitement ?'
     choices:
-      - { id: a, label: "Les paramètres de fonction" }
-      - { id: b, label: "const total = 0" }
-      - { id: c, label: "Une variable initialisée à null, remplie plus tard" }
-      - { id: d, label: "Un tableau vide []" }
+      - { id: a, label: 'Les paramètres de fonction' }
+      - { id: b, label: 'const total = 0' }
+      - { id: c, label: 'Une variable initialisée à null, remplie plus tard' }
+      - { id: d, label: 'Un tableau vide []' }
     answer: [a, c, d]
     explanation: "Laisse deviner à l'intérieur ; annote aux frontières et quand la valeur initiale dit trop peu."
   - id: q-any-unknown
     type: single
-    prompt: "Quelle est la différence entre `any` et `unknown` ?"
+    prompt: 'Quelle est la différence entre `any` et `unknown` ?'
     choices:
-      - { id: a, label: "Aucune" }
-      - { id: b, label: "any désactive la vérification, unknown oblige à vérifier avant usage" }
-      - { id: c, label: "unknown désactive la vérification, any oblige à vérifier" }
-    answer: "b"
+      - { id: a, label: 'Aucune' }
+      - { id: b, label: 'any désactive la vérification, unknown oblige à vérifier avant usage' }
+      - { id: c, label: 'unknown désactive la vérification, any oblige à vérifier' }
+    answer: 'b'
     explanation: "Préfère unknown pour l'inconnu (JSON reçu, catch), puis réduis-le."
   - id: q-omit
     type: single
     prompt: "Quel type pour le corps d'un POST qui crée une salle (sans id) ?"
     choices:
-      - { id: a, label: "Partial<Salle>" }
+      - { id: a, label: 'Partial<Salle>' }
       - { id: b, label: "Omit<Salle, 'id'>" }
       - { id: c, label: "Pick<Salle, 'id'>" }
-    answer: "b"
+    answer: 'b'
     explanation: "Omit retire id et suit le type Salle s'il évolue."
   - id: q-record
     type: single
-    prompt: "Avec `const couleurs: Record<Statut, string>`, que se passe-t-il si tu oublies un statut ?"
+    prompt: 'Avec `const couleurs: Record<Statut, string>`, que se passe-t-il si tu oublies un statut ?'
     choices:
-      - { id: a, label: "Rien" }
-      - { id: b, label: "Erreur de compilation : il manque une clé" }
-      - { id: c, label: "La couleur vaut undefined au runtime" }
-    answer: "b"
+      - { id: a, label: 'Rien' }
+      - { id: b, label: 'Erreur de compilation : il manque une clé' }
+      - { id: c, label: 'La couleur vaut undefined au runtime' }
+    answer: 'b'
     explanation: "Record exige une clé pour chaque membre de l'union."
   - id: q-nullable
     type: single
-    prompt: "Dans le Swagger, `renduLe` est nullable. Comment le typer ?"
+    prompt: 'Dans le Swagger, `renduLe` est nullable. Comment le typer ?'
     choices:
-      - { id: a, label: "renduLe?: string" }
-      - { id: b, label: "renduLe: string | null" }
-      - { id: c, label: "renduLe: any" }
-    answer: "b"
-    explanation: "Nullable → `| null` (le champ est là, vide). Non requis → `?` (le champ peut manquer)."
+      - { id: a, label: 'renduLe?: string' }
+      - { id: b, label: 'renduLe: string | null' }
+      - { id: c, label: 'renduLe: any' }
+    answer: 'b'
+    explanation: 'Nullable → `| null` (le champ est là, vide). Non requis → `?` (le champ peut manquer).'
   - id: q-typeof
     type: predict
-    prompt: "Que vaut cette expression ?"
+    prompt: 'Que vaut cette expression ?'
     code: |
       typeof { titre: 'Verne' }
-    answer: "object"
-    accept: ["'object'", "\"object\""]
+    answer: 'object'
+    accept: ["'object'", '"object"']
     explanation: "typeof renvoie 'object' (en anglais). Écrire 'objet' est une erreur que valid-typeof signale."
   - id: q-role-outil
     type: single
     prompt: "`if (statut == 'EN_COURS')` compile. Qui le signale ?"
     choices:
-      - { id: a, label: "tsc" }
-      - { id: b, label: "ESLint (règle eqeqeq)" }
-      - { id: c, label: "Prettier" }
-    answer: "b"
-    explanation: "ESLint signale ce qui compile mais sent mauvais : any, ==, catch vide, variable inutile."
+      - { id: a, label: 'tsc' }
+      - { id: b, label: 'ESLint (règle eqeqeq)' }
+      - { id: c, label: 'Prettier' }
+    answer: 'b'
+    explanation: 'ESLint signale ce qui compile mais sent mauvais : any, ==, catch vide, variable inutile.'
   - id: q-erreur
     type: single
-    prompt: "tsc affiche 14 erreurs. Par où commencer ?"
+    prompt: 'tsc affiche 14 erreurs. Par où commencer ?'
     choices:
-      - { id: a, label: "La dernière" }
-      - { id: b, label: "La première : les suivantes en découlent souvent" }
-      - { id: c, label: "Ajouter // @ts-ignore partout" }
-    answer: "b"
-    explanation: "Lis fichier, ligne, colonne, code, message, et corrige la première avant de relancer."
+      - { id: a, label: 'La dernière' }
+      - { id: b, label: 'La première : les suivantes en découlent souvent' }
+      - { id: c, label: 'Ajouter // @ts-ignore partout' }
+    answer: 'b'
+    explanation: 'Lis fichier, ligne, colonne, code, message, et corrige la première avant de relancer.'
 
 sheet: |
   ## Principe

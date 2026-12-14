@@ -56,3 +56,23 @@ npm run dev                   # web : http://localhost:5173 · API : http://loca
 - Le code de l'étudiant n'est jamais exécuté sur le serveur.
 - Chaque utilisateur peut exporter ou supprimer ses données depuis la page Compte.
 - Les énoncés importés sont envoyés à OpenAI pour analyse : ne pas y laisser de données personnelles.
+
+## Mise en ligne (Vercel + Neon)
+
+Un seul projet Vercel, deux services déclarés dans `vercel.json` :
+
+- `web` (`apps/web`, Vite) : public sur `/`, avec retour sur `index.html` pour les routes React.
+- `api` (`apps/api`, Express) : public sur `/api/*`. Express reçoit le chemin complet (`/api/v1/...`).
+
+Le front appelle l'API en relatif (`/api/v1`), sur le même domaine : pas de CORS ni de liaison entre services.
+
+Le build de l'API applique les migrations (`prisma migrate deploy`, via `DATABASE_URL_UNPOOLED`) puis importe le contenu de `content/`.
+
+Variables à définir dans Vercel :
+
+| Variable                                | Valeur                                                      |
+| --------------------------------------- | ----------------------------------------------------------- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | posées par l'intégration Neon                               |
+| `BETTER_AUTH_SECRET`                    | `openssl rand -base64 32` (32 caractères minimum)           |
+| `ALLOW_SIGNUP`                          | `true` le temps de créer ton compte, puis `false`           |
+| `WEB_ORIGIN`, `API_URL`                 | facultatives : par défaut `https://<domaine de production>` |
