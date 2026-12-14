@@ -6,6 +6,8 @@ import { ErrorState, Loading } from '../../components/PageState';
 import { btn, card } from '../../components/ui';
 import { allCards, buildDeck, marksStore, type DeckCard } from '../../lib/cards';
 import { api } from '../../lib/queries';
+import { PodcastRun } from './PodcastRun';
+import { courseEpisodes, podcastQueue, type Episode, type PodcastSource } from './podcastQueue';
 import { THINK_CHOICES, type PlaySettings, readingMs, settingsStore, toSpeech } from './playState';
 
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -23,6 +25,7 @@ export function Play() {
   const [settings, setSettings] = useState(settingsStore.read);
   const [deck, setDeck] = useState<DeckCard[] | null>(null);
   const [round, setRound] = useState(0);
+  const [queue, setQueue] = useState<Episode[] | null>(null);
 
   if (courses.isError) return <ErrorState error={courses.error} />;
   if (cards.isError) return <ErrorState error={cards.error} />;
@@ -44,6 +47,12 @@ export function Play() {
     setRound((r) => r + 1);
   };
 
+  const episodes = courseEpisodes(slug ?? '', cards.data, marksStore.read());
+  const listen = (source: PodcastSource) => setQueue(podcastQueue(episodes, source));
+
+  if (queue && queue.length > 0) {
+    return <PodcastRun queue={queue} onQuit={() => setQueue(null)} />;
+  }
   if (deck && deck.length > 0) {
     return (
       <Player
@@ -55,7 +64,16 @@ export function Play() {
       />
     );
   }
-  return <Setup data={cards.data} settings={settings} onChange={update} onStart={start} />;
+  return (
+    <Setup
+      data={cards.data}
+      episodes={episodes}
+      settings={settings}
+      onChange={update}
+      onStart={start}
+      onListen={listen}
+    />
+  );
 }
 
 type SetupProps = {
@@ -63,9 +81,12 @@ type SetupProps = {
   settings: PlaySettings;
   onChange: (p: Partial<PlaySettings>) => void;
   onStart: (s: Source) => void;
+  episodes: Episode[];
+  onListen: (s: PodcastSource) => void;
 };
 
-function Setup({ data, settings, onChange, onStart }: SetupProps) {
+function Setup({ data, episodes, settings, onChange, onStart, onListen }: SetupProps) {
+  const [mode, setMode] = useState<'cartes' | 'podcasts'>('cartes');
   const [source, setSource] = useState<Source>('faibles');
   const marks = marksStore.read();
   const weak = allCards(data).filter((c) => marks[c.id]?.known === false).length;
@@ -77,87 +98,159 @@ function Setup({ data, settings, onChange, onStart }: SetupProps) {
         <p className="text-muted">
           Révise à l’oreille pendant que tu joues. Learn lit une notion, te laisse quelques secondes
           pour y répondre dans ta tête, puis lit la réponse et le piège. Les cartes s’enchaînent
-          toutes seules.
+          toutes seules. Ou écoute les podcasts du cours à la suite.
         </p>
       </header>
 
+      {episodes.length > 0 && (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">Écouter</legend>
+          <div className="flex flex-wrap gap-2">
+            <Choice name="mode" checked={mode === 'cartes'} onChange={() => setMode('cartes')}>
+              Les cartes
+            </Choice>
+            <Choice name="mode" checked={mode === 'podcasts'} onChange={() => setMode('podcasts')}>
+              Les podcasts
+            </Choice>
+          </div>
+        </fieldset>
+      )}
+
+      {mode === 'podcasts' ? (
+        <PodcastSetup episodes={episodes} onListen={onListen} />
+      ) : (
+        <>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">Quoi écouter ?</legend>
+            <div className="flex flex-wrap gap-2">
+              <Choice
+                name="source"
+                checked={source === 'faibles'}
+                onChange={() => setSource('faibles')}
+              >
+                Mes points faibles{weak > 0 ? ` (${weak})` : ''}
+              </Choice>
+              <Choice name="source" checked={source === 'tout'} onChange={() => setSource('tout')}>
+                Tout le cours
+              </Choice>
+              {data.chapters.map((c) => (
+                <Choice
+                  key={c.slug}
+                  name="source"
+                  checked={source === c.slug}
+                  onChange={() => setSource(c.slug)}
+                  label={`Chapitre ${c.number} : ${c.title}`}
+                >
+                  {c.number}
+                </Choice>
+              ))}
+            </div>
+            <p className="text-sm text-muted">
+              {source === 'faibles'
+                ? 'Tes cartes « à revoir » d’abord, puis celles que tu n’as jamais vues.'
+                : source === 'tout'
+                  ? `${DECK_SIZE} cartes de tout le cours, les moins sues d’abord.`
+                  : data.chapters.find((c) => c.slug === source)?.title}
+            </p>
+          </fieldset>
+
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">Temps pour réfléchir</legend>
+            <div className="flex flex-wrap gap-2">
+              {THINK_CHOICES.map((t) => (
+                <Choice
+                  key={t}
+                  name="think"
+                  checked={settings.think === t}
+                  onChange={() => onChange({ think: t })}
+                >
+                  {t} s
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+
+          {canSpeak ? (
+            <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+              <input
+                type="checkbox"
+                className="size-5 accent-[var(--color-accent)]"
+                checked={settings.voice}
+                onChange={(e) => onChange({ voice: e.target.checked })}
+              />
+              Lire à voix haute
+            </label>
+          ) : (
+            <p className="text-sm text-muted">
+              Ton navigateur ne sait pas lire à voix haute : les cartes défileront à l’écran.
+            </p>
+          )}
+
+          <button
+            type="button"
+            className={`${btn.primary} w-full sm:w-auto`}
+            onClick={() => onStart(source)}
+          >
+            Lancer
+          </button>
+          <p className="hidden text-sm text-muted sm:block">
+            Au clavier : <kbd>Espace</kbd> pause, <kbd>→</kbd> je sais, <kbd>←</kbd> à revoir.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function PodcastSetup(props: { episodes: Episode[]; onListen: (s: PodcastSource) => void }) {
+  const [source, setSource] = useState<PodcastSource>('faibles');
+  const weak = props.episodes.filter((e) => e.misses > 0).length;
+  const minutes = props.episodes.reduce((n, e) => n + e.minutes, 0);
+  return (
+    <>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Quoi écouter ?</legend>
+        <legend className="text-sm font-medium">Quels épisodes ?</legend>
         <div className="flex flex-wrap gap-2">
           <Choice
-            name="source"
+            name="episodes"
             checked={source === 'faibles'}
             onChange={() => setSource('faibles')}
           >
-            Mes points faibles{weak > 0 ? ` (${weak})` : ''}
+            Mes points faibles d’abord
           </Choice>
-          <Choice name="source" checked={source === 'tout'} onChange={() => setSource('tout')}>
-            Tout le cours
+          <Choice name="episodes" checked={source === 'tout'} onChange={() => setSource('tout')}>
+            Tout dans l’ordre
           </Choice>
-          {data.chapters.map((c) => (
+          {props.episodes.map((e) => (
             <Choice
-              key={c.slug}
-              name="source"
-              checked={source === c.slug}
-              onChange={() => setSource(c.slug)}
-              label={`Chapitre ${c.number} : ${c.title}`}
+              key={e.chapter.slug}
+              name="episodes"
+              checked={source === e.chapter.slug}
+              onChange={() => setSource(e.chapter.slug)}
+              label={`Chapitre ${e.chapter.number} : ${e.chapter.title}`}
             >
-              {c.number}
+              {e.chapter.number}
             </Choice>
           ))}
         </div>
         <p className="text-sm text-muted">
           {source === 'faibles'
-            ? 'Tes cartes « à revoir » d’abord, puis celles que tu n’as jamais vues.'
+            ? weak > 0
+              ? `Les ${weak} chapitres où tu as le plus de cartes « à revoir » passent en premier, puis les autres.`
+              : 'Pas encore de carte « à revoir » : les épisodes passent dans l’ordre du cours.'
             : source === 'tout'
-              ? `${DECK_SIZE} cartes de tout le cours, les moins sues d’abord.`
-              : data.chapters.find((c) => c.slug === source)?.title}
+              ? `Les ${props.episodes.length} épisodes à la suite, environ ${Math.round(minutes / 6) / 10} h.`
+              : props.episodes.find((e) => e.chapter.slug === source)?.chapter.title}
         </p>
       </fieldset>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Temps pour réfléchir</legend>
-        <div className="flex flex-wrap gap-2">
-          {THINK_CHOICES.map((t) => (
-            <Choice
-              key={t}
-              name="think"
-              checked={settings.think === t}
-              onChange={() => onChange({ think: t })}
-            >
-              {t} s
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
-
-      {canSpeak ? (
-        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-          <input
-            type="checkbox"
-            className="size-5 accent-[var(--color-accent)]"
-            checked={settings.voice}
-            onChange={(e) => onChange({ voice: e.target.checked })}
-          />
-          Lire à voix haute
-        </label>
-      ) : (
-        <p className="text-sm text-muted">
-          Ton navigateur ne sait pas lire à voix haute : les cartes défileront à l’écran.
-        </p>
-      )}
-
       <button
         type="button"
         className={`${btn.primary} w-full sm:w-auto`}
-        onClick={() => onStart(source)}
+        onClick={() => props.onListen(source)}
       >
-        Lancer
+        Lancer l’écoute
       </button>
-      <p className="hidden text-sm text-muted sm:block">
-        Au clavier : <kbd>Espace</kbd> pause, <kbd>→</kbd> je sais, <kbd>←</kbd> à revoir.
-      </p>
-    </div>
+    </>
   );
 }
 
