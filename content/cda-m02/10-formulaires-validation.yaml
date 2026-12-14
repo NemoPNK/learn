@@ -1,0 +1,467 @@
+slug: formulaires-validation
+number: 10
+title: 'Formulaires et validation'
+goal: |
+  Construire un formulaire React **fiable et accessible** : champs contrôlés, étiquette / aide / erreur reliées par des id, règles décrites par un **schéma Zod**, messages qui disent quoi faire, et chaque réponse de l'API (201, 400, 409, 500) affichée à sa place.
+
+lessons:
+  - slug: lire-un-champ
+    title: 'Lire un champ : contrôlé ou non'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l1-number
+          type: single
+          prompt: 'Que contient `e.target.value` pour un `<input type="number">` où l''on a tapé 42 ?'
+          choices:
+            - { id: a, label: 'Le nombre 42' }
+            - { id: b, label: 'La chaîne "42"' }
+            - { id: c, label: 'undefined' }
+          answer: 'b'
+          explanation: "Le DOM donne **toujours du texte**, sauf `checked` d'une case à cocher (booléen). On convertit au moment de valider."
+      - type: text
+        title: 'Un champ, un type, une lecture'
+        md: |
+          | Champ | On lit | Type | À savoir |
+          |---|---|---|---|
+          | text, textarea | `value` | string | valeur initiale `''`, jamais `undefined` |
+          | number | `value` | string | convertir à la validation (`coerce`) |
+          | date | `value` | string | toujours `AAAA-MM-JJ` |
+          | time | `value` | string | `HH:MM` sur 24 h |
+          | select | `value` | string | `value` sur le select |
+          | checkbox | **`checked`** | boolean | `value` vaut « on » |
+          | radio | `value` | string | `checked={valeur === option}` |
+
+          `type="number"` pour une **quantité**. Pour un code postal : `type="text"` + `inputMode="numeric"`.
+      - type: code
+        title: "Contrôlé : l'état est la source de vérité"
+        lang: tsx
+        code: |
+          const [valeurs, setValeurs] = useState({ objet: '', participants: '', accepte: false });
+
+          function changer<K extends keyof typeof valeurs>(champ: K, valeur: (typeof valeurs)[K]) {
+            setValeurs({ ...valeurs, [champ]: valeur });   // toujours un nouvel objet
+          }
+
+          <input id="objet" value={valeurs.objet} onChange={(e) => changer('objet', e.target.value)} />
+        caption: "value lit l'état, onChange l'écrit. value sans onChange = champ en lecture seule."
+      - type: code
+        title: "Non contrôlé : lire à l'envoi"
+        lang: tsx
+        code: |
+          function envoyer(e: FormEvent<HTMLFormElement>) {
+            e.preventDefault();
+            const donnees = new FormData(e.currentTarget);
+            const objet = donnees.get('objet'); // string | File | null : à vérifier
+          }
+
+          <input name="objet" defaultValue="" />
+        caption: "Moins de code, mais aucun contrôle pendant la saisie. Choisir : lire à l'envoi, ou réagir à la saisie."
+      - type: question
+        question:
+          id: l1-checkbox
+          type: single
+          prompt: "Comment lire l'état d'une case à cocher ?"
+          choices:
+            - { id: a, label: 'e.target.value' }
+            - { id: b, label: 'e.target.checked' }
+          answer: 'b'
+          explanation: '`value` vaut « on » que la case soit cochée ou non.'
+
+  - slug: champ-accessible
+    title: 'Étiquette, aide, erreur, résumé'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l2-placeholder
+          type: single
+          prompt: "Un placeholder peut-il remplacer le label d'un champ ?"
+          choices:
+            - { id: a, label: 'Oui' }
+            - {
+                id: b,
+                label: "Non : il disparaît à la saisie et n'est pas un nom fiable (RGAA 11.1)",
+              }
+          answer: 'b'
+          explanation: "Le champ a besoin d'un vrai `<label htmlFor>`. Un clic sur l'étiquette active le champ."
+      - type: code
+        title: 'Trois textes reliés par des id'
+        lang: tsx
+        code: |
+          const id = useId();
+          const erreur = erreurs.objet;
+
+          <label htmlFor={`${id}-objet`}>Objet de la réservation</label>
+          <p id={`${id}-aide`}>5 caractères minimum.</p>
+          <input
+            id={`${id}-objet`}
+            aria-describedby={`${id}-aide${erreur ? ` ${id}-erreur` : ''}`}
+            aria-invalid={erreur ? true : undefined}
+          />
+          {erreur && <p id={`${id}-erreur`}>{erreur}</p>}
+        caption: "label nomme, aria-describedby décrit (aide + erreur), aria-invalid signale. L'erreur est un texte, jamais une couleur seule (RGAA 11.10)."
+      - type: text
+        title: 'useId'
+        md: |
+          - Un **id unique par composant et par appel** : deux formulaires sur la page ne se marchent pas dessus.
+          - Un seul appel, des **suffixes** : `-objet`, `-aide`, `-erreur`.
+          - **Jamais** pour les `key` d'une liste : les clés viennent des données.
+      - type: text
+        title: 'Le résumé des erreurs'
+        md: |
+          Après un envoi refusé :
+
+          1. Un **résumé** en `role="alert"` annonce toutes les erreurs d'un coup ; chaque ligne est un lien vers le champ.
+          2. Le **focus** va sur le premier champ en erreur (`document.getElementById(id)?.focus()` ou une ref).
+      - type: text
+        title: 'Un message utile dit quoi faire'
+        md: |
+          | ❌ Inutile | ✅ Utile |
+          |---|---|
+          | « Invalide » | « Le mot de passe doit contenir au moins 8 caractères. » |
+          | « Format incorrect » | « Saisissez une adresse e-mail valide (prenom.nom@exemple.fr). » |
+          | « Valeur incorrecte » | « 95 participants : la salle accueille 80 personnes au maximum. » |
+          | « Erreur » | « La date ne peut pas être passée. » |
+
+          Le message nomme **la règle et la valeur attendue** (RGAA 11.11).
+      - type: question
+        question:
+          id: l2-bouton
+          type: single
+          prompt: 'Faut-il désactiver le bouton Envoyer tant que le formulaire contient des erreurs ?'
+          choices:
+            - { id: a, label: "Oui, c'est plus clair" }
+            - {
+                id: b,
+                label: "Non : il n'est désactivé que pendant l'envoi ; sinon l'utilisateur ne sait pas pourquoi rien ne marche",
+              }
+          answer: 'b'
+          explanation: 'Un bouton grisé ne dit pas ce qui manque. On laisse envoyer, puis on affiche le résumé et le focus.'
+
+  - slug: zod
+    title: 'Décrire les règles avec Zod'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l3-client-serveur
+          type: single
+          prompt: 'Le client valide déjà le formulaire. Le serveur doit-il valider aussi ?'
+          choices:
+            - { id: a, label: "Non, c'est en double" }
+            - {
+                id: b,
+                label: 'Oui : la validation client est contournable, seul le serveur protège les données',
+              }
+          answer: 'b'
+          explanation: "**Le client valide pour aider, le serveur pour décider.** Le serveur connaît aussi l'état réel (créneau pris, e-mail pris)."
+      - type: code
+        title: 'Un schéma'
+        lang: ts
+        code: |
+          import { z } from 'zod';
+
+          export const demandeSchema = z
+            .object({
+              objet: z.string().trim().min(5, { error: "L'objet doit contenir au moins 5 caractères." }),
+              participants: z.coerce
+                .number({ error: 'Indiquez un nombre de participants.' })
+                .int()
+                .min(1, { error: 'Au moins 1 participant.' }),
+              date: z.iso.date({ error: 'Choisissez une date.' }),
+              debut: z.iso.time(),
+              fin: z.iso.time(),
+              accepte: z.literal(true, { error: 'Acceptez le règlement pour continuer.' }),
+            })
+            .refine((v) => v.fin > v.debut, {
+              path: ['fin'],
+              error: "L'heure de fin doit suivre l'heure de début.",
+            });
+
+          export type Demande = z.infer<typeof demandeSchema>;
+        caption: "Zod 4 : le message s'écrit { error: '…' }. coerce convertit le texte saisi. z.infer donne le type : une seule source."
+      - type: text
+        title: 'safeParse et les erreurs par champ'
+        md: |
+          ```ts
+          const resultat = demandeSchema.safeParse(valeurs);
+          if (!resultat.success) {
+            const { fieldErrors } = z.flattenError(resultat.error);
+            // { objet: ['L’objet doit…'], fin: ['L’heure de fin…'] }
+          }
+          ```
+
+          - `safeParse` renvoie un résultat **sans lever d'exception** ; `parse` lève.
+          - `z.flattenError` range les messages **par champ**. (`error.flatten()` est déprécié en Zod 4.)
+          - Au chapitre 7, `as Page<Salle>` était une promesse. Ici, le schéma est une **vérification**.
+      - type: tip
+        md: |
+          **Piège de refine** : si un champ échoue déjà sur son type (ou un `literal`), `refine` n'est pas exécuté. Résultat : « la fin avant le début » n'apparaît qu'une fois la case cochée. L'option `when: () => true` force l'exécution, à condition que la règle ne lève jamais d'exception.
+      - type: question
+        question:
+          id: l3-infer
+          type: single
+          prompt: 'À quoi sert `z.infer<typeof demandeSchema>` ?'
+          choices:
+            - { id: a, label: 'À valider les données' }
+            - { id: b, label: 'À obtenir le type TypeScript déduit du schéma, sans le réécrire' }
+          answer: 'b'
+          explanation: 'Le schéma est la seule source des règles **et** du type.'
+
+  - slug: envoyer
+    title: 'Envoyer et afficher chaque réponse'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l4-quand
+          type: single
+          prompt: "Quand afficher l'erreur d'un champ ?"
+          choices:
+            - { id: a, label: 'Dès la première frappe' }
+            - { id: b, label: 'Quand le champ a été touché (quitté) ou le formulaire soumis' }
+            - { id: c, label: 'Jamais, seulement côté serveur' }
+          answer: 'b'
+          explanation: "Ni trop tôt (on n'a pas fini de taper), ni trop tard. Ensuite, un champ touché se corrige à la frappe."
+      - type: code
+        title: "Quatre états pour l'envoi"
+        lang: ts
+        code: |
+          type Envoi =
+            | { etat: 'inactif' }
+            | { etat: 'envoi' }
+            | { etat: 'succes' }
+            | { etat: 'erreur'; message: string };
+        caption: 'Le bouton patiente pendant ''envoi'' (disabled + texte « Envoi… »), un role="status" annonce le succès, un role="alert" l''erreur.'
+      - type: text
+        title: 'Chaque réponse a sa place'
+        md: |
+          | Réponse | Ce que fait le formulaire |
+          |---|---|
+          | **201** | message en `role="status"`, formulaire réinitialisé |
+          | **400** | chaque `errors[]` sur son champ, résumé, focus |
+          | **409** e-mail pris | message sur le champ e-mail, focus dessus |
+          | **409** créneau pris | alerte globale `role="alert"` avec le `detail` du serveur |
+          | **401, 403** | « reconnectez-vous » (chapitre 12) |
+          | **500**, réseau | message général, **valeurs conservées** |
+
+          Le `detail` du serveur est écrit pour l'utilisateur : **affiche-le tel quel**.
+      - type: code
+        title: 'Rattacher les erreurs du serveur'
+        lang: ts
+        code: |
+          } catch (e) {
+            if (e instanceof ErreurApi && e.probleme.status === 400 && e.probleme.errors) {
+              const parChamp: Erreurs = {};
+              for (const err of e.probleme.errors) parChamp[err.champ] = err.message;
+              setErreursServeur(parChamp);
+              setEnvoi({ etat: 'inactif' });
+            } else if (e instanceof ErreurApi && e.probleme.status === 409) {
+              setEnvoi({ etat: 'erreur', message: e.probleme.detail });
+            } else {
+              setEnvoi({ etat: 'erreur', message: 'Envoi impossible. Vos saisies sont conservées.' });
+            }
+          }
+      - type: text
+        title: 'Pour aller plus loin'
+        md: |
+          - **React Hook Form** : `register` branche un champ, `handleSubmit` appelle ta fonction si tout est valide, `zodResolver` reprend **le même schéma**. Champs non contrôlés, moins de rendus, environ 12 Ko gzip de plus. À adopter sur un grand formulaire, **après** avoir compris ce qu'il cache.
+          - **React 19, actions de formulaire** : `<form action={fn}>` reçoit un `FormData` sans `preventDefault`, `useFormStatus` donne `pending`. Le module garde `onSubmit`, plus explicite.
+          - **Angular** : Reactive Forms attache des `Validators` à chaque contrôle ; React interroge un schéma Zod placé hors du composant.
+      - type: docs
+        links:
+          - { label: 'Zod : documentation', url: 'https://zod.dev/' }
+          - {
+              label: 'RGAA : critères formulaires (thème 11)',
+              url: 'https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/#11',
+            }
+          - {
+              label: "GOV.UK : messages d'erreur",
+              url: 'https://design-system.service.gov.uk/components/error-message/',
+            }
+
+exercises:
+  - slug: inscription-validee
+    title: "Formulaire d'inscription validé"
+    minutes: 70
+    goal: "Une page d'inscription d'adhérent fiable, accessible et branchée sur l'API, du premier caractère à la réponse du serveur."
+    statement: |
+      Départ : ton exercice 9 (ou `exo9-corrige`), `npm install zod`. `inscrire()` existe déjà dans `src/api/auth.ts` ; `Champ`, `EnTete` et le CSS sont fournis.
+
+      1. **Préparer** : Zod, fichiers fournis, page Catalogue, un état `ecran`.
+      2. **Écrire le schéma** : 7 champs, un message utile par règle, `z.infer`.
+      3. **Construire la page** : formulaire contrôlé, un état objet, `useId`, `Champ`.
+      4. **Afficher les erreurs** : touchés puis soumis, résumé `role="alert"`, focus.
+      5. **Envoyer** : `inscrire()`, 4 états, 409 sur l'e-mail, 400 réparti par champ.
+      6. **Tester** : envoi vide, compte de Nora (`nora.benali@exemple.fr` → 409), compte neuf, **clavier seul**.
+
+      Livrable : `npm run lint` et `npm run build` au vert.
+    hints:
+      - "Écris le schéma d'abord, dans src/schemas/inscription.ts, et teste-le seul : c'est une fonction pure."
+      - "Téléphone facultatif mais vide permis : z.string().regex(...).or(z.literal(''))."
+      - "Confirmation du mot de passe : un refine sur l'objet, avec path: ['confirmation']."
+      - "Ne copie pas les erreurs dans un useState : calcule-les au rendu avec safeParse + flattenError, et n'affiche que celles des champs touchés (ou toutes après soumission)."
+      - "N'oublie pas e.preventDefault() dans onSubmit, sinon la page se recharge."
+    solution: |
+      ```ts
+      // src/schemas/inscription.ts
+      export const inscriptionSchema = z
+        .object({
+          prenom: z.string().trim().min(1, { error: 'Indiquez votre prénom.' }),
+          nom: z.string().trim().min(1, { error: 'Indiquez votre nom.' }),
+          email: z.email({ error: 'Saisissez une adresse e-mail valide (prenom.nom@exemple.fr).' }),
+          telephone: z
+            .string()
+            .regex(/^0\d{9}$/, { error: 'Le téléphone compte 10 chiffres, sans espace.' })
+            .or(z.literal('')),
+          motDePasse: z.string().min(8, { error: 'Le mot de passe doit contenir au moins 8 caractères.' }),
+          confirmation: z.string(),
+          reglement: z.literal(true, { error: 'Acceptez le règlement pour vous inscrire.' }),
+        })
+        .refine((v) => v.confirmation === v.motDePasse, {
+          path: ['confirmation'],
+          error: 'Les deux mots de passe doivent être identiques.',
+        });
+
+      export type Inscription = z.infer<typeof inscriptionSchema>;
+      ```
+
+      **Envoi** : le 409 se pose sur le champ e-mail (« Un compte existe déjà avec cette adresse. ») et le focus y va ; le 400 se distribue champ par champ ; tout autre échec garde les valeurs saisies.
+
+      **Ce qui se discute** : valider à la frappe (trop tôt), à la sortie du champ (choix du corrigé) ou à l'envoi seul (choix de GOV.UK). **Recommandation** : valider à l'envoi, puis corriger à la frappe, et laisser le serveur trancher. Erreurs vues : message « invalide », bouton désactivé tant que c'est faux, `preventDefault` oublié, erreurs copiées dans un `useState`.
+
+quiz:
+  - id: q-date-format
+    type: single
+    prompt: "Quel format renvoie un input type=date, quel que soit l'affichage ?"
+    choices:
+      - { id: a, label: 'JJ/MM/AAAA' }
+      - { id: b, label: 'AAAA-MM-JJ' }
+      - { id: c, label: 'Un objet Date' }
+    answer: 'b'
+    explanation: "C'est ce que z.iso.date() attend."
+  - id: q-controle
+    type: single
+    prompt: 'Un input a value={nom} mais pas de onChange. Que se passe-t-il ?'
+    choices:
+      - { id: a, label: 'Il fonctionne normalement' }
+      - { id: b, label: 'Il est en lecture seule : la frappe ne change rien' }
+    answer: 'b'
+    explanation: 'value et onChange vont ensemble.'
+  - id: q-aria
+    type: multi
+    prompt: "Qu'est-ce qui relie correctement une erreur à son champ ?"
+    choices:
+      - { id: a, label: "aria-describedby avec l'id du message" }
+      - { id: b, label: 'aria-invalid sur le champ' }
+      - { id: c, label: 'Une bordure rouge seule' }
+      - { id: d, label: 'Un message texte sous le champ' }
+    answer: [a, b, d]
+    explanation: 'Jamais la couleur seule (RGAA 11.10).'
+  - id: q-useid-key
+    type: single
+    prompt: "Peut-on utiliser useId pour les key d'une liste ?"
+    choices:
+      - { id: a, label: 'Oui' }
+      - { id: b, label: 'Non : les clés viennent des données' }
+    answer: 'b'
+    explanation: 'useId sert à relier label, aide et erreur.'
+  - id: q-message
+    type: single
+    prompt: "Quel message d'erreur est le plus utile ?"
+    choices:
+      - { id: a, label: 'Champ invalide' }
+      - { id: b, label: '95 participants : la salle accueille 80 personnes au maximum.' }
+      - { id: c, label: 'Erreur 400' }
+    answer: 'b'
+    explanation: 'Il nomme la règle et la valeur attendue.'
+  - id: q-safeparse
+    type: single
+    prompt: 'Quelle différence entre parse et safeParse ?'
+    choices:
+      - {
+          id: a,
+          label: "parse lève une exception si c'est invalide, safeParse renvoie { success, data | error }",
+        }
+      - { id: b, label: 'safeParse est plus lent' }
+      - { id: c, label: 'Aucune' }
+    answer: 'a'
+    explanation: 'Dans un formulaire, safeParse évite un try/catch.'
+  - id: q-coerce
+    type: single
+    prompt: 'Pourquoi z.coerce.number() pour le nombre de participants ?'
+    choices:
+      - { id: a, label: "Parce que l'input donne une chaîne" }
+      - { id: b, label: 'Pour arrondir' }
+    answer: 'a'
+    explanation: 'coerce convertit le texte saisi en nombre avant de vérifier.'
+  - id: q-refine-path
+    type: single
+    prompt: "Dans un refine sur l'objet, à quoi sert path: ['fin'] ?"
+    choices:
+      - { id: a, label: 'À choisir le champ qui reçoit le message' }
+      - { id: b, label: 'À ignorer le champ fin' }
+    answer: 'a'
+    explanation: "Sinon l'erreur reste attachée à l'objet entier."
+  - id: q-409
+    type: single
+    prompt: "L'API répond 409 « créneau déjà réservé ». Comment l'afficher ?"
+    choices:
+      - {
+          id: a,
+          label: 'Une alerte globale role=alert avec le detail du serveur, saisies conservées',
+        }
+      - { id: b, label: '« Erreur », et on vide le formulaire' }
+      - { id: c, label: 'Rien, on réessaie en boucle' }
+    answer: 'a'
+    explanation: "Le detail est écrit pour l'utilisateur : on l'affiche tel quel."
+  - id: q-preventdefault
+    type: single
+    prompt: 'Tu oublies e.preventDefault() dans onSubmit. Que se passe-t-il ?'
+    choices:
+      - { id: a, label: 'Rien' }
+      - { id: b, label: "Le navigateur recharge la page et l'état est perdu" }
+    answer: 'b'
+    explanation: "Le comportement par défaut d'un formulaire est d'envoyer et de recharger."
+
+sheet: |
+  ## Lire un champ
+
+  Tout est **string** sauf `checkbox` → `checked` (boolean). date `AAAA-MM-JJ`, time `HH:MM`. Code postal : `type="text" inputMode="numeric"`.
+
+  - **Contrôlé** : `value` + `onChange`, un état objet, `{ ...valeurs, [champ]: v }`.
+  - **Non contrôlé** : `name` + `defaultValue`, `new FormData(e.currentTarget)` à l'envoi.
+
+  ## Accessible
+
+  `useId()` + suffixes. `<label htmlFor>` (pas de placeholder seul) · `aria-describedby="aide erreur"` · `aria-invalid` · erreur **en texte**. Après envoi refusé : résumé `role="alert"` + focus sur le 1er champ en erreur. Message = **règle + valeur attendue**.
+
+  Bouton désactivé **seulement pendant l'envoi**.
+
+  ## Zod 4
+
+  ```ts
+  const schema = z.object({
+    objet: z.string().trim().min(5, { error: '…' }),
+    n: z.coerce.number().int().min(1),
+    date: z.iso.date(),
+    ok: z.literal(true, { error: '…' }),
+  }).refine((v) => v.fin > v.debut, { path: ['fin'], error: '…' });
+  type T = z.infer<typeof schema>;
+  const r = schema.safeParse(v);
+  if (!r.success) z.flattenError(r.error).fieldErrors;
+  ```
+
+  refine ignoré si un champ échoue déjà (sauf `when`). Règles dans `src/schemas/`, fonction pure testable.
+
+  ## Client / serveur
+
+  Client = **confort** (contournable). Serveur = **vérité** (400 `errors[]`, 409).
+
+  | 201 | 400 | 409 champ | 409 global | 500/réseau |
+  |---|---|---|---|---|
+  | `role=status`, reset | erreurs par champ + focus | sur le champ | `role=alert` + `detail` | message, valeurs gardées |
+
+  Envoi : `inactif | envoi | succes | erreur`. Afficher l'erreur quand le champ est **touché** ou le formulaire **soumis**. React Hook Form + `zodResolver` : plus tard, sur un gros formulaire.
