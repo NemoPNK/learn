@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
+import { Icon } from '../../components/Icon';
 import { Markdown } from '../../components/Markdown';
 import { BackLink, ErrorState, Loading } from '../../components/PageState';
 import { ProgressBar } from '../../components/ProgressBar';
 import { card } from '../../components/ui';
 import { api } from '../../lib/queries';
+import { OfflineSheets } from './OfflineSheets';
 
 export function Course() {
   const { course = '' } = useParams();
@@ -73,6 +75,21 @@ export function Course() {
           );
         })}
       </ol>
+
+      <Link
+        to={`/cours/${c.slug}/examen`}
+        className={`${card} flex items-center justify-between gap-4 p-4 transition-colors hover:border-accent/50 sm:p-5`}
+      >
+        <span className="space-y-1">
+          <span className="block font-semibold">Examen blanc</span>
+          <span className="block text-sm text-muted">
+            20 questions de tous les chapitres, 20 minutes, corrigé à la fin.
+          </span>
+        </span>
+        <Icon name="arrow-right" className="size-5 shrink-0 text-muted" />
+      </Link>
+
+      <OfflineSheets course={c.slug} />
     </div>
   );
 }

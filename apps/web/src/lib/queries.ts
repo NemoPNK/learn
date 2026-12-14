@@ -4,6 +4,9 @@ import {
   courseDetailSchema,
   courseListSchema,
   dashboardSchema,
+  examResultSchema,
+  examSchema,
+  flashDeckSchema,
   exerciseDetailSchema,
   lessonDetailSchema,
   quizSchema,
@@ -11,6 +14,7 @@ import {
   sheetSchema,
   solutionSchema,
   type AnswerRequest,
+  type ExamSubmitRequest,
 } from '@learn/shared';
 import { z } from 'zod';
 import { apiFetch } from './api';
@@ -56,7 +60,19 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  exam: (course: string) => apiFetch(`/courses/${course}/exam`, examSchema),
+  submitExam: (course: string, body: ExamSubmitRequest) =>
+    apiFetch(`/courses/${course}/exam`, examResultSchema, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   reviews: () => apiFetch('/reviews/today', reviewQueueSchema),
+  flash: () => apiFetch('/flash', flashDeckSchema),
+  flashFeedback: (questionId: string, known: boolean) =>
+    apiFetch(`/flash/${encodeURIComponent(questionId)}`, empty, {
+      method: 'POST',
+      body: JSON.stringify({ known }),
+    }),
   deleteAccount: () =>
     apiFetch('/me', empty, { method: 'DELETE', body: JSON.stringify({ confirm: 'SUPPRIMER' }) }),
 };

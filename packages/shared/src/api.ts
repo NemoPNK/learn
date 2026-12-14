@@ -5,7 +5,7 @@ import { z } from 'zod';
 export const confidenceSchema = z.enum(['SURE', 'HESITANT', 'GUESS']);
 export type Confidence = z.infer<typeof confidenceSchema>;
 
-export const answerContextSchema = z.enum(['LESSON', 'QUIZ', 'REVIEW']);
+export const answerContextSchema = z.enum(['LESSON', 'QUIZ', 'REVIEW', 'EXAM']);
 
 export const answerRequestSchema = z.object({
   response: z.union([z.string().max(500), z.array(z.string().max(100)).max(20)]),
@@ -205,3 +205,78 @@ export const dashboardSchema = z.object({
 export type Dashboard = z.infer<typeof dashboardSchema>;
 
 export const deleteAccountRequestSchema = z.object({ confirm: z.literal('SUPPRIMER') });
+
+/* ---------- Examen blanc ---------- */
+
+export const EXAM_SIZE = 20;
+/** Une minute par question. */
+export const EXAM_MINUTES = EXAM_SIZE;
+
+const examChapterSchema = z.object({
+  number: z.number().int(),
+  title: z.string(),
+  slug: z.string(),
+});
+
+export const examSchema = z.object({
+  minutes: z.number().int(),
+  questions: z.array(publicQuestionSchema.and(z.object({ chapter: examChapterSchema }))),
+});
+export type Exam = z.infer<typeof examSchema>;
+
+export const examSubmitRequestSchema = z.object({
+  answers: z
+    .array(
+      z.object({
+        questionId: z.string().max(200),
+        /** null : question laissée sans réponse. */
+        response: z.union([z.string().max(500), z.array(z.string().max(100)).max(20), z.null()]),
+      }),
+    )
+    .min(1)
+    .max(60),
+});
+export type ExamSubmitRequest = z.infer<typeof examSubmitRequestSchema>;
+
+export const examResultSchema = z.object({
+  correct: z.number().int(),
+  total: z.number().int(),
+  byChapter: z.array(
+    examChapterSchema.extend({ correct: z.number().int(), total: z.number().int() }),
+  ),
+  items: z.array(
+    z.object({
+      questionId: z.string(),
+      prompt: z.string(),
+      answered: z.boolean(),
+      correct: z.boolean(),
+      expected: z.array(z.string()),
+      explanation: z.string(),
+      chapter: examChapterSchema,
+    }),
+  ),
+});
+export type ExamResult = z.infer<typeof examResultSchema>;
+
+/* ---------- Mode jeu (cartes qui défilent seules) ---------- */
+
+export const FLASH_DECK_SIZE = 30;
+
+export const flashCardSchema = z.object({
+  id: z.string(),
+  prompt: z.string(),
+  code: z.string().optional(),
+  /** Bonne réponse, lisible (libellés des bons choix ou texte attendu). */
+  answer: z.array(z.string()),
+  explanation: z.string(),
+  /** true : question due en révision aujourd'hui. */
+  due: z.boolean(),
+  chapter: z.object({ number: z.number().int(), title: z.string() }),
+});
+export type FlashCard = z.infer<typeof flashCardSchema>;
+
+export const flashDeckSchema = z.object({ cards: z.array(flashCardSchema) });
+export type FlashDeck = z.infer<typeof flashDeckSchema>;
+
+export const flashFeedbackRequestSchema = z.object({ known: z.boolean() });
+export type FlashFeedbackRequest = z.infer<typeof flashFeedbackRequestSchema>;

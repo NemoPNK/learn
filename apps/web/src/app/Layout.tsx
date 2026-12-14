@@ -1,12 +1,14 @@
 import { NavLink, Outlet } from 'react-router';
 import { Icon } from '../components/Icon';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { useOffline } from '../lib/offline';
 import { navItems } from './navigation';
 
 const linkBase =
   'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors';
 
 export function Layout() {
+  const offline = useOffline();
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
       <a
@@ -53,6 +55,15 @@ export function Layout() {
           id="contenu"
           className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-10"
         >
+          {offline && (
+            <p
+              role="status"
+              className="mb-4 rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-muted"
+            >
+              Hors connexion : tes fiches enregistrées restent lisibles. Les quiz reviendront avec
+              le réseau.
+            </p>
+          )}
           <Outlet />
         </main>
 
@@ -61,7 +72,7 @@ export function Layout() {
           aria-label="Navigation principale"
           className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         >
-          <ul className="grid grid-cols-4">
+          <ul className="grid grid-cols-5">
             {navItems.map((item) => (
               <li key={item.to}>
                 <NavLink

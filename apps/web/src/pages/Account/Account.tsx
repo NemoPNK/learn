@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { btn, card } from '../../components/ui';
 import { authClient } from '../../lib/auth';
+import { clearOfflineData } from '../../lib/offline';
 import { api } from '../../lib/queries';
 
 export function Account() {
@@ -14,12 +15,14 @@ export function Account() {
     mutationFn: api.deleteAccount,
     onSuccess: async () => {
       await authClient.signOut();
+      await clearOfflineData();
       void navigate('/connexion', { replace: true });
     },
   });
 
   async function logout() {
     await authClient.signOut();
+    await clearOfflineData();
     void navigate('/connexion', { replace: true });
   }
 

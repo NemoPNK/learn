@@ -9,6 +9,13 @@ import {
   type CourseDetail,
   type CourseSummary,
   type Dashboard,
+  type Exam,
+  type ExamResult,
+  type ExamSubmitRequest,
+  EXAM_MINUTES,
+  EXAM_SIZE,
+  FLASH_DECK_SIZE,
+  type FlashDeck,
   type ExerciseDetail,
   type LessonDetail,
   type PublicStep,
@@ -18,6 +25,7 @@ import {
 import { z } from 'zod';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
+import { drawAcrossChapters, scoreByChapter } from '../exam/exam.logic.js';
 import { applyOutcome, initialState, interleave } from '../reviews/review.logic.js';
 import { progressByChapter, sumProgress } from './progress.js';
 
@@ -360,6 +368,189 @@ export function createLearningService(prisma: PrismaClient) {
     };
   }
 
+  async function examQuestions(courseSlug: string, ids?: string[]) {
+    const course = await prisma.course.findUnique({ where: { slug: courseSlug } });
+    if (!course) throw notFound();
+    return prisma.question.findMany({
+      where: {
+        origin: 'QUIZ',
+        chapter: { courseId: course.id },
+        ...(ids ? { id: { in: ids } } : {}),
+      },
+      include: { chapter: { select: { number: true, title: true, slug: true } } },
+    });
+  }
+
+  /** Examen blanc : des questions de quiz tirées dans tous les chapitres, sans les réponses. */
+  async function getExam(courseSlug: string): Promise<Exam> {
+    const drawn = drawAcrossChapters(await examQuestions(courseSlug), EXAM_SIZE);
+    return {
+      minutes: EXAM_MINUTES,
+      questions: drawn.map((q) => ({
+        ...publicQuestion(questionSchema.parse(q.data), q.id),
+        chapter: q.chapter,
+      })),
+    };
+  }
+
+  /**
+   * Corrige l'examen d'un coup. Chaque réponse compte aussi pour la révision espacée :
+   * une question ratée (ou laissée vide) revient dès demain.
+   */
+  async function submitExam(
+    userId: string,
+    courseSlug: string,
+    input: ExamSubmitRequest,
+    now = new Date(),
+  ): Promise<ExamResult> {
+    const ids = [...new Set(input.answers.map((a) => a.questionId))];
+    const rows = await examQuestions(courseSlug, ids);
+    if (rows.length !== ids.length) throw notFound();
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const current = await prisma.reviewItem.findMany({
+      where: { userId, questionId: { in: ids } },
+    });
+    const states = new Map(current.map((c) => [c.questionId, c]));
+
+    const items = ids.map((id) => {
+      const row = byId.get(id);
+      if (!row) throw notFound();
+      const q = questionSchema.parse(row.data);
+      const response = input.answers.find((a) => a.questionId === id)?.response ?? null;
+      const correct = response !== null && isCorrect(q, response);
+      return {
+        questionId: id,
+        prompt: q.prompt,
+        answered: response !== null,
+        correct,
+        expected: expectedLabels(q),
+        explanation: q.explanation,
+        chapter: row.chapter,
+        response,
+      };
+    });
+
+    await prisma.$transaction(
+      items.flatMap((it) => {
+        const next = applyOutcome(
+          states.get(it.questionId) ?? initialState(now),
+          { correct: it.correct, confidence: 'SURE' },
+          now,
+        );
+        return [
+          prisma.questionAttempt.create({
+            data: {
+              userId,
+              questionId: it.questionId,
+              context: 'EXAM',
+              response: it.response ?? '',
+              correct: it.correct,
+              confidence: 'SURE',
+            },
+          }),
+          prisma.reviewItem.upsert({
+            where: { userId_questionId: { userId, questionId: it.questionId } },
+            create: { userId, questionId: it.questionId, ...next },
+            update: next,
+          }),
+        ];
+      }),
+    );
+
+    const result = items.map(({ response: _response, ...rest }) => rest);
+    return {
+      correct: result.filter((r) => r.correct).length,
+      total: result.length,
+      byChapter: scoreByChapter(result),
+      items: result,
+    };
+  }
+
+  /**
+   * Mode jeu : les questions dues d'abord (révision espacée), complétées par des questions
+   * de quiz tirées dans tous les chapitres. La réponse est incluse : l'utilisateur s'auto-évalue.
+   */
+  async function flashDeck(userId: string, now = new Date()): Promise<FlashDeck> {
+    const include = { chapter: { select: { id: true, number: true, title: true } } };
+    const dueItems = await prisma.reviewItem.findMany({
+      where: { userId, nextReviewAt: { lte: now } },
+      orderBy: { nextReviewAt: 'asc' },
+      take: FLASH_DECK_SIZE,
+      include: { question: { include } },
+    });
+    const dueIds = new Set(dueItems.map((i) => i.questionId));
+    const pool =
+      dueItems.length < FLASH_DECK_SIZE
+        ? await prisma.question.findMany({
+            where: { origin: 'QUIZ', id: { notIn: [...dueIds] } },
+            include,
+          })
+        : [];
+    const extra = drawAcrossChapters(
+      pool.map((q) => ({ ...q, chapterId: q.chapter.id })),
+      FLASH_DECK_SIZE - dueItems.length,
+    );
+    const rows = [
+      ...interleave(dueItems.map((i) => ({ ...i.question, chapterId: i.question.chapter.id }))),
+      ...extra,
+    ];
+
+    return {
+      cards: rows.map((row) => {
+        const q = questionSchema.parse(row.data);
+        return {
+          id: row.id,
+          prompt: q.prompt,
+          ...(q.code ? { code: q.code } : {}),
+          answer: expectedLabels(q),
+          explanation: q.explanation,
+          due: dueIds.has(row.id),
+          chapter: { number: row.chapter.number, title: row.chapter.title },
+        };
+      }),
+    };
+  }
+
+  /** « Je savais » / « Pas su » : compte comme une révision, sans réponse détaillée. */
+  async function flashFeedback(
+    userId: string,
+    questionId: string,
+    known: boolean,
+    now = new Date(),
+  ) {
+    const exists = await prisma.question.findUnique({
+      where: { id: questionId },
+      select: { id: true },
+    });
+    if (!exists) throw notFound();
+    const current = await prisma.reviewItem.findUnique({
+      where: { userId_questionId: { userId, questionId } },
+    });
+    // Une auto-évaluation vaut moins qu'une réponse vérifiée : « je savais » compte comme une hésitation.
+    const next = applyOutcome(
+      current ?? initialState(now),
+      { correct: known, confidence: 'HESITANT' },
+      now,
+    );
+    await prisma.$transaction([
+      prisma.questionAttempt.create({
+        data: {
+          userId,
+          questionId,
+          context: 'REVIEW',
+          response: '',
+          correct: known,
+          confidence: 'HESITANT',
+        },
+      }),
+      prisma.reviewItem.upsert({
+        where: { userId_questionId: { userId, questionId } },
+        create: { userId, questionId, ...next },
+        update: next,
+      }),
+    ]);
+  }
+
   async function reviewQueue(userId: string, now = new Date()): Promise<ReviewQueue> {
     const where = { userId, nextReviewAt: { lte: now } };
     const [due, items] = await Promise.all([
@@ -433,6 +624,10 @@ export function createLearningService(prisma: PrismaClient) {
     getQuiz,
     getSheet,
     answer,
+    getExam,
+    submitExam,
+    flashDeck,
+    flashFeedback,
     reviewQueue,
     dashboard,
   };

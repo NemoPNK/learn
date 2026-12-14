@@ -1,6 +1,8 @@
 import {
   answerRequestSchema,
   deleteAccountRequestSchema,
+  examSubmitRequestSchema,
+  flashFeedbackRequestSchema,
   exerciseResultRequestSchema,
   lessonProgressRequestSchema,
 } from '@learn/shared';
@@ -78,6 +80,25 @@ export function learningRoutes(service: LearningService, prisma: PrismaClient) {
   r.post('/questions/:id/answers', async (req, res) => {
     const input = parseInput(answerRequestSchema, req.body);
     res.json(await service.answer(res.locals.user.id, req.params.id, input));
+  });
+
+  r.get('/courses/:course/exam', async (req, res) => {
+    res.json(await service.getExam(req.params.course));
+  });
+
+  r.post('/courses/:course/exam', async (req, res) => {
+    const body = parseInput(examSubmitRequestSchema, req.body);
+    res.json(await service.submitExam(res.locals.user.id, req.params.course, body));
+  });
+
+  r.get('/flash', async (_req, res) => {
+    res.json(await service.flashDeck(res.locals.user.id));
+  });
+
+  r.post('/flash/:id', async (req, res) => {
+    const { known } = parseInput(flashFeedbackRequestSchema, req.body);
+    await service.flashFeedback(res.locals.user.id, req.params.id, known);
+    res.status(204).end();
   });
 
   r.get('/reviews/today', async (_req, res) => {

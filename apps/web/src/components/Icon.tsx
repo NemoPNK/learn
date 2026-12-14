@@ -10,6 +10,7 @@ type IconName =
   | 'arrow-left'
   | 'x'
   | 'file'
+  | 'play'
   | 'headphones';
 
 const paths: Record<IconName, string> = {
@@ -23,6 +24,7 @@ const paths: Record<IconName, string> = {
   'arrow-right': 'M5 12h14m-6-6 6 6-6 6',
   'arrow-left': 'M19 12H5m6 6-6-6 6-6',
   x: 'M18 6 6 18M6 6l12 12',
+  play: 'M6 11h4m-2-2v4m7-1h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.6l-.6 6.1A2.9 2.9 0 0 0 7 16.9L9 15h6l2 1.9a2.9 2.9 0 0 0 4.9-2.2l-.6-6.1A4 4 0 0 0 17.3 5z',
   headphones: 'M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z',
   file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 13h8m-8 4h5',
 };
