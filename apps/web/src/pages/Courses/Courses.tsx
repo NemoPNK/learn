@@ -9,7 +9,7 @@ export function Courses() {
   if (q.isError) return <ErrorState error={q.error} />;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Cours</h1>
+      <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">Cours</h1>
       <ul className="space-y-3">
         {q.data.map((c) => (
           <li key={c.slug}>

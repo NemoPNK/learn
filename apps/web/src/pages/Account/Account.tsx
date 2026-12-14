@@ -28,7 +28,7 @@ export function Account() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Compte</h1>
+      <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">Compte</h1>
 
       <section className={`${card} space-y-3 p-5`} aria-labelledby="profil">
         <h2 id="profil" className="font-semibold">

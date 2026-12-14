@@ -14,7 +14,7 @@ export function ExamResults({ course, result, onRestart }: Props) {
   return (
     <div className="space-y-8">
       <header className={`${card} space-y-3 p-5 text-center`}>
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
           Résultat de l’examen blanc
         </p>
         <p className="text-4xl font-semibold tabular-nums">

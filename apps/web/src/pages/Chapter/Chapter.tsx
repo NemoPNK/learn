@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Markdown } from '../../components/Markdown';
 import { BackLink, ErrorState, Loading } from '../../components/PageState';
 import { ProgressBar } from '../../components/ProgressBar';
-import { card } from '../../components/ui';
+import { card, cardLink } from '../../components/ui';
 import { api } from '../../lib/queries';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -37,10 +37,12 @@ export function Chapter() {
       <BackLink to={`/cours/${course}`}>{c.course.title}</BackLink>
 
       <header className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
           Chapitre {c.number}
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{c.title}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">
+          {c.title}
+        </h1>
         <Markdown className="text-muted">{c.goal}</Markdown>
       </header>
 
@@ -155,10 +157,7 @@ export function Chapter() {
 
       <Section title="Valider et réviser">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Link
-            to={`${base}/quiz`}
-            className={`${card} space-y-1 p-5 transition-colors hover:border-accent/50`}
-          >
+          <Link to={`${base}/quiz`} className={`${cardLink} block space-y-1 p-5`}>
             <span className="flex items-center gap-2 font-semibold">
               <Icon name="check" className="size-4 text-accent-strong" /> Quiz du chapitre
             </span>
@@ -166,10 +165,7 @@ export function Chapter() {
               {c.quizSize} questions, corrigées et expliquées.
             </span>
           </Link>
-          <Link
-            to={`${base}/fiche`}
-            className={`${card} space-y-1 p-5 transition-colors hover:border-accent/50`}
-          >
+          <Link to={`${base}/fiche`} className={`${cardLink} block space-y-1 p-5`}>
             <span className="flex items-center gap-2 font-semibold">
               <Icon name="file" className="size-4 text-accent-strong" /> Fiche de révision
             </span>

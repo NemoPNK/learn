@@ -38,10 +38,10 @@ export function Exercise() {
     <div className="space-y-8">
       <BackLink to={chapterUrl}>Chapitre</BackLink>
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
           Exercice pratique · {e.minutes} min
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight">{e.title}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">{e.title}</h1>
         <Markdown className="text-muted">{e.goal}</Markdown>
       </header>
 
