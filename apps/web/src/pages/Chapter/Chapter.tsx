@@ -3,8 +3,10 @@ import { Link, useParams } from 'react-router';
 import { Icon } from '../../components/Icon';
 import { Markdown } from '../../components/Markdown';
 import { BackLink, ErrorState, Loading } from '../../components/PageState';
+import { PodcastPlayer } from '../../components/PodcastPlayer';
 import { ProgressBar } from '../../components/ProgressBar';
 import { card } from '../../components/ui';
+import { podcastFor } from '../../lib/podcasts';
 import { api } from '../../lib/queries';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -31,6 +33,7 @@ export function Chapter() {
   const base = `/cours/${course}/${chapter}`;
   const p = c.progress;
   const nextLesson = c.lessons.find((l) => !l.completed);
+  const podcast = podcastFor(course, chapter);
 
   return (
     <div className="space-y-8">
@@ -176,6 +179,7 @@ export function Chapter() {
             <span className="block text-sm text-muted">L’essentiel sur une page, imprimable.</span>
           </Link>
         </div>
+        {podcast && <PodcastPlayer {...podcast} title={c.title} />}
       </Section>
 
       <nav
