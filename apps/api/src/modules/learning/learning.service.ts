@@ -1,0 +1,443 @@
+import {
+  isCorrect,
+  questionSchema,
+  stepSchema,
+  toPublicQuestion,
+  type AnswerRequest,
+  type AnswerResult,
+  type ChapterDetail,
+  type CourseDetail,
+  type CourseSummary,
+  type Dashboard,
+  type ExerciseDetail,
+  type LessonDetail,
+  type PublicStep,
+  type Question,
+  type ReviewQueue,
+} from '@learn/shared';
+import { z } from 'zod';
+import type { PrismaClient } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/errors.js';
+import { applyOutcome, initialState, interleave } from '../reviews/review.logic.js';
+import { progressByChapter, sumProgress } from './progress.js';
+
+const stepsSchema = z.array(stepSchema);
+const hintsSchema = z.array(z.string());
+const REVIEW_BATCH = 20;
+
+const notFound = () => new AppError('NOT_FOUND', 'Contenu introuvable.', 404);
+
+function publicQuestion(q: Question, key: string) {
+  return { ...toPublicQuestion(q), id: key };
+}
+
+function expectedLabels(q: Question): string[] {
+  switch (q.type) {
+    case 'single':
+      return q.choices.filter((c) => c.id === q.answer).map((c) => c.label);
+    case 'multi':
+      return q.choices.filter((c) => q.answer.includes(c.id)).map((c) => c.label);
+    case 'predict':
+      return [q.answer];
+  }
+}
+
+export function createLearningService(prisma: PrismaClient) {
+  async function findChapter(courseSlug: string, chapterSlug: string) {
+    const chapter = await prisma.chapter.findFirst({
+      where: { slug: chapterSlug, course: { slug: courseSlug } },
+      include: { course: true },
+    });
+    if (!chapter) throw notFound();
+    return chapter;
+  }
+
+  async function chapterMinutes(chapterIds: string[]) {
+    const [l, e] = await Promise.all([
+      prisma.lesson.groupBy({
+        by: ['chapterId'],
+        where: { chapterId: { in: chapterIds } },
+        _sum: { minutes: true },
+      }),
+      prisma.exercise.groupBy({
+        by: ['chapterId'],
+        where: { chapterId: { in: chapterIds } },
+        _sum: { minutes: true },
+      }),
+    ]);
+    const map = new Map<string, number>();
+    for (const row of [...l, ...e])
+      map.set(row.chapterId, (map.get(row.chapterId) ?? 0) + (row._sum.minutes ?? 0));
+    return map;
+  }
+
+  async function listCourses(userId: string): Promise<CourseSummary[]> {
+    const courses = await prisma.course.findMany({
+      orderBy: { position: 'asc' },
+      include: { chapters: { select: { id: true } } },
+    });
+    const progress = await progressByChapter(
+      prisma,
+      userId,
+      courses.flatMap((c) => c.chapters.map((ch) => ch.id)),
+    );
+    return courses.map((c) => ({
+      slug: c.slug,
+      title: c.title,
+      subtitle: c.subtitle,
+      description: c.description,
+      chapterCount: c.chapters.length,
+      progress: sumProgress(
+        c.chapters.map((ch) => progress.get(ch.id)).filter((p) => p !== undefined),
+      ),
+    }));
+  }
+
+  async function getCourse(userId: string, slug: string): Promise<CourseDetail> {
+    const course = await prisma.course.findUnique({
+      where: { slug },
+      include: { chapters: { orderBy: { number: 'asc' } } },
+    });
+    if (!course) throw notFound();
+    const ids = course.chapters.map((c) => c.id);
+    const [progress, minutes] = await Promise.all([
+      progressByChapter(prisma, userId, ids),
+      chapterMinutes(ids),
+    ]);
+    const chapters = course.chapters.map((c) => ({
+      slug: c.slug,
+      number: c.number,
+      title: c.title,
+      goal: c.goal,
+      minutes: minutes.get(c.id) ?? 0,
+      progress: progress.get(c.id) ?? sumProgress([]),
+    }));
+    return {
+      slug: course.slug,
+      title: course.title,
+      subtitle: course.subtitle,
+      description: course.description,
+      chapterCount: chapters.length,
+      progress: sumProgress(chapters.map((c) => c.progress)),
+      chapters,
+    };
+  }
+
+  async function getChapter(
+    userId: string,
+    courseSlug: string,
+    chapterSlug: string,
+  ): Promise<ChapterDetail> {
+    const chapter = await findChapter(courseSlug, chapterSlug);
+    const [lessons, exercises, quizSize, siblings, progress, minutes] = await Promise.all([
+      prisma.lesson.findMany({
+        where: { chapterId: chapter.id },
+        orderBy: { position: 'asc' },
+        include: { progress: { where: { userId } } },
+      }),
+      prisma.exercise.findMany({
+        where: { chapterId: chapter.id },
+        orderBy: { position: 'asc' },
+        include: { progress: { where: { userId } } },
+      }),
+      prisma.question.count({ where: { chapterId: chapter.id, origin: 'QUIZ' } }),
+      prisma.chapter.findMany({
+        where: { courseId: chapter.courseId },
+        orderBy: { number: 'asc' },
+        select: { slug: true, title: true, number: true },
+      }),
+      progressByChapter(prisma, userId, [chapter.id]),
+      chapterMinutes([chapter.id]),
+    ]);
+    const index = siblings.findIndex((s) => s.slug === chapter.slug);
+    const link = (s: (typeof siblings)[number] | undefined) =>
+      s ? { slug: s.slug, title: s.title } : null;
+    return {
+      slug: chapter.slug,
+      number: chapter.number,
+      title: chapter.title,
+      goal: chapter.goal,
+      minutes: minutes.get(chapter.id) ?? 0,
+      progress: progress.get(chapter.id) ?? sumProgress([]),
+      course: { slug: chapter.course.slug, title: chapter.course.title },
+      lessons: lessons.map((l) => ({
+        slug: l.slug,
+        title: l.title,
+        minutes: l.minutes,
+        stepCount: stepsSchema.parse(l.steps).length,
+        step: l.progress[0]?.step ?? 0,
+        completed: Boolean(l.progress[0]?.completedAt),
+      })),
+      exercises: exercises.map((e) => ({
+        slug: e.slug,
+        title: e.title,
+        minutes: e.minutes,
+        status: e.progress[0]?.status ?? null,
+      })),
+      quizSize,
+      previous: link(siblings[index - 1]),
+      next: link(siblings[index + 1]),
+    };
+  }
+
+  async function getLesson(
+    userId: string,
+    courseSlug: string,
+    chapterSlug: string,
+    lessonSlug: string,
+  ): Promise<LessonDetail> {
+    const chapter = await findChapter(courseSlug, chapterSlug);
+    const lessons = await prisma.lesson.findMany({
+      where: { chapterId: chapter.id },
+      orderBy: { position: 'asc' },
+      include: { progress: { where: { userId } } },
+    });
+    const index = lessons.findIndex((l) => l.slug === lessonSlug);
+    const lesson = lessons[index];
+    if (!lesson) throw notFound();
+    const next = lessons[index + 1];
+    const steps: PublicStep[] = stepsSchema
+      .parse(lesson.steps)
+      .map((s) =>
+        s.type === 'question'
+          ? {
+              type: 'question',
+              question: publicQuestion(s.question, `${courseSlug}.${chapterSlug}.${s.question.id}`),
+            }
+          : s,
+      );
+    return {
+      slug: lesson.slug,
+      title: lesson.title,
+      minutes: lesson.minutes,
+      steps,
+      step: lesson.progress[0]?.step ?? 0,
+      completed: Boolean(lesson.progress[0]?.completedAt),
+      next: next ? { slug: next.slug, title: next.title } : null,
+    };
+  }
+
+  async function saveLessonProgress(
+    userId: string,
+    courseSlug: string,
+    chapterSlug: string,
+    lessonSlug: string,
+    input: { step: number; completed: boolean },
+  ) {
+    const chapter = await findChapter(courseSlug, chapterSlug);
+    const lesson = await prisma.lesson.findUnique({
+      where: { chapterId_slug: { chapterId: chapter.id, slug: lessonSlug } },
+    });
+    if (!lesson) throw notFound();
+    const existing = await prisma.lessonProgress.findUnique({
+      where: { userId_lessonId: { userId, lessonId: lesson.id } },
+    });
+    const completedAt = existing?.completedAt ?? (input.completed ? new Date() : null);
+    await prisma.lessonProgress.upsert({
+      where: { userId_lessonId: { userId, lessonId: lesson.id } },
+      create: { userId, lessonId: lesson.id, step: input.step, completedAt },
+      update: { step: input.step, completedAt },
+    });
+  }
+
+  async function findExercise(courseSlug: string, chapterSlug: string, exerciseSlug: string) {
+    const chapter = await findChapter(courseSlug, chapterSlug);
+    const exercise = await prisma.exercise.findUnique({
+      where: { chapterId_slug: { chapterId: chapter.id, slug: exerciseSlug } },
+    });
+    if (!exercise) throw notFound();
+    return exercise;
+  }
+
+  async function getExercise(
+    userId: string,
+    courseSlug: string,
+    chapterSlug: string,
+    exerciseSlug: string,
+  ): Promise<ExerciseDetail> {
+    const e = await findExercise(courseSlug, chapterSlug, exerciseSlug);
+    const p = await prisma.exerciseProgress.findUnique({
+      where: { userId_exerciseId: { userId, exerciseId: e.id } },
+    });
+    return {
+      slug: e.slug,
+      title: e.title,
+      minutes: e.minutes,
+      goal: e.goal,
+      statement: e.statement,
+      hints: hintsSchema.parse(e.hints),
+      status: p?.status ?? null,
+      hintsUsed: p?.hintsUsed ?? 0,
+      solutionViewed: p?.solutionViewed ?? false,
+    };
+  }
+
+  async function revealSolution(
+    userId: string,
+    courseSlug: string,
+    chapterSlug: string,
+    exerciseSlug: string,
+  ) {
+    const e = await findExercise(courseSlug, chapterSlug, exerciseSlug);
+    await prisma.exerciseProgress.upsert({
+      where: { userId_exerciseId: { userId, exerciseId: e.id } },
+      create: { userId, exerciseId: e.id, solutionViewed: true },
+      update: { solutionViewed: true },
+    });
+    return { solution: e.solution };
+  }
+
+  async function saveExerciseResult(
+    userId: string,
+    courseSlug: string,
+    chapterSlug: string,
+    exerciseSlug: string,
+    input: { status: 'DONE' | 'STRUGGLED'; hintsUsed: number },
+  ) {
+    const e = await findExercise(courseSlug, chapterSlug, exerciseSlug);
+    await prisma.exerciseProgress.upsert({
+      where: { userId_exerciseId: { userId, exerciseId: e.id } },
+      create: { userId, exerciseId: e.id, ...input },
+      update: input,
+    });
+  }
+
+  async function getQuiz(courseSlug: string, chapterSlug: string) {
+    const chapter = await findChapter(courseSlug, chapterSlug);
+    const questions = await prisma.question.findMany({
+      where: { chapterId: chapter.id, origin: 'QUIZ' },
+      orderBy: { position: 'asc' },
+    });
+    return { questions: questions.map((q) => publicQuestion(questionSchema.parse(q.data), q.id)) };
+  }
+
+  async function getSheet(courseSlug: string, chapterSlug: string) {
+    const c = await findChapter(courseSlug, chapterSlug);
+    return { title: c.title, number: c.number, sheet: c.sheet };
+  }
+
+  async function answer(
+    userId: string,
+    questionId: string,
+    input: AnswerRequest,
+    now = new Date(),
+  ): Promise<AnswerResult> {
+    const row = await prisma.question.findUnique({ where: { id: questionId } });
+    if (!row) throw notFound();
+    const q = questionSchema.parse(row.data);
+    const correct = isCorrect(q, input.response);
+
+    const current = await prisma.reviewItem.findUnique({
+      where: { userId_questionId: { userId, questionId } },
+    });
+    const next = applyOutcome(
+      current ?? initialState(now),
+      { correct, confidence: input.confidence },
+      now,
+    );
+
+    await prisma.$transaction([
+      prisma.questionAttempt.create({
+        data: {
+          userId,
+          questionId,
+          context: input.context,
+          response: input.response,
+          correct,
+          confidence: input.confidence,
+        },
+      }),
+      prisma.reviewItem.upsert({
+        where: { userId_questionId: { userId, questionId } },
+        create: { userId, questionId, ...next },
+        update: next,
+      }),
+    ]);
+
+    return {
+      correct,
+      expected: expectedLabels(q),
+      explanation: q.explanation,
+      nextReviewInDays: next.intervalDays || null,
+    };
+  }
+
+  async function reviewQueue(userId: string, now = new Date()): Promise<ReviewQueue> {
+    const where = { userId, nextReviewAt: { lte: now } };
+    const [due, items] = await Promise.all([
+      prisma.reviewItem.count({ where }),
+      prisma.reviewItem.findMany({
+        where,
+        orderBy: { nextReviewAt: 'asc' },
+        take: REVIEW_BATCH,
+        include: {
+          question: { include: { chapter: { include: { course: { select: { slug: true } } } } } },
+        },
+      }),
+    ]);
+    const mixed = interleave(items.map((i) => ({ ...i, chapterId: i.question.chapterId })));
+    return {
+      due,
+      questions: mixed.map((i) => ({
+        ...publicQuestion(questionSchema.parse(i.question.data), i.questionId),
+        chapter: {
+          number: i.question.chapter.number,
+          title: i.question.chapter.title,
+          slug: i.question.chapter.slug,
+          courseSlug: i.question.chapter.course.slug,
+        },
+      })),
+    };
+  }
+
+  async function dashboard(
+    user: { id: string; name: string },
+    now = new Date(),
+  ): Promise<Dashboard> {
+    const [reviewsDue, last, courses] = await Promise.all([
+      prisma.reviewItem.count({ where: { userId: user.id, nextReviewAt: { lte: now } } }),
+      prisma.lessonProgress.findFirst({
+        where: { userId: user.id, completedAt: null },
+        orderBy: { updatedAt: 'desc' },
+        include: {
+          lesson: { include: { chapter: { include: { course: { select: { slug: true } } } } } },
+        },
+      }),
+      listCourses(user.id),
+    ]);
+    return {
+      userName: user.name,
+      reviewsDue,
+      resume: last
+        ? {
+            courseSlug: last.lesson.chapter.course.slug,
+            chapterSlug: last.lesson.chapter.slug,
+            chapterNumber: last.lesson.chapter.number,
+            lessonSlug: last.lesson.slug,
+            lessonTitle: last.lesson.title,
+            step: last.step,
+            stepCount: stepsSchema.parse(last.lesson.steps).length,
+          }
+        : null,
+      courses,
+    };
+  }
+
+  return {
+    listCourses,
+    getCourse,
+    getChapter,
+    getLesson,
+    saveLessonProgress,
+    getExercise,
+    revealSolution,
+    saveExerciseResult,
+    getQuiz,
+    getSheet,
+    answer,
+    reviewQueue,
+    dashboard,
+  };
+}
+
+export type LearningService = ReturnType<typeof createLearningService>;

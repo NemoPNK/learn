@@ -1,11 +1,19 @@
 import { z } from 'zod';
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive().default(3000),
-  DATABASE_URL: z.string().url(),
-  WEB_ORIGIN: z.string().url().default('http://localhost:5173'),
-});
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(3000),
+    DATABASE_URL: z.url(),
+    WEB_ORIGIN: z.url().default('http://localhost:5173'),
+    /** URL publique de l'API (sans /api/v1), utilisée par Better Auth. */
+    API_URL: z.url().default('http://localhost:3000'),
+    BETTER_AUTH_SECRET: z.string().min(1).default('dev-secret-a-changer'),
+  })
+  .refine((e) => e.NODE_ENV !== 'production' || e.BETTER_AUTH_SECRET.length >= 32, {
+    path: ['BETTER_AUTH_SECRET'],
+    message: 'au moins 32 caractères en production',
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

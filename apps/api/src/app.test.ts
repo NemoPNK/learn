@@ -3,8 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { apiErrorSchema, healthResponseSchema } from '@learn/shared';
 import { createApp } from './app.js';
 import { loadEnv } from './lib/env.js';
+import { createPrisma } from './lib/prisma.js';
+import { createAuth } from './modules/auth/auth.js';
 
-const baseDeps = { webOrigin: 'http://localhost:5173', version: 'test' };
+// Base jamais contactée dans ces tests : la connexion Prisma est paresseuse.
+const env = loadEnv({ NODE_ENV: 'test', DATABASE_URL: 'postgresql://u:p@127.0.0.1:1/none' });
+const prisma = createPrisma(env.DATABASE_URL);
+const baseDeps = {
+  webOrigin: 'http://localhost:5173',
+  version: 'test',
+  prisma,
+  auth: createAuth(prisma, env),
+  rateLimit: false,
+};
 
 describe('GET /api/v1/health', () => {
   it('répond ok quand la base est joignable', async () => {
@@ -35,7 +46,7 @@ describe('GET /api/v1/health', () => {
 describe('erreurs', () => {
   it('renvoie 404 au format unique pour une route inconnue', async () => {
     const app = createApp({ ...baseDeps, checkDatabase: async () => true });
-    const res = await request(app).get('/api/v1/inexistant');
+    const res = await request(app).get('/inexistant');
     expect(res.status).toBe(404);
     expect(apiErrorSchema.parse(res.body).error.code).toBe('NOT_FOUND');
   });

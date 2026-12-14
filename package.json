@@ -19,7 +19,9 @@
     "test": "npm run build -w @learn/shared && vitest run",
     "db:migrate": "npm run db:migrate -w @learn/api",
     "db:generate": "npm run db:generate -w @learn/api",
-    "postinstall": "npm run db:generate -w @learn/api"
+    "postinstall": "npm run db:generate -w @learn/api",
+    "content:import": "npm run build -w @learn/shared && npm run content:import -w @learn/api",
+    "content:check": "npm run build -w @learn/shared && npm run content:check -w @learn/api"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

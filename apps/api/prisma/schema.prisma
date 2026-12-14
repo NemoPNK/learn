@@ -1,4 +1,4 @@
-// Modèle de données : voir ARCHITECTURE.md. Les tables arrivent phase par phase.
+// Modèle de données : voir ARCHITECTURE.md.
 
 generator client {
   provider = "prisma-client"
@@ -7,4 +7,223 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------- Authentification (tables attendues par Better Auth) ----------
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  lessonProgress   LessonProgress[]
+  exerciseProgress ExerciseProgress[]
+  attempts         QuestionAttempt[]
+  reviews          ReviewItem[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Contenu pédagogique (importé depuis /content) ----------
+
+model Course {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  subtitle    String?
+  description String
+  position    Int       @default(0)
+  chapters    Chapter[]
+}
+
+model Chapter {
+  id        String     @id @default(cuid())
+  courseId  String
+  slug      String
+  number    Int
+  title     String
+  goal      String
+  sheet     String // fiche de révision (Markdown)
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+  exercises Exercise[]
+  questions Question[]
+
+  @@unique([courseId, slug])
+  @@index([courseId, number])
+}
+
+model Lesson {
+  id        String           @id @default(cuid())
+  chapterId String
+  slug      String
+  position  Int
+  title     String
+  minutes   Int
+  steps     Json // Step[] validé par le schéma partagé
+  chapter   Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  progress  LessonProgress[]
+
+  @@unique([chapterId, slug])
+}
+
+model Exercise {
+  id        String             @id @default(cuid())
+  chapterId String
+  slug      String
+  position  Int
+  title     String
+  minutes   Int
+  goal      String
+  statement String
+  hints     Json // string[]
+  solution  String
+  chapter   Chapter            @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  progress  ExerciseProgress[]
+
+  @@unique([chapterId, slug])
+}
+
+enum QuestionOrigin {
+  LESSON
+  QUIZ
+}
+
+// Toutes les questions d'un chapitre (dans les leçons et dans le quiz).
+model Question {
+  id        String            @id // « <cours>.<chapitre>.<question> », stable entre deux imports
+  chapterId String
+  origin    QuestionOrigin
+  position  Int
+  data      Json // Question complète (avec la réponse) : ne jamais l'envoyer telle quelle
+  chapter   Chapter           @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  attempts  QuestionAttempt[]
+  reviews   ReviewItem[]
+}
+
+// ---------- Progression ----------
+
+model LessonProgress {
+  userId      String
+  lessonId    String
+  step        Int       @default(0)
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+}
+
+enum ExerciseStatus {
+  DONE
+  STRUGGLED
+}
+
+model ExerciseProgress {
+  userId         String
+  exerciseId     String
+  status         ExerciseStatus?
+  hintsUsed      Int             @default(0)
+  solutionViewed Boolean         @default(false)
+  updatedAt      DateTime        @updatedAt
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise       Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, exerciseId])
+}
+
+enum Confidence {
+  SURE
+  HESITANT
+  GUESS
+}
+
+enum AnswerContext {
+  LESSON
+  QUIZ
+  REVIEW
+}
+
+model QuestionAttempt {
+  id         String        @id @default(cuid())
+  userId     String
+  questionId String
+  context    AnswerContext
+  response   Json
+  correct    Boolean
+  confidence Confidence
+  createdAt  DateTime      @default(now())
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// Révision espacée, une ligne par question vue.
+model ReviewItem {
+  userId        String
+  questionId    String
+  intervalDays  Int       @default(0)
+  successCount  Int       @default(0)
+  lastSuccessAt DateTime?
+  nextReviewAt  DateTime
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question      Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questionId])
+  @@index([userId, nextReviewAt])
 }

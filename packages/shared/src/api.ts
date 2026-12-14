@@ -1,0 +1,207 @@
+import { z } from 'zod';
+
+/** Contrat des routes de l'API (corps de requête et réponses). */
+
+export const confidenceSchema = z.enum(['SURE', 'HESITANT', 'GUESS']);
+export type Confidence = z.infer<typeof confidenceSchema>;
+
+export const answerContextSchema = z.enum(['LESSON', 'QUIZ', 'REVIEW']);
+
+export const answerRequestSchema = z.object({
+  response: z.union([z.string().max(500), z.array(z.string().max(100)).max(20)]),
+  confidence: confidenceSchema,
+  context: answerContextSchema,
+});
+export type AnswerRequest = z.infer<typeof answerRequestSchema>;
+
+export const answerResultSchema = z.object({
+  correct: z.boolean(),
+  /** Réponse attendue, lisible (libellé des bons choix ou texte). */
+  expected: z.array(z.string()),
+  explanation: z.string(),
+  nextReviewInDays: z.number().int().nullable(),
+});
+export type AnswerResult = z.infer<typeof answerResultSchema>;
+
+export const lessonProgressRequestSchema = z.object({
+  step: z.number().int().min(0).max(200),
+  completed: z.boolean(),
+});
+
+export const exerciseResultRequestSchema = z.object({
+  status: z.enum(['DONE', 'STRUGGLED']),
+  hintsUsed: z.number().int().min(0).max(20),
+});
+
+export const progressSchema = z.object({
+  lessonsDone: z.number().int(),
+  lessonsTotal: z.number().int(),
+  exercisesDone: z.number().int(),
+  exercisesTotal: z.number().int(),
+  questionsMastered: z.number().int(),
+  questionsTotal: z.number().int(),
+});
+export type Progress = z.infer<typeof progressSchema>;
+
+// ---------- Réponses ----------
+
+const publicChoice = z.object({ id: z.string(), label: z.string() });
+
+export const publicQuestionSchema = z.discriminatedUnion('type', [
+  z.object({
+    id: z.string(),
+    type: z.literal('single'),
+    prompt: z.string(),
+    code: z.string().optional(),
+    choices: z.array(publicChoice),
+  }),
+  z.object({
+    id: z.string(),
+    type: z.literal('multi'),
+    prompt: z.string(),
+    code: z.string().optional(),
+    choices: z.array(publicChoice),
+  }),
+  z.object({ id: z.string(), type: z.literal('predict'), prompt: z.string(), code: z.string() }),
+]);
+
+export const publicStepSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('text'), title: z.string().optional(), md: z.string() }),
+  z.object({ type: z.literal('tip'), md: z.string() }),
+  z.object({
+    type: z.literal('code'),
+    title: z.string().optional(),
+    lang: z.string(),
+    code: z.string(),
+    caption: z.string().optional(),
+  }),
+  z.object({ type: z.literal('question'), question: publicQuestionSchema }),
+  z.object({
+    type: z.literal('docs'),
+    links: z.array(z.object({ label: z.string(), url: z.string() })),
+  }),
+]);
+
+export const courseSummarySchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  subtitle: z.string().nullable(),
+  description: z.string(),
+  chapterCount: z.number().int(),
+  progress: progressSchema,
+});
+export type CourseSummary = z.infer<typeof courseSummarySchema>;
+export const courseListSchema = z.array(courseSummarySchema);
+
+export const chapterSummarySchema = z.object({
+  slug: z.string(),
+  number: z.number().int(),
+  title: z.string(),
+  goal: z.string(),
+  minutes: z.number().int(),
+  progress: progressSchema,
+});
+export type ChapterSummary = z.infer<typeof chapterSummarySchema>;
+
+export const courseDetailSchema = courseSummarySchema.extend({
+  chapters: z.array(chapterSummarySchema),
+});
+export type CourseDetail = z.infer<typeof courseDetailSchema>;
+
+export const chapterDetailSchema = chapterSummarySchema.extend({
+  course: z.object({ slug: z.string(), title: z.string() }),
+  lessons: z.array(
+    z.object({
+      slug: z.string(),
+      title: z.string(),
+      minutes: z.number().int(),
+      stepCount: z.number().int(),
+      step: z.number().int(),
+      completed: z.boolean(),
+    }),
+  ),
+  exercises: z.array(
+    z.object({
+      slug: z.string(),
+      title: z.string(),
+      minutes: z.number().int(),
+      status: z.enum(['DONE', 'STRUGGLED']).nullable(),
+    }),
+  ),
+  quizSize: z.number().int(),
+  previous: z.object({ slug: z.string(), title: z.string() }).nullable(),
+  next: z.object({ slug: z.string(), title: z.string() }).nullable(),
+});
+export type ChapterDetail = z.infer<typeof chapterDetailSchema>;
+
+export const lessonDetailSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  minutes: z.number().int(),
+  steps: z.array(publicStepSchema),
+  step: z.number().int(),
+  completed: z.boolean(),
+  /** Leçon suivante du chapitre, ou null si c'est la dernière. */
+  next: z.object({ slug: z.string(), title: z.string() }).nullable(),
+});
+export type LessonDetail = z.infer<typeof lessonDetailSchema>;
+
+export const exerciseDetailSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  minutes: z.number().int(),
+  goal: z.string(),
+  statement: z.string(),
+  hints: z.array(z.string()),
+  status: z.enum(['DONE', 'STRUGGLED']).nullable(),
+  hintsUsed: z.number().int(),
+  solutionViewed: z.boolean(),
+});
+export type ExerciseDetail = z.infer<typeof exerciseDetailSchema>;
+
+export const solutionSchema = z.object({ solution: z.string() });
+
+export const quizSchema = z.object({ questions: z.array(publicQuestionSchema) });
+
+export const sheetSchema = z.object({
+  title: z.string(),
+  number: z.number().int(),
+  sheet: z.string(),
+});
+
+export const reviewQueueSchema = z.object({
+  due: z.number().int(),
+  questions: z.array(
+    publicQuestionSchema.and(
+      z.object({
+        chapter: z.object({
+          number: z.number().int(),
+          title: z.string(),
+          courseSlug: z.string(),
+          slug: z.string(),
+        }),
+      }),
+    ),
+  ),
+});
+export type ReviewQueue = z.infer<typeof reviewQueueSchema>;
+
+export const dashboardSchema = z.object({
+  userName: z.string(),
+  reviewsDue: z.number().int(),
+  resume: z
+    .object({
+      courseSlug: z.string(),
+      chapterSlug: z.string(),
+      chapterNumber: z.number().int(),
+      lessonSlug: z.string(),
+      lessonTitle: z.string(),
+      step: z.number().int(),
+      stepCount: z.number().int(),
+    })
+    .nullable(),
+  courses: courseListSchema,
+});
+export type Dashboard = z.infer<typeof dashboardSchema>;
+
+export const deleteAccountRequestSchema = z.object({ confirm: z.literal('SUPPRIMER') });
