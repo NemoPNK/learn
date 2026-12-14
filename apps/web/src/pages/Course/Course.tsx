@@ -5,6 +5,7 @@ import { BackLink, ErrorState, Loading } from '../../components/PageState';
 import { ProgressBar } from '../../components/ProgressBar';
 import { card } from '../../components/ui';
 import { api } from '../../lib/queries';
+import { OfflineSheets } from './OfflineSheets';
 
 export function Course() {
   const { course = '' } = useParams();
@@ -73,6 +74,8 @@ export function Course() {
           );
         })}
       </ol>
+
+      <OfflineSheets course={c.slug} />
     </div>
   );
 }
