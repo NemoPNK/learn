@@ -13,6 +13,7 @@ import { Quiz } from '../pages/Quiz/Quiz';
 import { Flash } from '../pages/Flash/Flash';
 import { Play } from '../pages/Play/Play';
 import { Review } from '../pages/Review/Review';
+import { Sheets } from '../pages/Sheets/Sheets';
 import { Sheet } from '../pages/Sheet/Sheet';
 import { Layout } from './Layout';
 import { RequireAuth } from './RequireAuth';
@@ -30,6 +31,7 @@ export const routes = [
       { path: 'cours', element: <Courses /> },
       { path: 'cours/:course', element: <Course /> },
       { path: 'cours/:course/examen', element: <Exam /> },
+      { path: 'cours/:course/fiches', element: <Sheets /> },
       { path: 'cours/:course/:chapter', element: <Chapter /> },
       { path: 'cours/:course/:chapter/lecon/:lesson', element: <Lesson /> },
       { path: 'cours/:course/:chapter/exercice/:exercise', element: <Exercise /> },

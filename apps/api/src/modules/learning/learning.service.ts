@@ -7,6 +7,7 @@ import {
   type AnswerResult,
   type ChapterDetail,
   type CourseDetail,
+  type CourseSheets,
   type CourseSummary,
   type Dashboard,
   type Exam,
@@ -323,6 +324,20 @@ export function createLearningService(prisma: PrismaClient) {
   async function getSheet(courseSlug: string, chapterSlug: string) {
     const c = await findChapter(courseSlug, chapterSlug);
     return { title: c.title, number: c.number, sheet: c.sheet };
+  }
+
+  async function getCourseSheets(courseSlug: string): Promise<CourseSheets> {
+    const course = await prisma.course.findUnique({
+      where: { slug: courseSlug },
+      include: {
+        chapters: {
+          orderBy: { number: 'asc' },
+          select: { slug: true, title: true, number: true, sheet: true },
+        },
+      },
+    });
+    if (!course) throw notFound();
+    return { title: course.title, sheets: course.chapters };
   }
 
   async function answer(
@@ -670,6 +685,7 @@ export function createLearningService(prisma: PrismaClient) {
     submitExam,
     flashDeck,
     flashFeedback,
+    getCourseSheets,
     sprint,
     reviewQueue,
     dashboard,

@@ -12,8 +12,8 @@ La V1 « révision » tourne en local : connexion, cours, leçons pas à pas ave
 | Socle (monorepo, CI, Docker, Prisma)   | Fait                                     |
 | Connexion (nom d'utilisateur + mdp)    | Fait                                     |
 | Parcours de révision (O1–O8)           | Fait                                     |
-| Cours CDA-M02 (13 chapitres, 119 quiz) | Fait                                     |
-| PWA, examen blanc, mode jeu            | Fait                                     |
+| Cours CDA-M02 (14 chapitres, 133 quiz) | Fait                                     |
+| PWA, examen blanc, jeu, flash          | Fait                                     |
 | Mise en ligne Vercel + Neon            | Configurée (`vercel.json`), non déployée |
 | Import de TP, analyse IA, podcast      | Plus tard                                |
 

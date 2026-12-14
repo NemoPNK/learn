@@ -433,6 +433,14 @@ quiz:
     explanation: 'Lues par des composants éloignés, propres à ce navigateur.'
 
 sheet: |
+  ## À retenir
+
+  1. Un **JWT se lit sans secret** mais ne se modifie pas sans lui : lire pour afficher, **le serveur juge**.
+  2. **sessionStorage** est un compromis ; le **cookie HttpOnly** est meilleur si le backend le permet.
+  3. **401** : déconnecter et vider le cache personnel. **403** : expliquer (l'utilisateur est connecté).
+  4. Garde de route et menu par rôle = **confort** : **la sécurité est côté serveur**.
+  5. **Context + useReducer** pour un état **rarement modifié** (la session), pas pour tout.
+
   ## Flux
 
   `POST /auth/login` → jeton → `Authorization: Bearer …` à chaque appel → **401** = reconnecte-toi.

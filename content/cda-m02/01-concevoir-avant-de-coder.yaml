@@ -358,6 +358,14 @@ quiz:
     explanation: "Une **tâche** réaliste, puis observer où l'on hésite et ce que l'on dit à voix haute, sans aider."
 
 sheet: |
+  ## À retenir
+
+  1. L'expérience utilisateur, c'est un **produit**, une **interaction** et une **émotion**, pas seulement un écran.
+  2. **Sept critères** : utile, utilisable, désirable, trouvable, accessible, crédible, qui a de la valeur.
+  3. Le **persona** dit pour qui l'on conçoit, le **parcours** montre où ça coince.
+  4. **Zoning → wireframe → prototype** : la structure d'abord, la couleur ensuite.
+  5. **Mobile d'abord**, et on **teste avec quelques utilisateurs** avant de coder.
+
   ## L'essentiel
 
   - **Expérience utilisateur** = produit + interaction + émotion (ISO 9241-210).

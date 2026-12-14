@@ -427,6 +427,14 @@ quiz:
     explanation: "Le comportement par défaut d'un formulaire est d'envoyer et de recharger."
 
 sheet: |
+  ## À retenir
+
+  1. Champ **contrôlé** = **value + onChange** : l'état est la source de vérité, un seul objet suffit.
+  2. Étiquette, aide et erreur **reliées par des id** ; un résumé **role="alert"** guide le focus.
+  3. **Zod** : le schéma décrit, **safeParse** vérifie, **z.infer** déduit le type.
+  4. Le **client valide pour aider**, le **serveur pour décider** : 400 et 409 s'affichent dans le formulaire.
+  5. Bouton d'envoi **jamais désactivé pour cacher des erreurs**, seulement **pendant l'envoi**.
+
   ## Lire un champ
 
   Tout est **string** sauf `checkbox` → `checked` (boolean). date `AAAA-MM-JJ`, time `HH:MM`. Code postal : `type="text" inputMode="numeric"`.

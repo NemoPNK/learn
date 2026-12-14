@@ -403,6 +403,14 @@ quiz:
     explanation: 'Les composants sont justement un **apport** du framework.'
 
 sheet: |
+  ## À retenir
+
+  1. Un site web, c'est un **serveur** et un **réseau** : chaque requête a un coût, même rapide.
+  2. **DNS → TCP → TLS → HTTP** : l'onglet **Timing** des DevTools montre chaque étape.
+  3. Un **framework** apporte composants, état et rendu déclaratif, au prix de JavaScript à télécharger.
+  4. Le **contrat d'API** se lit avant de coder : **Swagger** le décrit, **Bruno** le vérifie.
+  5. Le code HTTP dit quoi faire : **2xx** afficher, **401** se connecter, **400** et **409** expliquer.
+
   ## De l'URL à la page
 
   **DNS** (nom → IP) → **TCP** (connexion) → **TLS** (chiffrement) → **HTTP** (requête/réponse) → rendu.

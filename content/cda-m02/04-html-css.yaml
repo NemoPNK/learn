@@ -390,6 +390,14 @@ quiz:
     explanation: "`disabled` retire le focus et annonce l'état aux lecteurs d'écran. Le gris seul ne suffit pas."
 
 sheet: |
+  ## À retenir
+
+  1. Le **HTML dit ce que sont** les choses, le **CSS à quoi elles ressemblent**. Jamais l'inverse.
+  2. **Un h1**, des titres **sans saut**, des régions **header, nav, main, footer** : la page a un plan.
+  3. Des **classes nommées comme les composants**, des **variables nommées comme dans Figma**.
+  4. **Flexbox aligne sur un axe**, **Grid range sur deux**. Le positionnement reste l'exception.
+  5. **Mobile d'abord**, on ajoute avec **min-width**. Chaque octet évité est gagné.
+
   ## HTML
 
   - Squelette : `doctype`, `lang="fr"`, `charset`, **viewport**, `title`, `link`.

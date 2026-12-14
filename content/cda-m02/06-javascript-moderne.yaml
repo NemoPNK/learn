@@ -442,6 +442,14 @@ quiz:
     explanation: "1 requête au lieu d'une par lettre : moins de charge, moins de réponses périmées."
 
 sheet: |
+  ## À retenir
+
+  1. **const** par défaut, **fléchées**, **destructuring**, **spread** : la syntaxe de React.
+  2. **map, filter, find, reduce** renvoient du **neuf** : on copie, on ne modifie pas.
+  3. Une donnée entre dans le DOM par **textContent**, **jamais innerHTML** : c'est la porte du **XSS**.
+  4. **fetch ne lève rien sur un 404 ou un 500** : tester **reponse.ok**, puis erreur ou données.
+  5. Chaque requête coûte : filtrer ce qui est chargé, **attendre la fin de la frappe** (debounce).
+
   ## Environnement
 
   Navigateur (DOM, fetch) · **Node** (V8 sans DOM : outils, backend) · ECMAScript annuel (ES2026). Vite : `npm create vite@latest`, `npm run dev` (5173), `npm run build` → `dist/`. Modules : `export` / `import { x } from './x.js'`.

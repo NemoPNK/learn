@@ -501,6 +501,14 @@ quiz:
     explanation: 'Lis fichier, ligne, colonne, code, message, et corrige la première avant de relancer.'
 
 sheet: |
+  ## À retenir
+
+  1. TypeScript **vérifie à la compilation puis s'efface** : le navigateur n'exécute que du JS.
+  2. **Inférer à l'intérieur, annoter aux frontières** : paramètres, données reçues, variables vides.
+  3. **Union de littéraux** pour un statut, **T | null** pour une absence, **unknown** pour l'inconnu.
+  4. **type** partout, **interface** quand on étend, **génériques** (Page<T>) pour ne rien recopier.
+  5. **tsc vérifie, ESLint signale, Prettier formate** ; rien ne part sans **npm run verifier** au vert.
+
   ## Principe
 
   TypeScript = JavaScript **+ des types**, vérifiés à la compilation puis **effacés**. `tsc` vérifie (sans écrire), Vite efface (sans vérifier) : `build` = `tsc -b && vite build`. TS 6.0 (strict par défaut), 7.0 natif en Go. Node 24 exécute les `.ts` sans vérifier.

@@ -445,6 +445,14 @@ quiz:
     explanation: 'Chaque appel crée son propre état. Pour partager le cache, il faudra TanStack Query (chapitre 11).'
 
 sheet: |
+  ## À retenir
+
+  1. L'**état est une photo** : on le **remplace**, jamais de modification sur place.
+  2. L'état vit au **plus bas niveau commun** : **props descendent**, **callbacks remontent**.
+  3. Ce qui **se calcule** à partir d'un état ou de props **n'est pas un état** : c'est une constante.
+  4. Un **effet synchronise avec l'extérieur** : bonnes **dépendances**, **nettoyage** qui annule la requête.
+  5. Un hook **useX partage du code, pas de l'état**. **useRef** garde un élément du DOM sans rendu.
+
   ## useState
 
   `const [x, setX] = useState(init)` au **sommet** (jamais dans un if/boucle). L'état est une **photo** : pendant un rendu il ne change pas. Dépend de l'ancien → `setX((v) => v + 1)`.

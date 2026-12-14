@@ -77,6 +77,19 @@ export function Course() {
       </ol>
 
       <Link
+        to={`/cours/${c.slug}/fiches`}
+        className={`${card} flex items-center justify-between gap-4 p-4 transition-colors hover:border-accent/50 sm:p-5`}
+      >
+        <span className="space-y-1">
+          <span className="block font-semibold">Fiches de A à Z</span>
+          <span className="block text-sm text-muted">
+            L’essentiel du cours sur une page, puis toutes les fiches. Imprimables.
+          </span>
+        </span>
+        <Icon name="file" className="size-5 shrink-0 text-muted" />
+      </Link>
+
+      <Link
         to={`/cours/${c.slug}/examen`}
         className={`${card} flex items-center justify-between gap-4 p-4 transition-colors hover:border-accent/50 sm:p-5`}
       >

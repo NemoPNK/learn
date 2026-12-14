@@ -82,6 +82,10 @@ export function learningRoutes(service: LearningService, prisma: PrismaClient) {
     res.json(await service.answer(res.locals.user.id, req.params.id, input));
   });
 
+  r.get('/courses/:course/sheets', async (req, res) => {
+    res.json(await service.getCourseSheets(req.params.course));
+  });
+
   r.get('/courses/:course/exam', async (req, res) => {
     res.json(await service.getExam(req.params.course));
   });
