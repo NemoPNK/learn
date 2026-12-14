@@ -7,6 +7,7 @@ import {
   examResultSchema,
   examSchema,
   flashDeckSchema,
+  sprintSchema,
   exerciseDetailSchema,
   lessonDetailSchema,
   quizSchema,
@@ -67,6 +68,7 @@ export const api = {
       body: JSON.stringify(body),
     }),
   reviews: () => apiFetch('/reviews/today', reviewQueueSchema),
+  sprint: () => apiFetch('/sprint', sprintSchema),
   flash: () => apiFetch('/flash', flashDeckSchema),
   flashFeedback: (questionId: string, known: boolean) =>
     apiFetch(`/flash/${encodeURIComponent(questionId)}`, empty, {
