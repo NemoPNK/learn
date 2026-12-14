@@ -1,22 +1,15 @@
 import type { CourseSummary } from '@learn/shared';
 import { Link } from 'react-router';
 import { ProgressBar } from '../../components/ProgressBar';
-import { card } from '../../components/ui';
+import { cardLink, eyebrow } from '../../components/ui';
 
 export function CourseCard({ course }: { course: CourseSummary }) {
   const p = course.progress;
   return (
-    <Link
-      to={`/cours/${course.slug}`}
-      className={`${card} block space-y-4 p-5 transition-colors hover:border-accent/50 hover:bg-surface-2/40`}
-    >
+    <Link to={`/cours/${course.slug}`} className={`${cardLink} space-y-4 p-5`}>
       <div className="space-y-1">
-        {course.subtitle && (
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
-            {course.subtitle}
-          </p>
-        )}
-        <h3 className="text-lg font-semibold leading-snug">{course.title}</h3>
+        {course.subtitle && <p className={eyebrow}>{course.subtitle}</p>}
+        <h3 className="text-lg font-bold leading-snug">{course.title}</h3>
         <p className="text-sm text-muted">
           {course.chapterCount} chapitre{course.chapterCount > 1 ? 's' : ''}
         </p>

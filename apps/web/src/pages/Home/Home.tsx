@@ -4,7 +4,7 @@ import { ErrorState, Loading } from '../../components/PageState';
 import { CourseCard } from '../Courses/CourseCard';
 import { Icon } from '../../components/Icon';
 import { ProgressBar } from '../../components/ProgressBar';
-import { btn, card } from '../../components/ui';
+import { btn, card, cardLink, eyebrow } from '../../components/ui';
 import { api } from '../../lib/queries';
 
 function greeting() {
@@ -12,53 +12,58 @@ function greeting() {
   return h < 18 ? 'Bonjour' : 'Bonsoir';
 }
 
+const today = () =>
+  new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(
+    new Date(),
+  );
+
 export function Home() {
   const q = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard });
   if (q.isPending) return <Loading />;
   if (q.isError) return <ErrorState error={q.error} />;
   const d = q.data;
+  const main = d.courses[0];
+  const mastered = d.courses.reduce((n, c) => n + c.progress.questionsMastered, 0);
+  const questions = d.courses.reduce((n, c) => n + c.progress.questionsTotal, 0);
+  const lessonsDone = d.courses.reduce((n, c) => n + c.progress.lessonsDone, 0);
+  const lessonsTotal = d.courses.reduce((n, c) => n + c.progress.lessonsTotal, 0);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+        <p className="text-sm font-medium text-muted first-letter:uppercase">{today()}</p>
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">
           {greeting()}, {d.userName}
         </h1>
-        <p className="text-muted">Voici ce qui t’attend aujourd’hui.</p>
       </header>
 
-      <section aria-labelledby="today" className="grid gap-3 sm:grid-cols-2">
-        <h2 id="today" className="sr-only">
-          À faire aujourd’hui
-        </h2>
-        <div className={`${card} flex flex-col justify-between gap-4 p-5`}>
-          <div className="space-y-1">
-            <p className="flex items-center gap-2 text-sm font-medium text-muted">
-              <Icon name="repeat" className="size-4" /> Rappels du jour
-            </p>
-            <p className="text-3xl font-semibold tabular-nums">{d.reviewsDue}</p>
-            <p className="text-sm text-muted">
-              {d.reviewsDue === 0
-                ? 'Rien à revoir pour l’instant. Avance dans un chapitre.'
-                : `question${d.reviewsDue > 1 ? 's' : ''} à revoir, mélangées entre les chapitres.`}
-            </p>
-          </div>
-          {d.reviewsDue > 0 && (
-            <Link to="/revision" className={btn.primary}>
-              Réviser maintenant
-            </Link>
-          )}
-        </div>
-
-        <div className={`${card} flex flex-col justify-between gap-4 p-5`}>
-          {d.resume ? (
+      {/* Une seule chose à faire en premier, mise en avant. */}
+      <section aria-labelledby="next" className={`${card} overflow-hidden`}>
+        <div className="space-y-4 p-5 sm:p-6">
+          <h2 id="next" className={eyebrow}>
+            Ta prochaine étape
+          </h2>
+          {d.reviewsDue > 0 ? (
             <>
-              <div className="space-y-2">
-                <p className="flex items-center gap-2 text-sm font-medium text-muted">
-                  <Icon name="book" className="size-4" /> Reprendre · chapitre{' '}
-                  {d.resume.chapterNumber}
+              <div className="space-y-1">
+                <p className="text-xl font-bold leading-snug">
+                  {d.reviewsDue} question{d.reviewsDue > 1 ? 's' : ''} à revoir
                 </p>
-                <p className="font-semibold leading-snug">{d.resume.lessonTitle}</p>
+                <p className="text-muted">
+                  Mélangées entre les chapitres, au bon moment pour ne pas oublier.
+                </p>
+              </div>
+              <Link to="/revision" className={`${btn.primary} w-full sm:w-auto`}>
+                Réviser maintenant <Icon name="arrow-right" className="size-4" />
+              </Link>
+            </>
+          ) : d.resume ? (
+            <>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <p className="text-sm text-muted">Chapitre {d.resume.chapterNumber}</p>
+                  <p className="text-xl font-bold leading-snug">{d.resume.lessonTitle}</p>
+                </div>
                 <ProgressBar
                   value={d.resume.step}
                   max={d.resume.stepCount}
@@ -69,45 +74,74 @@ export function Home() {
               </div>
               <Link
                 to={`/cours/${d.resume.courseSlug}/${d.resume.chapterSlug}/lecon/${d.resume.lessonSlug}`}
-                className={btn.secondary}
+                className={`${btn.primary} w-full sm:w-auto`}
               >
-                Continuer la leçon
+                Continuer la leçon <Icon name="arrow-right" className="size-4" />
               </Link>
             </>
           ) : (
             <>
               <div className="space-y-1">
-                <p className="flex items-center gap-2 text-sm font-medium text-muted">
-                  <Icon name="book" className="size-4" /> Apprendre
-                </p>
-                <p className="font-semibold">Choisis un chapitre pour commencer.</p>
-                <p className="text-sm text-muted">Chaque leçon dure moins de 5 minutes.</p>
+                <p className="text-xl font-bold leading-snug">Choisis un chapitre</p>
+                <p className="text-muted">Chaque leçon dure moins de 5 minutes.</p>
               </div>
-              <Link to="/cours" className={btn.secondary}>
-                Voir les cours
+              <Link to="/cours" className={`${btn.primary} w-full sm:w-auto`}>
+                Voir les cours <Icon name="arrow-right" className="size-4" />
               </Link>
             </>
           )}
         </div>
-        <Link
-          to="/flash"
-          className={`${card} flex items-center gap-4 p-5 transition-colors hover:bg-surface-2 sm:col-span-2`}
-        >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-            <Icon name="bolt" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">Révision flash</span>
-            <span className="block text-sm text-muted">
-              10 questions chronométrées, 2 minutes. Pour aller vite.
-            </span>
-          </span>
-          <Icon name="arrow-right" className="size-5 text-muted" />
-        </Link>
+      </section>
+
+      <section aria-labelledby="stats" className="space-y-3">
+        <h2 id="stats" className="sr-only">
+          Où tu en es
+        </h2>
+        <ul className="grid grid-cols-3 gap-3">
+          <Stat label="Rappels du jour" value={String(d.reviewsDue)} />
+          <Stat label="Leçons suivies" value={`${lessonsDone}/${lessonsTotal}`} />
+          <Stat label="Questions maîtrisées" value={`${mastered}/${questions}`} />
+        </ul>
+      </section>
+
+      <section aria-labelledby="tools" className="space-y-3">
+        <h2 id="tools" className="text-lg font-bold tracking-tight">
+          Réviser autrement
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          <Shortcut
+            to="/flash"
+            icon="bolt"
+            title="Révision flash"
+            text="Cartes et petit QCM, quelques minutes."
+          />
+          {main && (
+            <Shortcut
+              to={`/cours/${main.slug}/fiches`}
+              icon="file"
+              title="Toutes les fiches"
+              text="L’essentiel du cours, à relire ou imprimer."
+            />
+          )}
+          {main && (
+            <Shortcut
+              to={`/cours/${main.slug}/examen`}
+              icon="check"
+              title="Examen blanc"
+              text="20 questions en 20 minutes, comme le jour J."
+            />
+          )}
+          <Shortcut
+            to="/jeu"
+            icon="play"
+            title="Mode jeu"
+            text="Les questions lues à voix haute, en continu."
+          />
+        </ul>
       </section>
 
       <section aria-labelledby="courses" className="space-y-3">
-        <h2 id="courses" className="text-lg font-semibold tracking-tight">
+        <h2 id="courses" className="text-lg font-bold tracking-tight">
           Mes cours
         </h2>
         {d.courses.length === 0 ? (
@@ -123,5 +157,38 @@ export function Home() {
         )}
       </section>
     </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <li className={`${card} space-y-1 p-3 sm:p-4`}>
+      <p className="text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
+      <p className="text-xs leading-snug text-muted sm:text-sm">{label}</p>
+    </li>
+  );
+}
+
+type ShortcutProps = {
+  to: string;
+  icon: 'bolt' | 'file' | 'check' | 'play';
+  title: string;
+  text: string;
+};
+
+function Shortcut({ to, icon, title, text }: ShortcutProps) {
+  return (
+    <li>
+      <Link to={to} className={`${cardLink} flex h-full items-center gap-4 p-4`}>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-strong">
+          <Icon name={icon} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{title}</span>
+          <span className="block text-sm text-muted">{text}</span>
+        </span>
+        <Icon name="arrow-right" className="size-4 shrink-0 text-muted" />
+      </Link>
+    </li>
   );
 }

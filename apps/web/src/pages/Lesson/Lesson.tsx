@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Icon } from '../../components/Icon';
 import { BackLink, ErrorState, Loading } from '../../components/PageState';
-import { ProgressBar } from '../../components/ProgressBar';
 import { QuestionCard } from '../../components/QuestionCard';
 import { btn } from '../../components/ui';
 import { api } from '../../lib/queries';
@@ -72,13 +71,13 @@ function LessonPlayer({ data, course, chapter }: PlayerProps) {
         <div className="flex items-center justify-between gap-3">
           <BackLink to={chapterUrl}>Chapitre</BackLink>
           <span className="text-xs font-medium tabular-nums text-muted">
-            {shown}/{total}
+            Étape {shown} sur {total} · {data.minutes} min
           </span>
         </div>
-        <ProgressBar value={shown} max={total} label="Avancement de la leçon" />
+        <StepBar value={shown} max={total} />
       </div>
 
-      <h1 ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-muted outline-none">
+      <h1 ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-accent-strong">
         {data.title}
       </h1>
 
@@ -138,6 +137,28 @@ function LessonPlayer({ data, course, chapter }: PlayerProps) {
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Progression en segments : une case par étape, comme un carnet qu'on remplit. */
+function StepBar({ value, max }: { value: number; max: number }) {
+  return (
+    <div
+      role="progressbar"
+      aria-label="Avancement de la leçon"
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-valuetext={`Étape ${value} sur ${max}`}
+      className="flex gap-1"
+    >
+      {Array.from({ length: max }, (_, i) => (
+        <span
+          key={i}
+          className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i < value ? 'bg-accent' : 'bg-border'}`}
+        />
+      ))}
     </div>
   );
 }

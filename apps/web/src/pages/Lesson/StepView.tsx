@@ -1,4 +1,5 @@
 import type { LessonDetail } from '@learn/shared';
+import { Callout } from '../../components/Callout';
 import { CodeBlock } from '../../components/CodeBlock';
 import { Markdown } from '../../components/Markdown';
 
@@ -10,30 +11,27 @@ export function StepView({ step }: { step: Step }) {
     case 'text':
       return (
         <div className="space-y-4">
-          {step.title && <h2 className="text-xl font-semibold tracking-tight">{step.title}</h2>}
+          {step.title && <h2 className="text-2xl font-bold tracking-tight">{step.title}</h2>}
           <Markdown>{step.md}</Markdown>
         </div>
       );
     case 'tip':
       return (
-        <aside className="rounded-2xl border border-warning/30 bg-warning-soft p-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-warning">
-            À retenir
-          </p>
+        <Callout title="À retenir">
           <Markdown>{step.md}</Markdown>
-        </aside>
+        </Callout>
       );
     case 'code':
       return (
         <div className="space-y-4">
-          {step.title && <h2 className="text-xl font-semibold tracking-tight">{step.title}</h2>}
+          {step.title && <h2 className="text-2xl font-bold tracking-tight">{step.title}</h2>}
           <CodeBlock code={step.code} lang={step.lang} caption={step.caption} />
         </div>
       );
     case 'docs':
       return (
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold tracking-tight">Pour aller plus loin</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Pour aller plus loin</h2>
           <p className="text-muted">La documentation officielle, à garder sous la main :</p>
           <ul className="space-y-2">
             {step.links.map((l) => (
