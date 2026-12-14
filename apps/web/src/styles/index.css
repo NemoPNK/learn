@@ -144,6 +144,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.1em 0.35em;
+  overflow-wrap: break-word;
 }
 .prose-learn blockquote {
   border-left: 3px solid var(--accent);
@@ -165,6 +166,24 @@ body {
 .prose-learn th {
   font-weight: 600;
   color: var(--muted);
+}
+/* Tableau sans en-tête (| | |) : la ligne vide ne s'affiche pas. */
+.prose-learn thead tr:not(:has(th:not(:empty))) {
+  display: none;
+}
+@media (max-width: 480px) {
+  .prose-learn table {
+    font-size: 0.8125rem;
+  }
+  .prose-learn th,
+  .prose-learn td {
+    padding-right: 0.5rem;
+  }
+}
+/* En cours de code, on veut voir => et !== tels qu'on les tape. */
+.prose-learn code,
+.code-block {
+  font-variant-ligatures: none;
 }
 
 /* ---------- Code coloré (shiki, deux thèmes) ---------- */

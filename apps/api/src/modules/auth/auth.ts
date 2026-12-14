@@ -44,13 +44,17 @@ export function createAuth(prisma: PrismaClient, env: Env) {
     rateLimit: {
       enabled: env.NODE_ENV !== 'test',
       window: 60,
-      max: 30,
+      max: 100,
       customRules: {
+        // Lue à chaque navigation : ne pas la limiter, sinon l'appli se déconnecte toute seule.
+        '/get-session': false,
         '/sign-in/username': { window: 60, max: 5 },
         '/sign-up/email': { window: 60, max: 3 },
       },
     },
     advanced: {
+      // Vercel pose ces en-têtes avec l'IP du visiteur (et remplace toute valeur envoyée par le client).
+      ipAddress: { ipAddressHeaders: ['x-real-ip', 'x-forwarded-for'] },
       useSecureCookies: env.NODE_ENV === 'production',
       defaultCookieAttributes: { sameSite: 'lax', httpOnly: true },
     },
