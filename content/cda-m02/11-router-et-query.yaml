@@ -1,0 +1,497 @@
+slug: router-et-query
+number: 11
+title: 'React Router et TanStack Query'
+goal: |
+  Donner une **adresse à chaque page** avec React Router (routes, gabarit, liens, paramètres, filtres dans l'URL) et confier les **données du serveur** à TanStack Query : clés, cache, fraîcheur, états de requête, mutations et invalidation.
+
+lessons:
+  - slug: routeur
+    title: 'Une adresse par page'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l1-pourquoi
+          type: multi
+          prompt: "Sans routeur (un useState choisit l'écran), qu'est-ce qui ne marche pas ?"
+          choices:
+            - { id: a, label: 'Le bouton Précédent quitte le site' }
+            - { id: b, label: 'On ne peut pas partager un lien vers une fiche' }
+            - { id: c, label: "Un rechargement ramène à l'accueil" }
+            - { id: d, label: "Les composants ne s'affichent pas" }
+          answer: [a, b, c]
+          explanation: "Dans une SPA, **l'adresse est un état**, et c'est le seul que l'on peut partager par un lien."
+      - type: text
+        title: 'Ce que fait le routeur'
+        md: |
+          Le routeur lit l'adresse, choisit une route et affiche sa page **sans demander de nouvelle page HTML** (API History du navigateur). Le serveur n'envoie plus que des données.
+
+          | Mode React Router 8 | Point d'entrée | Ajoute |
+          |---|---|---|
+          | **Déclaratif** (cours) | `BrowserRouter`, `Routes`, `Route` | routes en JSX, liens, `useNavigate`, `useParams` |
+          | Données | `createBrowserRouter`, `RouterProvider` | `loader`, `action`, `ScrollRestoration` |
+          | Framework | plugin `@react-router/dev` | rendu serveur, découpage auto |
+
+          Version 8 : tout s'importe depuis **`react-router`** (`react-router-dom` est retiré).
+      - type: code
+        title: 'Déclarer les routes'
+        lang: tsx
+        code: |
+          <Routes>
+            <Route element={<Racine />}>               {/* gabarit, sans path */}
+              <Route index element={<Catalogue />} />  {/* /           */}
+              <Route path="salles/:id" element={<FicheSalle />} />
+              <Route path="reservations" element={<MesReservations />} />
+              <Route path="*" element={<NotFound />} /> {/* 404        */}
+            </Route>
+          </Routes>
+        caption: "BrowserRouter entoure App une seule fois, dans main.tsx. :id capte un morceau d'adresse, * attrape le reste."
+      - type: code
+        title: "Le gabarit et l'Outlet"
+        lang: tsx
+        code: |
+          export function Racine() {
+            return (
+              <>
+                <EnTete />
+                <main id="contenu">
+                  <Outlet />   {/* la route enfant s'affiche ici */}
+                </main>
+                <PiedDePage />
+              </>
+            );
+          }
+        caption: "En-tête et pied de page restent montés d'une page à l'autre."
+      - type: text
+        title: 'Link, NavLink, useNavigate'
+        md: |
+          | Outil | Quand |
+          |---|---|
+          | `<Link to="/salles/7">` | l'utilisateur clique pour aller ailleurs |
+          | `<NavLink to="/">` | lien de menu : ajoute `active` et `aria-current="page"` |
+          | `navigate('/salles/7')` | **après une action** réussie (envoi, suppression) |
+          | `<Navigate to="/connexion" />` | rediriger pendant le rendu (chapitre 12) |
+          | `<a href>` | lien **externe**, `mailto:`, `tel:` |
+
+          Un `<a href>` vers une page interne **recharge toute l'application**.
+      - type: question
+        question:
+          id: l1-navlink
+          type: single
+          prompt: 'Quel composant pour le menu principal, avec la page courante mise en avant ?'
+          choices:
+            - { id: a, label: '<a href>' }
+            - { id: b, label: '<Link>' }
+            - { id: c, label: '<NavLink>' }
+          answer: 'c'
+          explanation: 'NavLink ajoute la classe active et aria-current="page" au lien de la page courante.'
+
+  - slug: url-comme-etat
+    title: "Paramètres et filtres dans l'URL"
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l2-params-type
+          type: single
+          prompt: "Pour l'adresse /salles/7, que renvoie `useParams().id` ?"
+          choices:
+            - { id: a, label: 'Le nombre 7' }
+            - { id: b, label: 'La chaîne "7" (ou undefined)' }
+          answer: 'b'
+          explanation: "Un paramètre d'URL est un **texte qui peut manquer**. On le convertit et on le vérifie une seule fois."
+      - type: code
+        title: "useParams : l'URL est une saisie"
+        lang: tsx
+        code: |
+          export function FicheSalle() {
+            const { id } = useParams();
+            const salleId = Number(id);
+            if (!Number.isInteger(salleId) || salleId <= 0) return <NotFound />;
+            return <DetailSalle id={salleId} />;
+          }
+      - type: code
+        title: "useSearchParams : les filtres dans l'adresse"
+        lang: tsx
+        code: |
+          const [params, setParams] = useSearchParams();
+          const quartier = params.get('quartier') ?? '';
+
+          function choisirQuartier(q: string) {
+            setParams((p) => {
+              if (q) p.set('quartier', q); else p.delete('quartier');
+              return p;
+            });
+          }
+        caption: '?quartier=Bellevue&capaciteMin=50 : un lien, un état. Le filtre survit au rechargement et se partage. Aucun useState pour les filtres.'
+      - type: tip
+        md: |
+          **Remonter en haut** : en mode déclaratif, `ScrollRestoration` n'existe pas. Un petit composant qui rend `null` et appelle `window.scrollTo(0, 0)` dans un effet dépendant de `pathname` le remplace. Et `navigate()` peut renvoyer une promesse : écris `void navigate(…)` pour que le lint typé reste muet.
+
+  - slug: etat-serveur
+    title: 'État serveur et useQuery'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l3-deux-etats
+          type: single
+          prompt: 'Le catalogue des salles est-il un état client ou un état serveur ?'
+          choices:
+            - { id: a, label: 'Client : on le stocke dans un useState' }
+            - { id: b, label: "Serveur : on n'en tient qu'une copie, qui vieillit" }
+          answer: 'b'
+          explanation: "Le serveur en est propriétaire. Le panier ou le texte de recherche, eux, sont de l'état client."
+      - type: text
+        title: "Ce qu'un useEffect ne fait pas"
+        md: |
+          `useEffect` + `fetch` chargent une fois. Il te manque :
+
+          - un **cache** (chaque retour refait la requête) ;
+          - le **partage** (deux composants = deux requêtes) ;
+          - le **rafraîchissement** automatique.
+
+          **TanStack Query** garde la copie, la date et la renouvelle. Copier une donnée serveur dans un `useState` crée **deux sources de vérité**.
+      - type: code
+        title: 'Brancher Query'
+        lang: tsx
+        code: |
+          const queryClient = new QueryClient({
+            defaultOptions: { queries: { staleTime: 30_000 } },
+          }); // hors de tout composant
+
+          createRoot(racine).render(
+            <QueryClientProvider client={queryClient}>
+              <BrowserRouter>
+                <App />
+              </BrowserRouter>
+              <ReactQueryDevtools />
+            </QueryClientProvider>,
+          );
+      - type: code
+        title: 'useQuery : une clé, une fonction'
+        lang: ts
+        code: |
+          export function useSalle(id: number) {
+            return useQuery({
+              queryKey: ['salles', id],
+              queryFn: ({ signal }) => requete<Salle>(`/salles/${id}`, { signal }),
+            });
+          }
+
+          // dans la page
+          const { data, isPending, isError, error } = useSalle(id);
+        caption: "queryFn lève une erreur en cas d'échec (requete le fait). signal : Query annule la requête devenue inutile."
+      - type: text
+        title: "Les états d'une requête"
+        md: |
+          | Drapeau | Signifie | Interface |
+          |---|---|---|
+          | `isPending` | pas encore de données | `role="status"` « Chargement… » |
+          | `isError` | échec, `error` est l'ErreurApi | `role="alert"` + Réessayer |
+          | `data` | données (fraîches ou périmées) | la liste, la fiche |
+          | `isFetching` | requête en cours, même avec données | indicateur **discret** |
+          | `isPlaceholderData` | `data` vient de la requête précédente | griser la liste |
+      - type: question
+        question:
+          id: l3-isfetching
+          type: single
+          prompt: 'Des données sont affichées et Query les rafraîchit en arrière-plan. Que montrer ?'
+          choices:
+            - { id: a, label: 'Une page vide « Chargement… »' }
+            - { id: b, label: 'Les données, avec un indicateur discret (isFetching)' }
+          answer: 'b'
+          explanation: "isPending ne concerne que l'absence de données. isFetching mérite au plus un petit signal."
+
+  - slug: cache-et-mutations
+    title: 'Clés, cache, mutations'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l4-cle
+          type: single
+          prompt: "Un hook charge les salles filtrées par quartier, avec la clé ['salles']. Quel est le problème ?"
+          choices:
+            - { id: a, label: 'Aucun' }
+            - {
+                id: b,
+                label: 'Le cache confond tous les quartiers : la clé doit contenir les filtres',
+              }
+          answer: 'b'
+          explanation: "**Tout ce que la fonction utilise** (id, filtres, dates) doit figurer dans la clé : `['salles', { quartier }]`."
+      - type: text
+        title: 'Les clés sont des chemins'
+        md: |
+          Invalider une clé touche **toutes celles qui commencent pareil**.
+
+          | Clé | Touchée par `['salles', 7]` ? |
+          |---|---|
+          | `['salles', {}]` | non |
+          | `['salles', { quartier: 'Bellevue' }]` | non |
+          | `['salles', 7]` | **oui** |
+          | `['salles', 7, 'disponibilites', du, au]` | **oui**, par préfixe |
+          | `['salles', 8]` | non |
+
+          L'ordre des propriétés d'un objet ne compte pas ; l'ordre des éléments d'un tableau, si.
+      - type: text
+        title: 'Fraîcheur et durée de vie'
+        md: |
+          - **`staleTime`** : durée pendant laquelle une donnée est fraîche (0 par défaut). Fraîche = pas de requête.
+          - **`gcTime`** : durée de conservation d'une donnée inutilisée (5 min par défaut).
+
+          Trois allers-retours catalogue ↔ fiche : **10 requêtes** sans staleTime, **3** avec `staleTime: 30_000`. Le geste d'écoconception le plus simple.
+      - type: code
+        title: 'Filtres, pagination, requête conditionnelle'
+        lang: ts
+        code: |
+          useQuery({
+            queryKey: ['salles', filtres],
+            queryFn: ({ signal }) => listerSalles(filtres, signal),
+            placeholderData: keepPreviousData, // garde l'ancienne liste pendant le chargement
+          });
+
+          useQuery({
+            queryKey: ['salles', id, 'disponibilites', du],
+            queryFn: du ? () => listerDispos(id, du) : skipToken, // attend que la date existe
+          });
+      - type: code
+        title: 'useMutation : écrire, puis invalider'
+        lang: ts
+        code: |
+          export function useCreerDemande(salleId: number) {
+            const queryClient = useQueryClient();
+            return useMutation({
+              mutationFn: (demande: NouvelleDemande) =>
+                requete<Reservation>('/reservations', { method: 'POST', body: JSON.stringify(demande) }),
+              onSuccess: () => queryClient.invalidateQueries({ queryKey: ['salles', salleId] }),
+            });
+          }
+
+          // dans la page
+          <button disabled={creation.isPending} onClick={() => creation.mutate(demande)}>Réserver</button>
+        caption: "Une seule étape écrite à la main : l'invalidation. Les requêtes affichées repartent, l'écran se met à jour."
+      - type: text
+        title: 'Une seule porte vers le réseau'
+        md: |
+          - **Pages** : affichent `data`, `isPending`, `isError`.
+          - **Hooks** : clés, cache, invalidation, `signal`.
+          - **Client** : `requete<T>`, `ErreurApi`, adresse de l'API.
+
+          Un composant **n'appelle jamais `fetch`**. Changer d'API ne touche que le client ; changer de cache, que les hooks.
+      - type: tip
+        md: |
+          **Et Angular ?** `routerLink` et un service `HttpClient` qui renvoie un **Observable** (froid jusqu'au `subscribe`). React : une **promesse**, et Query garde le résultat en cache.
+      - type: docs
+        links:
+          - {
+              label: 'React Router : mode déclaratif',
+              url: 'https://reactrouter.com/start/declarative/installation',
+            }
+          - {
+              label: 'TanStack Query : guide',
+              url: 'https://tanstack.com/query/latest/docs/framework/react/overview',
+            }
+          - {
+              label: 'Query Keys',
+              url: 'https://tanstack.com/query/latest/docs/framework/react/guides/query-keys',
+            }
+
+exercises:
+  - slug: pages-et-donnees
+    title: "Pages et données : du catalogue à l'emprunt"
+    minutes: 65
+    goal: "Transformer le catalogue en application à plusieurs pages, dont les données viennent de TanStack Query, jusqu'à un emprunt réussi visible dans « Mes emprunts »."
+    statement: |
+      Départ : ton exercice 10 (ou `exo10-corrige`). `npm install react-router @tanstack/react-query`. Les fichiers de `src/api/` **ne changent pas**.
+
+      1. **Installer** : Router, Query, devtools, puis les deux fournisseurs dans `main.tsx`.
+      2. **Les routes** : `Racine` avec `Outlet`, cinq routes, `NotFound`. Plus d'état `ecran`.
+      3. **Les liens** : `NavLink` dans l'en-tête, `Link` du titre de carte vers la fiche.
+      4. **Le catalogue** : `useLivres` avec `useQuery` (`isPending`, `isError`, `data`).
+      5. **La fiche** : `useParams`, `useLivre(id)`, « introuvable » sur un 404.
+      6. **Les emprunts** : `useEmprunter`, `useEmprunts`, invalidation, redirection, 409.
+      7. **Vérifier** : repérer les clés dans les devtools, provoquer un 409 avec un autre compte.
+    hints:
+      - "La clé de useLivres doit contenir les filtres : ['livres', filtres]."
+      - "Le hook tient en quelques lignes : useQuery remplace l'union, le useEffect et l'AbortController de l'exercice 9."
+      - "Dans la fiche, convertis l'id avec Number(id) et vérifie Number.isInteger avant d'appeler useLivre."
+      - "Après un emprunt réussi : invalide ['emprunts'] et ['livres'], puis void navigate('/emprunts')."
+      - 'Un 409 arrive comme ErreurApi : affiche son detail dans un role="alert" près du bouton.'
+    solution: |
+      ```tsx
+      // App.tsx
+      <Routes>
+        <Route element={<Racine />}>
+          <Route index element={<Catalogue />} />
+          <Route path="livres/:id" element={<FicheLivre />} />
+          <Route path="emprunts" element={<MesEmprunts />} />
+          <Route path="inscription" element={<Inscription />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+      ```
+
+      ```ts
+      // hooks/useLivres.ts
+      export function useLivres(filtres: FiltresLivres) {
+        return useQuery({
+          queryKey: ['livres', filtres],
+          queryFn: ({ signal }) => listerLivres(filtres, signal),
+          placeholderData: keepPreviousData,
+        });
+      }
+
+      // hooks/useEmprunter.ts
+      export function useEmprunter() {
+        const queryClient = useQueryClient();
+        const navigate = useNavigate();
+        return useMutation({
+          mutationFn: (livreId: number) => emprunter(livreId),
+          onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['emprunts'] });
+            await queryClient.invalidateQueries({ queryKey: ['livres'] });
+            void navigate('/emprunts');
+          },
+        });
+      }
+      ```
+
+      La page affiche `isPending` (`role="status"`), `isError` (`role="alert"` + Réessayer), puis `data`. Le 409 (« livre déjà emprunté ») affiche le `detail` du serveur.
+
+quiz:
+  - id: q-react-router-dom
+    type: single
+    prompt: "Avec React Router 8, d'où importe-t-on Link et Routes ?"
+    choices:
+      - { id: a, label: 'react-router-dom' }
+      - { id: b, label: 'react-router' }
+    answer: 'b'
+    explanation: 'react-router-dom est retiré en v8.'
+  - id: q-outlet
+    type: single
+    prompt: 'À quoi sert <Outlet /> dans un gabarit ?'
+    choices:
+      - { id: a, label: 'À afficher la route enfant choisie' }
+      - { id: b, label: "À sortir de l'application" }
+      - { id: c, label: 'À déclarer la page 404' }
+    answer: 'a'
+    explanation: "Le gabarit s'écrit une fois, chaque page vient se placer dans l'Outlet."
+  - id: q-navigate
+    type: single
+    prompt: "Après l'envoi réussi d'une réservation, comment aller sur la fiche ?"
+    choices:
+      - { id: a, label: '<Link to> dans onSuccess' }
+      - { id: b, label: "navigate('/salles/7') dans onSuccess" }
+      - { id: c, label: "window.location.href = '/salles/7'" }
+    answer: 'b'
+    explanation: "Link est pour un clic de l'utilisateur ; window.location recharge l'application."
+  - id: q-filtres-url
+    type: single
+    prompt: "Où ranger le filtre « quartier » pour qu'il survive au rechargement et se partage ?"
+    choices:
+      - { id: a, label: 'Dans un useState' }
+      - { id: b, label: "Dans l'URL avec useSearchParams" }
+      - { id: c, label: 'Dans localStorage' }
+    answer: 'b'
+    explanation: "L'URL est l'état : un lien, un état."
+  - id: q-cle-filtres
+    type: single
+    prompt: 'Quelle queryKey pour les salles filtrées ?'
+    choices:
+      - { id: a, label: "['salles']" }
+      - { id: b, label: "['salles', filtres]" }
+      - { id: c, label: "'salles'" }
+    answer: 'b'
+    explanation: 'Un jeu de filtres, une entrée de cache. La clé est toujours un tableau.'
+  - id: q-prefixe
+    type: multi
+    prompt: "invalidateQueries({ queryKey: ['salles', 7] }) touche quelles clés ?"
+    choices:
+      - { id: a, label: "['salles', 7]" }
+      - { id: b, label: "['salles', 7, 'disponibilites', '2026-12-14']" }
+      - { id: c, label: "['salles', 8]" }
+      - { id: d, label: "['salles', {}]" }
+    answer: [a, b]
+    explanation: "Par préfixe : tout ce qui commence par ['salles', 7]."
+  - id: q-staletime
+    type: single
+    prompt: 'Que règle staleTime ?'
+    choices:
+      - {
+          id: a,
+          label: 'Le temps pendant lequel une donnée est fraîche et ne déclenche pas de requête',
+        }
+      - { id: b, label: "Le délai avant d'abandonner une requête" }
+      - { id: c, label: "La durée de conservation d'une donnée inutilisée" }
+    answer: 'a'
+    explanation: "La durée de conservation, c'est gcTime (5 min par défaut)."
+  - id: q-skiptoken
+    type: single
+    prompt: "La date n'est pas encore choisie. Comment empêcher la requête des disponibilités ?"
+    choices:
+      - { id: a, label: 'queryFn: du ? () => charger(du) : skipToken' }
+      - { id: b, label: 'Un if autour de useQuery' }
+    answer: 'a'
+    explanation: "Un hook ne s'appelle jamais dans une condition ; skipToken retient la requête."
+  - id: q-double-envoi
+    type: single
+    prompt: "Comment éviter le double envoi d'une mutation ?"
+    choices:
+      - { id: a, label: 'disabled={mutation.isPending} sur le bouton' }
+      - { id: b, label: 'Un setTimeout' }
+    answer: 'a'
+    explanation: "Le bouton est désactivé seulement pendant l'envoi."
+  - id: q-fetch-composant
+    type: single
+    prompt: 'Un composant peut-il appeler fetch directement ?'
+    choices:
+      - { id: a, label: "Oui, c'est plus simple" }
+      - { id: b, label: 'Non : page → hook → client typé, une seule porte vers le réseau' }
+    answer: 'b'
+    explanation: "Changer d'API ne touche que le client, changer de cache que les hooks."
+
+sheet: |
+  ## React Router 8 (déclaratif)
+
+  Tout depuis `react-router`. `BrowserRouter` dans `main.tsx`.
+
+  ```tsx
+  <Routes>
+    <Route element={<Racine />}>          {/* gabarit + <Outlet /> */}
+      <Route index element={<Accueil />} />
+      <Route path="salles/:id" element={<Fiche />} />
+      <Route path="*" element={<NotFound />} />
+    </Route>
+  </Routes>
+  ```
+
+  | Link | NavLink | navigate() | Navigate | a href |
+  |---|---|---|---|---|
+  | clic | menu (`active`, `aria-current`) | après une action | redirection au rendu | externe |
+
+  `useParams()` → **string | undefined** : convertir + vérifier. Filtres : `useSearchParams` (**l'URL est l'état**).
+
+  ## État serveur
+
+  Le serveur en est propriétaire ; tu n'as qu'une **copie qui vieillit**. Pas de `useState` pour ça.
+
+  ```ts
+  useQuery({ queryKey: ['salles', filtres], queryFn: ({ signal }) => lister(filtres, signal) });
+  ```
+
+  - **Clé** = tout ce que la fonction utilise. Invalidation **par préfixe**.
+  - `isPending` (rien encore) · `isError` · `data` · `isFetching` (discret) · `isPlaceholderData`.
+  - `staleTime` (fraîcheur, 0) · `gcTime` (conservation, 5 min). `keepPreviousData`, `skipToken`.
+
+  ## Mutation
+
+  ```ts
+  useMutation({ mutationFn, onSuccess: () => qc.invalidateQueries({ queryKey: ['salles', id] }) });
+  ```
+
+  `disabled={m.isPending}` · erreur typée `instanceof ErreurApi` → afficher le `detail` du 409.
+
+  ## Architecture
+
+  Page → hook (clés, cache) → client (`requete<T>`, `ErreurApi`). **Jamais de fetch dans un composant.**
