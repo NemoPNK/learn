@@ -6,6 +6,7 @@ import {
   dashboardSchema,
   examResultSchema,
   examSchema,
+  flashDeckSchema,
   exerciseDetailSchema,
   lessonDetailSchema,
   quizSchema,
@@ -66,6 +67,12 @@ export const api = {
       body: JSON.stringify(body),
     }),
   reviews: () => apiFetch('/reviews/today', reviewQueueSchema),
+  flash: () => apiFetch('/flash', flashDeckSchema),
+  flashFeedback: (questionId: string, known: boolean) =>
+    apiFetch(`/flash/${encodeURIComponent(questionId)}`, empty, {
+      method: 'POST',
+      body: JSON.stringify({ known }),
+    }),
   deleteAccount: () =>
     apiFetch('/me', empty, { method: 'DELETE', body: JSON.stringify({ confirm: 'SUPPRIMER' }) }),
 };

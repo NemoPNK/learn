@@ -257,3 +257,26 @@ export const examResultSchema = z.object({
   ),
 });
 export type ExamResult = z.infer<typeof examResultSchema>;
+
+/* ---------- Mode jeu (cartes qui défilent seules) ---------- */
+
+export const FLASH_DECK_SIZE = 30;
+
+export const flashCardSchema = z.object({
+  id: z.string(),
+  prompt: z.string(),
+  code: z.string().optional(),
+  /** Bonne réponse, lisible (libellés des bons choix ou texte attendu). */
+  answer: z.array(z.string()),
+  explanation: z.string(),
+  /** true : question due en révision aujourd'hui. */
+  due: z.boolean(),
+  chapter: z.object({ number: z.number().int(), title: z.string() }),
+});
+export type FlashCard = z.infer<typeof flashCardSchema>;
+
+export const flashDeckSchema = z.object({ cards: z.array(flashCardSchema) });
+export type FlashDeck = z.infer<typeof flashDeckSchema>;
+
+export const flashFeedbackRequestSchema = z.object({ known: z.boolean() });
+export type FlashFeedbackRequest = z.infer<typeof flashFeedbackRequestSchema>;

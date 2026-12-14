@@ -10,6 +10,7 @@ import { Lesson } from '../pages/Lesson/Lesson';
 import { Login } from '../pages/Login/Login';
 import { NotFound } from '../pages/NotFound/NotFound';
 import { Quiz } from '../pages/Quiz/Quiz';
+import { Play } from '../pages/Play/Play';
 import { Review } from '../pages/Review/Review';
 import { Sheet } from '../pages/Sheet/Sheet';
 import { Layout } from './Layout';
@@ -34,6 +35,7 @@ export const routes = [
       { path: 'cours/:course/:chapter/quiz', element: <Quiz /> },
       { path: 'cours/:course/:chapter/fiche', element: <Sheet /> },
       { path: 'revision', element: <Review /> },
+      { path: 'jeu', element: <Play /> },
       { path: 'compte', element: <Account /> },
       { path: '*', element: <NotFound /> },
     ],
