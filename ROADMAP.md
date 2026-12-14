@@ -1,0 +1,83 @@
+# Feuille de route
+
+Une phase = un ensemble testable de bout en bout, livré par petits commits. On ne commence une phase que lorsque la précédente est verte (lint, typecheck, tests) et vérifiée à la main.
+
+## V1 — Réellement utilisable
+
+### Phase 0 — Initialisation
+- Monorepo npm workspaces (`apps/web`, `apps/api`, `packages/shared`).
+- TypeScript strict partout, ESLint flat + Prettier, Vitest.
+- Docker Compose : PostgreSQL (+ base de test).
+- Prisma initialisé, `GET /api/v1/health`.
+- Front : Vite + React + Tailwind + React Router + TanStack Query, layout avec barre latérale, thème clair/sombre.
+- GitHub Actions : install, lint, typecheck, tests, build.
+- `.env.example`, `.gitignore`, `.nvmrc`.
+- **Terminé quand** : `docker compose up -d && npm run dev` affiche l'app et `/health` répond `ok` ; CI verte.
+
+### Phase 1 — Authentification
+- Better Auth (e-mail + mot de passe), sessions en base, cookie httpOnly.
+- Pages Inscription / Connexion, routes protégées, déconnexion.
+- `GET/PATCH /me`, `GET /me/export`, `DELETE /me`.
+- Rate limiting sur l'auth.
+- **Tests** : inscription, mauvais mot de passe, accès refusé sans session, suppression de compte en cascade.
+
+### Phase 2 — Import des TP
+- Upload PDF/MD (5 Mo max) ou texte collé ; extraction et nettoyage du texte.
+- Liste, détail, suppression des TP.
+- **Tests** : chaque format, fichier trop gros, mauvais type, PDF sans texte, TP d'un autre utilisateur inaccessible.
+
+### Phase 3 — Analyse des prérequis par l'IA
+- Interface `AiProvider`, `OpenAiProvider`, `FakeProvider`.
+- Prompt d'analyse : objectifs, technologies, notions (slug, nom, résumé, importance, liens docs), dépendances.
+- Fusion dans le catalogue global de notions ; cache par empreinte du texte.
+- Quotas, journal `AiUsage`, budget mensuel.
+- Écran du TP analysé (notions par technologie, dépendances).
+- **Tests** : sortie IA invalide refusée, cache utilisé, quota dépassé, lien hors liste blanche supprimé.
+
+### Phase 4 — Évaluation et parcours
+- Génération des questions de diagnostic par notion (mises en cache).
+- Diagnostic une question à la fois, « Je ne sais pas » inclus.
+- Calcul des statuts, tri topologique, notions maîtrisées sautées.
+- Écran du parcours.
+- **Tests** : logique de parcours (cycles, notions isolées, tout maîtrisé), seuils de statut.
+
+### Phase 5 — Modules et questionnaires
+- Génération du module d'une notion (étapes typées), mise en cache.
+- Lecteur d'étapes, « Explique-moi autrement », quiz de validation, correction expliquée.
+- Mise à jour des statuts et recalcul du parcours.
+- **Tests** : réponses correctes jamais envoyées avant soumission, statut mis à jour, Markdown assaini.
+
+### Phase 6 — Suivi de progression
+- Tableau de bord : TP, progression globale, notions par statut, « Reprendre », historique.
+- Page Historique paginée.
+- **Tests** : calculs de progression, reprise sur la bonne étape.
+
+**Fin de V1** : audit (sécurité, accessibilité, RGPD), mise à jour de README et PROJECT_STATUS, tag `v1.0.0`.
+
+## V2 — Pratique
+
+### Phase 7 — Éditeur et exercices exécutables
+- Monaco chargé à la demande, exercices JavaScript avec tests attendus.
+- Exécution dans un Web Worker, dans une iframe `sandbox` sans accès réseau ni stockage, délai maximal, arrêt forcé.
+- Indices progressifs, explication des erreurs, recommencer.
+
+### Phase 8 — Mode accompagnement TP
+- Formulaire : erreur de compilation, erreur ESLint, extrait de code, consigne.
+- Réponse en étapes : problème → notions manquantes → explication → documentation → indices → solution sur demande seulement.
+
+### Phase 9 — Assistant pédagogique
+- Conversation contextualisée par le profil (statuts, difficultés, TP en cours, historique), résumé de contexte compact pour limiter les coûts.
+
+## V3 — Ancrage
+
+### Phase 10 — Révisions
+- Révisions espacées (`nextReviewAt`), flashcards, quiz générés, exercices ciblés sur les erreurs, réévaluation, recommandations.
+
+## Décisions ouvertes
+
+- Options de révision O1 à O8 (voir PROJECT.md) : lesquelles entrent dans la V1. Si O1 est retenue, la phase 10 (révisions espacées) remonte en partie dans la phase 6.
+
+- Nom définitif de l'application.
+- Better Auth (recommandé) ou autre solution d'authentification.
+- Hébergement de production (UE).
+- Modèles OpenAI et budget mensuel de départ.
