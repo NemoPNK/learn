@@ -31,7 +31,7 @@ Versions relevées sur npm et nodejs.org le 14/12/2026. À revérifier à l'inst
 | Validation | Zod | 4.6 | schémas partagés front/back |
 | ORM | Prisma | 7.10 (stable) | 8.0 encore en RC : ne pas l'utiliser |
 | Base | PostgreSQL | 18 (image Docker) | |
-| Auth | Better Auth | 1.7 | adaptateur Prisma, sessions en base, cookie httpOnly — **à valider** |
+| Auth | Better Auth | 1.7 | adaptateur Prisma, sessions en base, cookie httpOnly — validé le 14/12/2026 |
 | IA | SDK openai | 7.x | sorties structurées validées par Zod |
 | Extraction PDF | unpdf | 3.1 | texte uniquement, côté serveur |
 | Sécurité HTTP | helmet, express-rate-limit | 9.0 / 8.7 | |
@@ -46,7 +46,7 @@ Versions relevées sur npm et nodejs.org le 14/12/2026. À revérifier à l'inst
 Monorepo npm workspaces. Trois paquets, pas plus.
 
 ```text
-prepa-tp/
+learn/
   apps/
     web/                 # React + Vite
       src/
@@ -90,7 +90,9 @@ Schéma Prisma de référence (les tables de Better Auth `user`, `session`, `acc
 enum ConceptStatus { NOT_EVALUATED TO_LEARN TO_REVIEW IN_PROGRESS MASTERED }
 enum TpSourceType  { PDF MARKDOWN TEXT }
 enum TpStatus      { UPLOADED ANALYZING ANALYZED FAILED }
-enum StepKind      { EXPLANATION USE_CASE EXAMPLE DOCS EXERCISE QUIZ }
+enum StepKind      { PRETEST EXPLANATION USE_CASE EXAMPLE DOCS EXERCISE QUIZ }
+enum QuestionType  { SINGLE_CHOICE MULTI_CHOICE FREE_TEXT PREDICT_OUTPUT }
+enum Confidence    { SURE HESITANT GUESS }
 
 model User {
   id            String   @id @default(cuid())
@@ -163,8 +165,11 @@ model UserConceptState {
   conceptId       String
   status          ConceptStatus @default(NOT_EVALUATED)
   score           Int?          // dernier score 0–100
+  successCount    Int           @default(0) // réussites espacées (≥ 1 jour d'écart)
+  lastSuccessAt   DateTime?
   lastEvaluatedAt DateTime?
-  nextReviewAt    DateTime?     // utilisé en V3 (révisions espacées)
+  reviewInterval  Int           @default(0) // jours : 1, 3, 7, 21, 60
+  nextReviewAt    DateTime?     // rappel espacé suivant
   user            User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   concept         Concept @relation(fields: [conceptId], references: [id])
   @@id([userId, conceptId])
@@ -217,10 +222,12 @@ model ModuleStep {
 model QuizQuestion {
   id          String  @id @default(cuid())
   moduleId    String
-  purpose     String  // DIAGNOSTIC | VALIDATION
+  purpose     String  // DIAGNOSTIC | PRETEST | VALIDATION | REVIEW
+  type        QuestionType
   prompt      String
-  choices     Json    // { id, label }[]
-  answerIds   Json    // string[] — jamais envoyé au client avant la réponse
+  code        String?  // extrait pour PREDICT_OUTPUT
+  choices     Json?    // { id, label }[] pour les QCM
+  answer      Json     // ids, sortie attendue ou critères de correction — jamais envoyé au client avant la réponse
   explanation String
   module      Module  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 }
@@ -229,8 +236,10 @@ model QuizAttempt {
   id          String   @id @default(cuid())
   userId      String
   questionId  String
-  selectedIds Json
+  response    Json      // ids choisis ou texte saisi
   correct     Boolean
+  confidence  Confidence
+  feedback    String?   // correction IA pour FREE_TEXT
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, createdAt])
@@ -265,9 +274,11 @@ model AiUsage {
 **Choix structurants**
 
 - **Notions globales, état par utilisateur.** Une notion vue dans deux TP n'est apprise qu'une fois. Les modules sont partagés : un module généré sert à tous, ce qui divise les coûts IA.
+- **Révision espacée** : intervalles 1 → 3 → 7 → 21 → 60 jours. Réussite (hors « au hasard ») → intervalle suivant ; échec → retour à 1 jour. `MASTERED` exige `successCount ≥ 2`.
+- **Rappel actif** : les réponses `FREE_TEXT` sont corrigées par l'IA (modèle économique, réponse plafonnée à 500 caractères, quota) ; `PREDICT_OUTPUT` est comparé sans IA après normalisation.
 - **Le niveau est porté par `UserConceptState`**, pas par le module. L'adaptation fine (« explique-moi autrement ») est une génération ponctuelle, non stockée.
 - **Suppression en cascade** depuis `User` : supprimer le compte efface TP, états, tentatives, historique. `AiUsage` est détaché (`SetNull`) pour garder le suivi des coûts sans donnée personnelle.
-- Les réponses correctes (`answerIds`) ne quittent le serveur qu'après la soumission.
+- Les réponses attendues (`answer`) ne quittent le serveur qu'après la soumission.
 
 ## Routes API (`/api/v1`)
 
@@ -294,9 +305,10 @@ Toutes les routes, sauf `auth` et `health`, exigent une session. Toute ressource
 | GET | `/concepts/:id/module` | Module de la notion (généré à la demande puis mis en cache) | 5 |
 | POST | `/concepts/:id/explain` | « Explique-moi autrement » `{ stepId, question? }` | 5 |
 | POST | `/path-steps/:id/complete` | Marque une étape terminée | 5 |
-| POST | `/quiz/answers` | Réponse(s) à des questions de validation → correction expliquée | 5 |
-| GET | `/dashboard` | Synthèse : TP, progression, notions par statut, reprise | 6 |
-| GET | `/activity?cursor=` | Historique paginé | 6 |
+| POST | `/quiz/answers` | Réponse (avec confiance) à une question de pré-test ou de validation → correction expliquée | 5 |
+| GET | `/reviews/today` | Rappels dus aujourd'hui, notions mélangées | 6 |
+| POST | `/reviews/answers` | Réponse à un rappel → nouvel intervalle | 6 |
+| GET | `/dashboard` | « À faire aujourd'hui », progression par TP, notions par statut, reprise | 6 |
 
 Format d'erreur unique : `{ "error": { "code": "TP_TOO_LARGE", "message": "Le fichier dépasse 5 Mo." } }`. Jamais de pile d'appels ni de SQL côté client.
 
@@ -327,16 +339,22 @@ interface AiProvider {
 ## Algorithme du parcours
 
 1. Graphe des notions du TP (+ prérequis transitifs absents).
-2. Diagnostic : 2 à 3 questions par notion, en commençant par les notions sans prérequis. Si une notion de base est ratée, ses dépendantes sont marquées `TO_LEARN` sans les tester (moins de questions).
+2. Diagnostic : 2 à 3 questions par notion, avec indice de confiance (une réponse « au hasard » compte comme non sue), en commençant par les notions sans prérequis. Si une notion de base est ratée, ses dépendantes sont marquées `TO_LEARN` sans les tester (moins de questions).
 3. Statuts mis à jour selon les seuils (voir PROJECT.md).
 4. Tri topologique ; à égalité, importance décroissante. Notions `MASTERED` → `skipped`.
-5. Recalcul après chaque quiz de validation.
+5. Recalcul après chaque quiz de validation et chaque rappel.
+
+## Algorithme de révision
+
+- File du jour : notions dont `nextReviewAt ≤ maintenant`, toutes TP confondus, plafonnée (20 questions), mélangées (pas deux questions de suite sur la même notion quand c'est possible).
+- Questions de rappel tirées du stock `REVIEW`/`VALIDATION` de la notion, en évitant la dernière posée.
+- Fonctions pures dans `reviews/review.logic.ts`, testées unitairement.
 
 Fonctions pures dans `paths/path.logic.ts`, testées unitairement (c'est le cœur du produit).
 
 ## Frontend
 
-- **Pages V1** : Connexion, Inscription, Tableau de bord, Import, Détail TP (notions + graphe simplifié), Diagnostic, Parcours, Module (une étape à l'écran), Historique, Compte.
+- **Pages V1** : Connexion, Inscription, Tableau de bord (« À faire aujourd'hui »), Révision du jour, Import, Détail TP (notions), Diagnostic, Parcours, Module (une étape à l'écran), Compte.
 - **Mise en page** : barre latérale (TP, Tableau de bord, Historique, Compte), contenu centré, largeur de lecture limitée.
 - **Thème** clair/sombre : `prefers-color-scheme` + choix mémorisé ; variables CSS consommées par Tailwind.
 - **Données** : TanStack Query, clés par ressource, invalidation après mutation. Client `fetch` typé avec les schémas de `packages/shared`.
@@ -371,7 +389,7 @@ Fonctions pures dans `paths/path.logic.ts`, testées unitairement (c'est le cœu
 
 ## Tests
 
-- **Unitaires (Vitest)** : logique du parcours, calcul des statuts, schémas Zod, budget IA, extraction de texte.
+- **Unitaires (Vitest)** : logique du parcours, calcul des statuts, intervalles de révision, schémas Zod, budget IA, extraction de texte.
 - **API (Vitest + supertest)** sur une base PostgreSQL de test : auth, import, autorisation à deux utilisateurs, suppression de compte, erreurs.
 - **Front (Testing Library)** : formulaires (labels, erreurs), étape de module, quiz.
 - L'IA est remplacée par `FakeProvider` dans tous les tests : aucun appel réseau, aucun coût.
@@ -380,7 +398,7 @@ Fonctions pures dans `paths/path.logic.ts`, testées unitairement (c'est le cœu
 
 | Variable | Où | Exemple |
 |---|---|---|
-| `DATABASE_URL` | api | `postgresql://prepa:prepa@localhost:5432/prepa_tp` |
+| `DATABASE_URL` | api | `postgresql://learn:learn@localhost:5432/learn` |
 | `BETTER_AUTH_SECRET` | api | (généré localement) |
 | `WEB_ORIGIN` | api | `http://localhost:5173` |
 | `AI_PROVIDER` | api | `openai` ou `fake` |

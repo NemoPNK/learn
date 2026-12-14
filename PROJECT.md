@@ -1,6 +1,6 @@
-# Prépa TP — Vision et périmètre
+# Learn — Vision et périmètre
 
-> Nom provisoire. Document de référence : toute évolution du périmètre passe par ce fichier.
+> Document de référence : toute évolution du périmètre passe par ce fichier.
 
 ## Le problème
 
@@ -8,7 +8,7 @@ Un étudiant en développement reçoit un énoncé de TP. Il ne sait pas toujour
 
 ## La promesse
 
-Prépa TP lit l'énoncé, en déduit les notions nécessaires, mesure ce que l'étudiant sait déjà, puis lui fait apprendre **uniquement ce qui lui manque**, pas à pas, jusqu'à ce qu'il puisse réaliser le TP en autonomie.
+Learn lit l'énoncé, en déduit les notions nécessaires, mesure ce que l'étudiant sait déjà, puis lui fait apprendre **uniquement ce qui lui manque**, pas à pas, jusqu'à ce qu'il puisse réaliser le TP en autonomie.
 
 ## Principes pédagogiques (non négociables)
 
@@ -33,10 +33,10 @@ Prépa TP lit l'énoncé, en déduit les notions nécessaires, mesure ce que l'�
 | 1 | Initialisation | Monorepo, Docker Compose, lint, tests, CI |
 | 2 | Authentification | Inscription, connexion, déconnexion, suppression du compte (RGPD) |
 | 3 | Import de TP | PDF, Markdown, texte collé. Texte extrait conservé, fichier d'origine non stocké |
-| 4 | Analyse IA | Objectifs, technologies, notions, dépendances entre notions |
-| 5 | Parcours | Évaluation diagnostique, statut par notion, parcours ordonné et adapté |
-| 6 | Modules et quiz | Explication, utilité, exemples progressifs, docs officielles, exercice (sans exécution), quiz, correction expliquée, « explique-moi autrement » |
-| 7 | Suivi | Tableau de bord : TP, progression, notions par statut, reprise, historique |
+| 4 | Analyse IA | Objectifs, technologies, notions courtes (5 min max chacune), dépendances entre notions |
+| 5 | Parcours | Évaluation diagnostique avec indice de confiance, statut par notion, parcours ordonné et adapté |
+| 6 | Modules et quiz | Pré-test, explication, utilité, exemples progressifs, docs officielles, exercice (sans exécution), quiz à rappel actif (réponse écrite, prédiction de sortie, QCM), correction expliquée, « explique-moi autrement » |
+| 7 | Révision et suivi | Rappels espacés mélangeant les notions, file « À faire aujourd'hui », progression par TP, reprise |
 
 ### V2 — Pratique
 
@@ -46,7 +46,7 @@ Prépa TP lit l'énoncé, en déduit les notions nécessaires, mesure ce que l'�
 
 ### V3 — Ancrage
 
-- Révisions espacées, flashcards, quiz générés, exercices ciblés sur les erreurs, réévaluation, recommandations.
+- Flashcards, exercices ciblés sur les erreurs, réévaluation complète, recommandations personnalisées, historique détaillé, graphe visuel des dépendances.
 
 ### Hors périmètre (toutes versions, sauf décision contraire)
 
@@ -61,9 +61,9 @@ Prépa TP lit l'énoncé, en déduit les notions nécessaires, mesure ce que l'�
 |---|---|---|
 | `NOT_EVALUATED` | Non évaluée | État initial |
 | `TO_LEARN` | À apprendre | Diagnostic < 40 % |
-| `TO_REVIEW` | À réviser | Diagnostic 40–79 % ou quiz échoué sur une notion maîtrisée |
+| `TO_REVIEW` | À réviser | Diagnostic ≥ 40 %, une seule réussite, ou rappel échoué sur une notion maîtrisée |
 | `IN_PROGRESS` | En cours d'acquisition | Module commencé |
-| `MASTERED` | Maîtrisée | Diagnostic ≥ 80 % ou quiz de validation ≥ 80 % |
+| `MASTERED` | Maîtrisée | Au moins 2 réussites (≥ 80 %) séparées d'au moins un jour, hors réponses « au hasard » |
 
 Les seuils sont des valeurs de départ, réglables dans la configuration.
 
@@ -95,21 +95,22 @@ TypeScript strict, frontend/backend séparés, validation serveur (Zod), secrets
 
 ### P4 — Suivre son parcours
 1. Le parcours affiche les notions dans l'ordre, l'étape courante en avant, les notions maîtrisées repliées.
-2. Il ouvre un module : explication simple → utilité en projet → exemples progressifs → documentation officielle → exercice → quiz de validation.
+2. Il ouvre un module (5 minutes maximum) : pré-test (1–2 questions avant le cours) → explication simple → utilité en projet → exemples progressifs → documentation officielle → exercice → quiz de validation.
 3. Une étape à l'écran. Boutons « Continuer » et « Explique-moi autrement ».
-4. Au quiz, chaque réponse reçoit une correction expliquée. ≥ 80 % → notion maîtrisée ; sinon, retour ciblé sur l'étape concernée.
+4. Au quiz, il répond (texte libre, prédiction de sortie ou QCM) puis indique sa confiance. Chaque réponse reçoit une correction expliquée. ≥ 80 % → première réussite, la notion revient en rappel le lendemain ; sinon, retour ciblé sur l'étape concernée.
 
-### P5 — Reprendre
-1. À la connexion suivante, le tableau de bord propose « Reprendre : <notion>, étape 3/6 ».
-2. Il voit sa progression par TP, ses notions par statut et l'historique récent.
+### P5 — Réviser chaque jour
+1. À la connexion, le tableau de bord affiche « À faire aujourd'hui » : les rappels dus (quelques questions courtes mélangeant notions et TP) puis « Reprendre : <notion>, étape 3/5 ».
+2. Chaque rappel réussi espace le suivant (J+1, J+3, J+7, J+21…) ; un rappel raté le ramène au lendemain.
+3. Il voit sa progression par TP et ses notions par statut.
 
 ### P6 — Gérer ses données
 1. Dans « Compte », il exporte ses données (JSON) ou supprime son compte après confirmation explicite.
 2. Il peut supprimer un TP isolé.
 
-## Options pour réviser plus efficacement (à valider)
+## Choix pédagogiques pour réviser efficacement (retenus le 14/12/2026)
 
-Le seul but du produit est que l'étudiant retienne et sache appliquer. Ces options s'appuient sur des effets bien établis en sciences de l'apprentissage. Aucune n'est encore décidée.
+Le seul but du produit est que l'étudiant retienne et sache appliquer. Ces choix s'appuient sur des effets bien établis en sciences de l'apprentissage. Leopold les a tous retenus pour la V1.
 
 | # | Option | Effet visé | Impact sur le plan |
 |---|---|---|---|
@@ -122,4 +123,3 @@ Le seul but du produit est que l'étudiant retienne et sache appliquer. Ces opti
 | O7 | **Indice de confiance** : après chaque réponse, « J'étais sûr / J'ai hésité / Au hasard » | Repère les réussites par chance, cible mieux les révisions | Un champ de plus sur `QuizAttempt` |
 | O8 | **V1 resserrée** : importer → extraire les notions → tester → cours courts → rappels. Historique détaillé et graphe des dépendances visuel reportés | Arriver plus vite à un outil qui fait réviser | Phases 4–6 réorganisées ; tableau de bord réduit à « À faire aujourd'hui » + progression |
 
-**Recommandation** : O1, O2, O3 et O5 coûtent peu et touchent directement le but ; à intégrer dans la V1. O4 vient naturellement avec O1. O6 et O7 en V1 si le coût IA reste maîtrisé, sinon V2. O8 à décider selon le temps disponible.

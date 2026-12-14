@@ -28,7 +28,8 @@ Une phase = un ensemble testable de bout en bout, livré par petits commits. On 
 
 ### Phase 3 — Analyse des prérequis par l'IA
 - Interface `AiProvider`, `OpenAiProvider`, `FakeProvider`.
-- Prompt d'analyse : objectifs, technologies, notions (slug, nom, résumé, importance, liens docs), dépendances.
+- Prompt d'analyse : objectifs, technologies, notions courtes (5 min max, découpées si trop larges), dépendances.
+- Jeux d'essai : les PDF de TP fournis par Leopold dans le projet (texte extrait, jamais commités s'ils contiennent des données personnelles).
 - Fusion dans le catalogue global de notions ; cache par empreinte du texte.
 - Quotas, journal `AiUsage`, budget mensuel.
 - Écran du TP analysé (notions par technologie, dépendances).
@@ -36,21 +37,22 @@ Une phase = un ensemble testable de bout en bout, livré par petits commits. On 
 
 ### Phase 4 — Évaluation et parcours
 - Génération des questions de diagnostic par notion (mises en cache).
-- Diagnostic une question à la fois, « Je ne sais pas » inclus.
-- Calcul des statuts, tri topologique, notions maîtrisées sautées.
-- Écran du parcours.
+- Diagnostic une question à la fois, « Je ne sais pas » inclus, indice de confiance après chaque réponse.
+- Calcul des statuts (réponse « au hasard » = non sue), tri topologique, notions maîtrisées sautées.
+- Écran du parcours (liste ordonnée, pas de graphe visuel).
 - **Tests** : logique de parcours (cycles, notions isolées, tout maîtrisé), seuils de statut.
 
 ### Phase 5 — Modules et questionnaires
-- Génération du module d'une notion (étapes typées), mise en cache.
-- Lecteur d'étapes, « Explique-moi autrement », quiz de validation, correction expliquée.
+- Génération du module d'une notion (3 à 5 écrans, pré-test en tête), mise en cache.
+- Lecteur d'étapes, « Explique-moi autrement », quiz de validation à rappel actif (texte libre corrigé par l'IA, prédiction de sortie, QCM), confiance, correction expliquée.
 - Mise à jour des statuts et recalcul du parcours.
 - **Tests** : réponses correctes jamais envoyées avant soumission, statut mis à jour, Markdown assaini.
 
-### Phase 6 — Suivi de progression
-- Tableau de bord : TP, progression globale, notions par statut, « Reprendre », historique.
-- Page Historique paginée.
-- **Tests** : calculs de progression, reprise sur la bonne étape.
+### Phase 6 — Révision espacée et suivi
+- Intervalles 1 → 3 → 7 → 21 → 60 jours ; maîtrise après 2 réussites espacées.
+- File « À faire aujourd'hui » : rappels mélangeant notions et TP, plafonnée.
+- Tableau de bord : À faire aujourd'hui, progression par TP, notions par statut, « Reprendre ».
+- **Tests** : intervalles, échec qui ramène à J+1, mélange de la file, reprise sur la bonne étape.
 
 **Fin de V1** : audit (sécurité, accessibilité, RGPD), mise à jour de README et PROJECT_STATUS, tag `v1.0.0`.
 
@@ -70,14 +72,14 @@ Une phase = un ensemble testable de bout en bout, livré par petits commits. On 
 
 ## V3 — Ancrage
 
-### Phase 10 — Révisions
-- Révisions espacées (`nextReviewAt`), flashcards, quiz générés, exercices ciblés sur les erreurs, réévaluation, recommandations.
+### Phase 10 — Ancrage avancé
+- Flashcards, exercices ciblés sur les erreurs, réévaluation complète, recommandations, historique détaillé, graphe visuel des dépendances.
+
+## Décisions
+
+- 14/12/2026 : options pédagogiques O1 à O8 toutes retenues pour la V1 ; Better Auth validé ; nom : Learn.
 
 ## Décisions ouvertes
 
-- Options de révision O1 à O8 (voir PROJECT.md) : lesquelles entrent dans la V1. Si O1 est retenue, la phase 10 (révisions espacées) remonte en partie dans la phase 6.
-
-- Nom définitif de l'application.
-- Better Auth (recommandé) ou autre solution d'authentification.
 - Hébergement de production (UE).
 - Modèles OpenAI et budget mensuel de départ.

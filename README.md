@@ -1,4 +1,4 @@
-# Prépa TP
+# Learn
 
 Application web qui aide un étudiant en développement à **apprendre les notions nécessaires à un TP**, au lieu de lui donner la solution. Elle analyse l'énoncé avec une IA, évalue ce que l'étudiant sait déjà, puis construit un parcours court et adapté.
 
@@ -29,7 +29,7 @@ React 19 · TypeScript · Vite · Tailwind CSS · TanStack Query · React Router
 > Ces commandes seront valides à partir de la phase 0.
 
 ```bash
-git clone <url-du-depot> prepa-tp && cd prepa-tp
+git clone <url-du-depot> learn && cd learn
 cp .env.example .env          # puis remplir les valeurs (jamais commiter .env)
 npm ci
 docker compose up -d          # PostgreSQL
