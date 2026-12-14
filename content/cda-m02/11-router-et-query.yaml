@@ -503,3 +503,40 @@ sheet: |
   ## Architecture
 
   Page → hook (clés, cache) → client (`requete<T>`, `ErreurApi`). **Jamais de fetch dans un composant.**
+
+cards:
+  - id: routeur
+    front: 'Rôle du routeur'
+    back: "Lit l'adresse, choisit une route, affiche sa page **sans recharger** l'application."
+  - id: outlet
+    front: 'Gabarit commun'
+    back: 'Route parente avec un `element` qui contient **`<Outlet />`**.'
+  - id: liens
+    front: 'Link, NavLink, navigate()'
+    back: '**Link** : clic. **NavLink** : menu (`active`, `aria-current`). **navigate()** : après une action.'
+    trap: "Un `<a href>` interne recharge toute l'appli."
+  - id: useparams
+    front: 'useParams()'
+    back: 'Renvoie **string | undefined** : convertir et vérifier.'
+    trap: "L'URL est une saisie de l'utilisateur."
+  - id: searchparams
+    front: "Filtres d'une liste"
+    back: "`useSearchParams` : **l'URL est l'état** (partageable, bouton Retour)."
+  - id: etat-serveur
+    front: 'Donnée serveur'
+    back: 'Pas un état local : une **copie qui vieillit**. TanStack Query la met en **cache** et la renouvelle.'
+  - id: querykey
+    front: 'queryKey'
+    back: "Contient **tout ce que la fonction utilise** : `['salles', filtres]`."
+  - id: stale-gc
+    front: 'staleTime ou gcTime ?'
+    back: '**staleTime** = fraîcheur (0 par défaut). **gcTime** = conservation en cache (5 min).'
+  - id: ispending
+    front: 'isPending ou isFetching ?'
+    back: '**isPending** : rien encore. **isFetching** : rechargement discret en arrière-plan.'
+  - id: invalidation
+    front: 'Après une mutation'
+    back: "`invalidateQueries({ queryKey: ['salles', id] })` : rafraîchit **par préfixe**."
+  - id: pas-fetch
+    front: 'fetch dans un composant ?'
+    back: '**Jamais** : page → hook (clés, cache) → client API typé.'

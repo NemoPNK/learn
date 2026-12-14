@@ -3,6 +3,7 @@ import {
   deleteAccountRequestSchema,
   examSubmitRequestSchema,
   flashFeedbackRequestSchema,
+  sprintQuerySchema,
   exerciseResultRequestSchema,
   lessonProgressRequestSchema,
 } from '@learn/shared';
@@ -95,8 +96,13 @@ export function learningRoutes(service: LearningService, prisma: PrismaClient) {
     res.json(await service.submitExam(res.locals.user.id, req.params.course, body));
   });
 
-  r.get('/sprint', async (_req, res) => {
-    res.json(await service.sprint(res.locals.user.id));
+  r.get('/sprint', async (req, res) => {
+    const opts = parseInput(sprintQuerySchema, req.query);
+    res.json(await service.sprint(res.locals.user.id, opts));
+  });
+
+  r.get('/courses/:course/cards', async (req, res) => {
+    res.json(await service.getCourseCards(req.params.course));
   });
 
   r.get('/flash', async (_req, res) => {

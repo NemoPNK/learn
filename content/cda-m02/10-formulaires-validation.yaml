@@ -473,3 +473,40 @@ sheet: |
   | `role=status`, reset | erreurs par champ + focus | sur le champ | `role=alert` + `detail` | message, valeurs gardées |
 
   Envoi : `inactif | envoi | succes | erreur`. Afficher l'erreur quand le champ est **touché** ou le formulaire **soumis**. React Hook Form + `zodResolver` : plus tard, sur un gros formulaire.
+
+cards:
+  - id: controle
+    front: 'Champ contrôlé'
+    back: "`value` + `onChange` : l'état est la source de vérité ; un seul objet `{ ...valeurs, [champ]: v }`."
+  - id: non-controle
+    front: 'Champ non contrôlé'
+    back: "`name` + `defaultValue`, lecture à l'envoi avec `new FormData(e.currentTarget)`."
+  - id: string
+    front: "Type d'une valeur de champ"
+    back: 'Toujours **string**, sauf checkbox → `checked` (boolean).'
+  - id: relier
+    front: 'Relier aide et erreur'
+    back: '`useId()`, `aria-describedby="aide erreur"`, `aria-invalid`, erreur **en texte**.'
+  - id: resume-alert
+    front: 'Après un envoi refusé'
+    back: 'Un résumé **`role="alert"`** et le **focus** sur la première erreur.'
+  - id: zod
+    front: 'Zod en 3 mots'
+    back: 'Le **schéma** décrit, **`safeParse`** vérifie, **`z.infer`** déduit le type.'
+  - id: coerce
+    front: 'Nombre saisi dans un champ'
+    back: '`z.coerce.number()` : convertit la chaîne avant de valider.'
+  - id: refine
+    front: 'Règle entre deux champs'
+    back: "`.refine((v) => v.fin > v.debut, { path: ['fin'], error: '…' })`."
+    trap: "refine ne s'exécute pas si un champ échoue déjà."
+  - id: client-serveur
+    front: 'Client ou serveur ?'
+    back: 'Le **client valide pour aider**, le **serveur pour décider** (400, 409).'
+  - id: bouton-desactive
+    front: "Désactiver le bouton d'envoi ?"
+    back: "**Seulement pendant l'envoi.**"
+    trap: 'Le désactiver pour cacher des erreurs.'
+  - id: quand-erreur
+    front: "Quand afficher l'erreur d'un champ ?"
+    back: 'Quand il est **touché** ou le formulaire **soumis**.'

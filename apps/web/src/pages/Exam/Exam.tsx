@@ -58,10 +58,12 @@ export function Exam() {
       <div className="space-y-6">
         <BackLink to={`/cours/${course}`}>Cours</BackLink>
         <header className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-strong">
             Examen blanc
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">Teste-toi sur tout le cours</h1>
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">
+            Teste-toi sur tout le cours
+          </h1>
         </header>
         <ul className={`${card} space-y-2 p-5 text-sm`}>
           <li>{EXAM_SIZE} questions tirées dans tous les chapitres, mélangées.</li>

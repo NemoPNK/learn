@@ -557,3 +557,43 @@ sheet: |
   | Dépendances | lire `npm audit`, jamais `--force` à l'aveugle |
   | Secrets | **`VITE_` = public** ; clé privée côté serveur |
   | Accès | masquer ≠ protéger : le serveur décide |
+
+cards:
+  - id: rules-hooks
+    front: 'rules-of-hooks'
+    back: "Un hook appelé après un `return` décale l'état : **le hook d'abord, la décision ensuite**."
+  - id: lint-type
+    front: 'Ce que seul le lint typé voit'
+    back: 'Une **promesse oubliée** (`no-floating-promises`), un `any` qui se propage.'
+  - id: void-navigate
+    front: 'Corriger no-floating-promises sur navigate()'
+    back: "`void navigate('/mes-emprunts')`."
+  - id: jsx-a11y
+    front: 'jsx-a11y'
+    back: "Le RGAA dans l'éditeur : `alt`, pas de `div onClick`, `label` associé."
+    trap: "Pas d'alerte ≠ conforme : il lit le code, pas le rendu."
+  - id: npm-ci
+    front: 'npm ci en CI'
+    back: 'Installe **exactement le lockfile** (ou échoue).'
+  - id: getbyrole
+    front: 'Requête Testing Library à privilégier'
+    back: '**`getByRole`** avec le nom accessible ; `getByTestId` en dernier recours.'
+  - id: get-query-find
+    front: 'getBy, queryBy, findBy'
+    back: '**getBy** : doit exister. **queryBy** : vérifier une **absence**. **findBy** : va apparaître (async).'
+  - id: simuler-api
+    front: "Simuler l'API dans un test"
+    back: 'Espion sur `fetch` + **QueryClient neuf, `retry: false`** par test.'
+  - id: controle-test
+    front: 'Champ contrôlé, parent figé, on tape « verne »'
+    back: "**5 appels**, un caractère chacun : `onChange` reçoit `'v'`… puis `'e'`."
+  - id: xss
+    front: 'Les portes du XSS'
+    back: "`dangerouslySetInnerHTML` (→ DOMPurify), `href` venu de l'API (**http/https seulement**), dépendances."
+  - id: csp
+    front: "CSP `script-src 'self'`"
+    back: "Bloque les scripts d'autres origines, en ligne et les `onerror=`."
+  - id: audit-force
+    front: 'npm audit fix --force ?'
+    back: "**Lire le rapport d'abord** : prod ou outillage, et ce que `--force` mettrait à jour."
+    trap: '--force peut installer une version majeure qui casse tout.'

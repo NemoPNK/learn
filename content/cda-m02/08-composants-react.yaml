@@ -510,3 +510,41 @@ sheet: |
   ## Rendu
 
   Rendu = appel des fonctions → **comparaison** (Virtual DOM) → seule la différence touche le DOM. Dessine l'**arbre** avant de coder : un nom, une responsabilité.
+
+cards:
+  - id: declaratif
+    front: 'React est…'
+    back: "Une bibliothèque de rendu **déclarative** : tu décris l'écran pour un état, React met à jour le DOM."
+  - id: composant
+    front: 'Un composant React'
+    back: 'Une **fonction au nom en Majuscule** : **props** en entrée, **JSX** en sortie.'
+  - id: rendu-pur
+    front: "Règles d'un composant"
+    back: '**Rendu pur**, **props en lecture seule** (`toSorted()`, pas `sort()`).'
+  - id: accolades
+    front: 'Les accolades en JSX'
+    back: '`{ }` insère une **expression** (pas de `if`). Un seul parent ou `<>…</>`.'
+  - id: classname
+    front: 'Attributs JSX'
+    back: '`className`, `htmlFor`, `onClick` en camelCase ; `aria-*` et `data-*` inchangés.'
+  - id: key
+    front: 'La prop key'
+    back: '**Stable**, issue des données (`id`).'
+    trap: "Jamais l'index si l'ordre change, jamais `Math.random()`."
+  - id: et-logique
+    front: 'Afficher « ou rien »'
+    back: '`n > 0 && <A />`.'
+    trap: '`n && <A />` affiche **0** quand n vaut 0.'
+  - id: onclick
+    front: 'Passer un gestionnaire'
+    back: '`onClick={fn}` ou `onClick={() => fn(id)}`.'
+    trap: '`onClick={fn()}` appelle la fonction au rendu.'
+  - id: children-props
+    front: 'children ou prop ?'
+    back: 'Donnée typée → **prop** ; contenu libre → **children**.'
+  - id: callback
+    front: "L'enfant prévient le parent"
+    back: 'Par une **fonction en prop** (`onEmprunter`).'
+  - id: rendu
+    front: "Un rendu, c'est…"
+    back: 'Un **appel de fonctions**, puis une **comparaison** : seule la différence touche le DOM.'

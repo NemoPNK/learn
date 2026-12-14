@@ -461,3 +461,50 @@ sheet: |
   - `build.target` décide du build (défaut **Baseline Widely available**) ; `browserslist` : **aucun effet** sur `vite build`. Pas de polyfills par défaut (`plugin-legacy` sinon).
   - `VITE_*` = **public** dans le JS. `npm run preview` sert `dist/` avant publication.
   - Déploiement statique : `/assets/` en cache **1 an immutable** (empreinte dans le nom), `index.html` en **no-cache**, **réécriture vers index.html** (sinon 404 au rafraîchissement).
+
+cards:
+  - id: mesurer
+    front: 'La règle des performances'
+    back: '**Mesurer → optimiser ce que la mesure désigne → mesurer à nouveau.**'
+  - id: profiler
+    front: 'Profiler de React DevTools'
+    back: 'Flamegraph : une barre par composant, **grise si non rendu**. Ranked : trié par durée.'
+  - id: memo
+    front: 'memo'
+    back: "Saute le rendu si **aucune prop n'a changé** (`Object.is`)."
+    trap: 'Une fonction recréée par le parent casse memo : `useCallback` en face.'
+  - id: trio
+    front: 'memo, useMemo, useCallback'
+    back: 'memo garde un **composant**, useMemo une **valeur**, useCallback une **fonction**.'
+  - id: compiler
+    front: 'React Compiler'
+    back: 'Écrit `memo`/`useMemo` à ta place au build (1.0, oct. 2025). Suppose un code conforme aux règles.'
+  - id: lazy
+    front: 'lazy + Suspense'
+    back: "`lazy(() => import('./Page'))` **au niveau du module**, page en **export default**, repli dans `Suspense`."
+    trap: 'Erreur de téléchargement → Error Boundary, pas Suspense.'
+  - id: listes
+    front: 'Liste de 10 000 lignes'
+    back: '**Paginer** ou **filtrer côté serveur** avant de **virtualiser**.'
+  - id: cwv
+    front: 'Core Web Vitals'
+    back: '**LCP ≤ 2,5 s**, **INP ≤ 200 ms**, **CLS ≤ 0,1** (75e centile).'
+  - id: cls
+    front: 'Le contenu saute au chargement'
+    back: '**CLS** : mettre `width` et `height` sur les images.'
+  - id: target
+    front: 'Qui décide de la syntaxe du build ?'
+    back: '**`build.target`** (défaut Baseline Widely available).'
+    trap: "Le champ `browserslist` n'a aucun effet sur `vite build`."
+  - id: polyfills
+    front: 'Polyfills avec Vite ?'
+    back: "**Aucun** par défaut : Vite transforme la syntaxe, n'ajoute pas de fonctions (`plugin-legacy` sinon)."
+  - id: rewrite
+    front: "404 au rafraîchissement d'une SPA"
+    back: 'Réécrire toutes les adresses vers **index.html** (nginx `try_files`, Netlify `_redirects`, Vercel `rewrites`).'
+  - id: cache-assets
+    front: 'Cache en production'
+    back: '`/assets/` : **1 an immutable** (empreinte dans le nom). `index.html` : **no-cache**.'
+  - id: rgesn
+    front: 'RGESN ou EcoIndex ?'
+    back: "**RGESN** : 78 critères d'écoconception de l'État. **EcoIndex** : score /100, note **A à G**."

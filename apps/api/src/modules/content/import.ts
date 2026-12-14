@@ -23,7 +23,13 @@ export async function importCourse(
       });
 
       for (const ch of chapters) {
-        const data = { number: ch.number, title: ch.title, goal: ch.goal, sheet: ch.sheet };
+        const data = {
+          number: ch.number,
+          title: ch.title,
+          goal: ch.goal,
+          sheet: ch.sheet,
+          cards: ch.cards,
+        };
         const dbChapter = await tx.chapter.upsert({
           where: { courseId_slug: { courseId: dbCourse.id, slug: ch.slug } },
           create: { courseId: dbCourse.id, slug: ch.slug, ...data },

@@ -427,3 +427,44 @@ sheet: |
   - Variables dans `:root`, nommées comme dans Figma.
   - Un fichier par composant, **BEM allégé** : `.bloc`, `.bloc__element`, `.bloc--modificateur`.
   - Transitions ~0,2 s, sous `prefers-reduced-motion: no-preference`.
+
+cards:
+  - id: html-css
+    front: 'Rôle du HTML et du CSS'
+    back: 'Le **HTML dit ce que sont** les choses, le **CSS à quoi elles ressemblent**.'
+  - id: regions
+    front: "Régions d'une page"
+    back: '`header`, `nav`, **`main` (un seul)**, `section`, `article`, `aside`, `footer`.'
+    trap: 'Tout faire en `div` : une boîte sans sens.'
+  - id: titres
+    front: 'Plan des titres'
+    back: '**Un h1**, puis h2, h3 **sans sauter de niveau**.'
+  - id: lien-bouton
+    front: 'Lien ou bouton ?'
+    back: '`<a href>` **emmène** ailleurs, `<button>` **agit**.'
+  - id: label-for
+    front: 'Relier un label'
+    back: '`<label for="x">` = `<input id="x">`.'
+    trap: "Un placeholder n'est pas un label."
+  - id: specificite
+    front: 'Spécificité CSS'
+    back: '**id > classe > balise**. À égalité, **la dernière règle gagne**.'
+  - id: heritage
+    front: "Qu'est-ce qui s'hérite ?"
+    back: '`color`, `font` : oui. `margin`, `border` : **non**.'
+  - id: box-model
+    front: 'Modèle de boîte'
+    back: 'Contenu → padding → bordure → marge, avec `box-sizing: border-box`.'
+  - id: unites
+    front: 'Quelle unité ?'
+    back: '`rem` pour textes et espaces, `px` pour bordures et rayons, `fr` dans Grid.'
+  - id: flex-grid
+    front: 'Flexbox ou Grid ?'
+    back: "**Flexbox** aligne sur **un axe**, **Grid** range sur **deux**. `position` reste l'exception."
+  - id: min-width
+    front: 'Media queries mobile-first'
+    back: 'On part du mobile et on ajoute avec **`min-width`**, points de rupture en `rem` dictés par le contenu.'
+    trap: 'Écrire des `max-width` pour défaire le desktop.'
+  - id: bem
+    front: 'BEM allégé'
+    back: "`.bloc`, `.bloc__element`, `.bloc--modificateur`. Classes seulement, pas d'id, pas de `!important`."

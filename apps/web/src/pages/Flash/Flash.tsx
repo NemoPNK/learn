@@ -1,32 +1,67 @@
-import type { AnswerResult, Sprint } from '@learn/shared';
-import { SPRINT_SECONDS } from '@learn/shared';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import type { CourseCards } from '@learn/shared';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { CodeBlock } from '../../components/CodeBlock';
 import { Icon } from '../../components/Icon';
 import { Markdown } from '../../components/Markdown';
 import { ErrorState, Loading } from '../../components/PageState';
 import { btn, card } from '../../components/ui';
+import { allCards, buildDeck, marksStore, type DeckCard } from '../../lib/cards';
 import { api } from '../../lib/queries';
-import { type FlashResult, summarize } from './flashState';
+import { QUIZ_SIZE, QuickQuiz } from './QuickQuiz';
 
-type SprintQuestion = Sprint['questions'][number];
+const COURSE_DECK = 20;
+const SWIPE = 80;
+
+type Setup = { chapter: string | null; onlyReview: boolean };
 
 export function Flash() {
-  const q = useQuery({ queryKey: ['sprint'], queryFn: api.sprint, staleTime: Infinity, gcTime: 0 });
-  const [started, setStarted] = useState(false);
+  const courses = useQuery({ queryKey: ['courses'], queryFn: api.courses });
+  const slug = courses.data?.[0]?.slug;
+  const cards = useQuery({
+    queryKey: ['cards', slug],
+    queryFn: () => api.cards(slug ?? ''),
+    enabled: Boolean(slug),
+  });
+  const [deck, setDeck] = useState<DeckCard[] | null>(null);
+  const [round, setRound] = useState(0);
 
-  if (q.isPending) return <Loading />;
-  if (q.isError) return <ErrorState error={q.error} />;
+  if (courses.isError) return <ErrorState error={courses.error} />;
+  if (cards.isError) return <ErrorState error={cards.error} />;
+  if (!cards.data) return <Loading />;
 
-  if (started && q.data.questions.length > 0) {
+  const start = (setup: Setup) => {
+    const pool = allCards(cards.data).filter(
+      (c) => !setup.chapter || c.chapter.slug === setup.chapter,
+    );
+    const size = setup.chapter ? pool.length : COURSE_DECK;
+    setDeck(buildDeck(pool, marksStore.read(), { size, onlyReview: setup.onlyReview }));
+    setRound((r) => r + 1);
+  };
+
+  if (deck && deck.length > 0) {
     return (
-      <Run key={q.dataUpdatedAt} questions={q.data.questions} onAgain={() => void q.refetch()} />
+      <Deck
+        key={round}
+        cards={deck}
+        onReplay={(ids) => {
+          setDeck(deck.filter((c) => ids.includes(c.id)));
+          setRound((r) => r + 1);
+        }}
+        onQuit={() => setDeck(null)}
+      />
     );
   }
+  return <SetupScreen data={cards.data} onStart={start} />;
+}
 
-  const n = q.data.questions.length;
+function SetupScreen({ data, onStart }: { data: CourseCards; onStart: (s: Setup) => void }) {
+  const [chapter, setChapter] = useState<string | null>(null);
+  const marks = marksStore.read();
+  const pool = allCards(data).filter((c) => !chapter || c.chapter.slug === chapter);
+  const toReview = pool.filter((c) => marks[c.id]?.known === false).length;
+  const known = pool.filter((c) => marks[c.id]?.known === true).length;
+
   return (
     <div className="space-y-6">
       <header className="space-y-2">
@@ -34,253 +69,285 @@ export function Flash() {
           <Icon name="bolt" className="size-6 text-accent" /> Révision flash
         </h1>
         <p className="text-muted">
-          {n} questions, {SPRINT_SECONDS} secondes chacune, une réponse en un tap. Tes rappels du
-          jour passent en premier, puis tes points faibles. Environ 2 minutes.
+          Une notion au recto, l’essentiel et le piège au verso. Retourne d’un tap, puis glisse : à
+          droite si tu sais, à gauche à revoir. Un QCM de {QUIZ_SIZE} questions pour finir.
         </p>
       </header>
-      <button
-        type="button"
-        className={`${btn.primary} w-full sm:w-auto`}
-        disabled={n === 0}
-        onClick={() => setStarted(true)}
-      >
-        C’est parti
-      </button>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">Quelles cartes ?</legend>
+        <div className="flex flex-wrap gap-2">
+          <Chip checked={chapter === null} onChange={() => setChapter(null)}>
+            Tout le cours
+          </Chip>
+          {data.chapters.map((c) => (
+            <Chip
+              key={c.slug}
+              checked={chapter === c.slug}
+              onChange={() => setChapter(c.slug)}
+              title={`Chapitre ${c.number} : ${c.title}`}
+            >
+              {c.number}
+            </Chip>
+          ))}
+        </div>
+        <p className="text-sm text-muted">
+          {chapter
+            ? data.chapters.find((c) => c.slug === chapter)?.title
+            : `${COURSE_DECK} cartes prises dans les ${data.chapters.length} chapitres`}
+          {' · '}
+          {pool.length} cartes, {known} sues, {toReview} à revoir
+        </p>
+      </fieldset>
+
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <button
+          type="button"
+          className={btn.primary}
+          onClick={() => onStart({ chapter, onlyReview: false })}
+        >
+          C’est parti
+        </button>
+        {toReview > 0 && (
+          <button
+            type="button"
+            className={btn.secondary}
+            onClick={() => onStart({ chapter, onlyReview: true })}
+          >
+            Seulement mes {toReview} « à revoir »
+          </button>
+        )}
+      </div>
       <p className="hidden text-sm text-muted sm:block">
-        Au clavier : touches <kbd>1</kbd> à <kbd>4</kbd> pour répondre, <kbd>Entrée</kbd> pour
-        passer à la suite.
+        Au clavier : <kbd>Espace</kbd> retourne, <kbd>→</kbd> je sais, <kbd>←</kbd> à revoir.
       </p>
     </div>
   );
 }
 
-type Answered = FlashResult & { question: SprintQuestion; feedback: AnswerResult };
+function Chip(props: {
+  checked: boolean;
+  onChange: () => void;
+  title?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label
+      title={props.title}
+      className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-border px-3 text-sm font-medium has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+    >
+      <input
+        type="radio"
+        name="chapitre"
+        className="sr-only"
+        checked={props.checked}
+        onChange={props.onChange}
+        aria-label={props.title}
+      />
+      {props.children}
+    </label>
+  );
+}
 
-function Run({ questions, onAgain }: { questions: SprintQuestion[]; onAgain: () => void }) {
+type DeckProps = {
+  cards: DeckCard[];
+  onReplay: (ids: string[]) => void;
+  onQuit: () => void;
+};
+
+function Deck({ cards, onReplay, onQuit }: DeckProps) {
   const [index, setIndex] = useState(0);
-  const [results, setResults] = useState<Answered[]>([]);
-  const [startedAt, setStartedAt] = useState(() => performance.now());
-  const [now, setNow] = useState(startedAt);
-  const current = questions[index];
-  const shown = results[index];
-  const limit = SPRINT_SECONDS * 1000;
+  const [flipped, setFlipped] = useState(false);
+  const [review, setReview] = useState<string[]>([]);
+  const [drag, setDrag] = useState(0);
+  const [quiz, setQuiz] = useState(false);
+  const startX = useRef<number | null>(null);
+  const current = cards[index];
 
-  const send = useMutation({
-    mutationFn: (v: { question: SprintQuestion; choice: string; timedOut: boolean; ms: number }) =>
-      api.answer(v.question.id, {
-        response: v.choice,
-        // Sous chrono, une bonne réponse compte comme une hésitation : le rappel avance quand même.
-        confidence: v.timedOut ? 'GUESS' : 'HESITANT',
-        context: 'REVIEW',
-      }),
-    onSuccess: (feedback, v) =>
-      setResults((r) => [
-        ...r,
-        {
-          question: v.question,
-          feedback,
-          correct: feedback.correct,
-          timedOut: v.timedOut,
-          ms: v.ms,
-        },
-      ]),
-  });
-
-  const choose = (choice: string, timedOut = false) => {
-    if (!current || shown || send.isPending) return;
-    send.mutate({
-      question: current,
-      choice,
-      timedOut,
-      ms: Math.min(performance.now() - startedAt, limit),
-    });
-  };
-  const next = () => {
-    if (!shown) return;
-    send.reset();
+  const answer = (known: boolean) => {
+    if (!current) return;
+    marksStore.mark(current.id, known);
+    if (!known) setReview((r) => [...r, current.id]);
     setIndex((i) => i + 1);
-    const t = performance.now();
-    setStartedAt(t);
-    setNow(t);
+    setFlipped(false);
+    setDrag(0);
   };
-  // Après la correction, le focus va sur « Suivante » : Entrée enchaîne.
-  const nextButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (shown) nextButton.current?.focus();
-  }, [shown]);
-
-  const actions = useRef({ choose, next });
+  const actions = useRef({ answer, flip: () => setFlipped((f) => !f) });
   useLayoutEffect(() => {
-    actions.current = { choose, next };
+    actions.current = { answer, flip: () => setFlipped((f) => !f) };
   });
-
-  // Chrono : le temps écoulé compte comme une erreur.
-  const waiting = Boolean(current) && !shown && !send.isPending && !send.isError;
-  useEffect(() => {
-    if (!waiting) return;
-    const id = window.setInterval(() => {
-      const t = performance.now();
-      setNow(t);
-      if (t - startedAt >= limit) actions.current.choose('', true);
-    }, 100);
-    return () => window.clearInterval(id);
-  }, [waiting, startedAt, limit]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if ((e.target as HTMLElement).closest('input, textarea, select')) return;
-      const n = Number(e.key);
-      const q = questions[index];
-      if (q?.type === 'single' && n >= 1 && n <= q.choices.length) {
-        const c = q.choices[n - 1];
-        if (c) actions.current.choose(c.id);
-      } else if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button, a')) {
-        actions.current.next();
+      const target = e.target as HTMLElement;
+      if (target.closest('input, textarea, select')) return;
+      if (e.key === 'ArrowRight') actions.current.answer(true);
+      else if (e.key === 'ArrowLeft') actions.current.answer(false);
+      else if (e.key === ' ' && !target.closest('button, a')) {
+        e.preventDefault();
+        actions.current.flip();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [questions, index]);
+  }, []);
 
   if (!current) {
-    const s = summarize(results);
-    const missed = results.filter((r) => !r.correct);
-    return (
-      <div className="space-y-6">
-        <header className="space-y-2 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">Série terminée</h1>
-          <p className="text-4xl font-semibold tabular-nums">
-            {s.correct} / {s.total}
-          </p>
-          <p className="text-muted">
-            {s.avgSeconds > 0 && `${s.avgSeconds} s par réponse en moyenne. `}
-            {s.message}
-          </p>
-        </header>
-        {missed.length > 0 && (
-          <section className="space-y-3" aria-labelledby="a-revoir">
-            <h2 id="a-revoir" className="text-lg font-semibold tracking-tight">
-              À retenir
-            </h2>
-            <ul className="space-y-2">
-              {missed.map((r) => (
-                <li key={r.question.id} className={`${card} space-y-1 p-4 text-sm`}>
-                  <Markdown className="font-medium">{r.question.prompt}</Markdown>
-                  <p className="font-semibold text-success">{r.feedback.expected.join(' · ')}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <button type="button" className={btn.primary} onClick={onAgain}>
-            Nouvelle série
+    const chapters = [...new Set(cards.map((c) => c.chapter.slug))];
+    const known = cards.length - review.length;
+    const after = (
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+        {review.length > 0 && (
+          <button type="button" className={btn.primary} onClick={() => onReplay(review)}>
+            Revoir {review.length > 1 ? `mes ${review.length} cartes` : 'ma carte'} « à revoir »
           </button>
-          <Link to="/" className={btn.secondary}>
-            Retour à l’accueil
-          </Link>
+        )}
+        <button type="button" className={btn.secondary} onClick={onQuit}>
+          Autres cartes
+        </button>
+        <Link to="/" className={btn.ghost}>
+          Accueil
+        </Link>
+      </div>
+    );
+    if (quiz) return <QuickQuiz chapters={chapters} end={after} />;
+    return (
+      <div className="space-y-6 py-4 text-center">
+        <h1 className="text-2xl font-semibold tracking-tight">Paquet terminé</h1>
+        <p className="text-muted">
+          <span className="font-semibold text-success">{known} sues</span> ·{' '}
+          <span className="font-semibold text-danger">{review.length} à revoir</span>
+        </p>
+        <div className={`${card} space-y-3 p-5`}>
+          <p className="font-semibold">Vérifie avec un QCM de {QUIZ_SIZE} questions</p>
+          <p className="text-sm text-muted">
+            Sur les chapitres que tu viens de voir, chronométré, corrigé tout de suite.
+          </p>
+          <button type="button" className={`${btn.primary} w-full`} onClick={() => setQuiz(true)}>
+            Lancer le QCM
+          </button>
         </div>
+        {after}
       </div>
     );
   }
 
-  const left = Math.max(0, limit - (now - startedAt));
-  const chosen = send.variables?.choice;
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    startX.current = e.clientX;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (startX.current !== null) setDrag(e.clientX - startX.current);
+  };
+  const onPointerUp = () => {
+    const d = drag;
+    startX.current = null;
+    if (d > SWIPE) answer(true);
+    else if (d < -SWIPE) answer(false);
+    else {
+      if (Math.abs(d) < 8) setFlipped((f) => !f);
+      setDrag(0);
+    }
+  };
+
+  const hint = drag > SWIPE / 2 ? 'Je sais' : drag < -SWIPE / 2 ? 'À revoir' : null;
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-[calc(100dvh-14rem)] flex-col gap-4 md:min-h-[calc(100dvh-8rem)]">
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-base font-semibold tracking-tight">
           Révision flash{' '}
           <span className="font-normal text-muted">
-            · {index + 1} / {questions.length}
+            · {index + 1} / {cards.length}
           </span>
         </h1>
-        <span className="text-sm tabular-nums text-muted">
-          {shown ? '' : `${Math.ceil(left / 1000)} s`}
-        </span>
+        <button type="button" className={btn.ghost} onClick={onQuit}>
+          Quitter
+        </button>
       </header>
-
       <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-2">
         <div
-          className={`h-full rounded-full ${left < 4000 ? 'bg-danger' : 'bg-accent'}`}
-          style={{ width: `${shown ? 0 : (left / limit) * 100}%` }}
+          className="h-full rounded-full bg-accent"
+          style={{ width: `${(index / cards.length) * 100}%` }}
         />
       </div>
 
-      <section className={`${card} space-y-4 p-5`}>
-        <p className="text-xs font-medium text-muted">
+      {/* Zone de glisser / toucher. Au clavier : le bouton « Retourner » et les flèches. */}
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          startX.current = null;
+          setDrag(0);
+        }}
+        style={{
+          transform: `translateX(${drag}px) rotate(${drag / 25}deg)`,
+          touchAction: 'pan-y',
+        }}
+        className={`${card} relative flex flex-1 cursor-grab select-none flex-col justify-center gap-4 p-6 pt-12 text-left ${
+          hint === 'Je sais' ? 'border-success' : hint === 'À revoir' ? 'border-danger' : ''
+        }`}
+      >
+        <span className="absolute left-5 top-4 text-xs font-medium text-muted">
           Chapitre {current.chapter.number} · {current.chapter.title}
-        </p>
-        <Markdown className="text-lg! font-semibold leading-snug!">{current.prompt}</Markdown>
-        {current.code && <CodeBlock code={current.code} />}
-
-        {current.type === 'single' && (
-          <ul className="grid gap-2">
-            {current.choices.map((c, i) => {
-              const isChosen = chosen === c.id;
-              const isGood = shown?.feedback.expected.includes(c.label);
-              const state = !shown
-                ? 'border-border hover:bg-surface-2'
-                : isGood
-                  ? 'border-success bg-success-soft'
-                  : isChosen
-                    ? 'border-danger bg-danger-soft'
-                    : 'border-border opacity-60';
-              return (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    disabled={Boolean(shown) || send.isPending}
-                    onClick={() => choose(c.id)}
-                    className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 py-2 text-left text-sm font-medium transition-colors disabled:cursor-default ${state}`}
-                  >
-                    <span className="hidden size-6 shrink-0 items-center justify-center rounded-md bg-surface-2 text-xs text-muted sm:flex">
-                      {i + 1}
-                    </span>
-                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      <Markdown>{c.label}</Markdown>
-                    </span>
-                    {shown && isGood && <Icon name="check" className="size-5 text-success" />}
-                    {shown && isChosen && !isGood && (
-                      <Icon name="x" className="size-5 text-danger" />
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+        </span>
+        {hint && (
+          <span
+            className={`absolute right-5 top-4 rounded-full px-2 py-0.5 text-xs font-semibold ${
+              hint === 'Je sais' ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
+            }`}
+          >
+            {hint}
+          </span>
         )}
+        {!flipped ? (
+          <>
+            <span className="text-center text-[clamp(1.4rem,1.1rem+2vw,2.4rem)] font-semibold leading-tight">
+              {current.front}
+            </span>
+            <span className="text-center text-sm text-muted">Touche pour retourner</span>
+          </>
+        ) : (
+          <div className="space-y-4" aria-live="polite">
+            <span className="block text-sm font-semibold text-muted">{current.front}</span>
+            <Markdown className="sheet text-[clamp(1.05rem,0.95rem+0.8vw,1.35rem)]!">
+              {current.back}
+            </Markdown>
+            {current.trap && (
+              <div className="flex gap-2 rounded-xl bg-danger-soft p-3 text-sm">
+                <span className="font-semibold text-danger">Piège</span>
+                <Markdown>{current.trap}</Markdown>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
-        <div aria-live="polite">
-          {send.isError && (
-            <p className="text-sm text-danger">
-              Réponse non envoyée.{' '}
-              <button
-                type="button"
-                className="underline"
-                onClick={() => send.variables && send.mutate(send.variables)}
-              >
-                Réessayer
-              </button>
-            </p>
-          )}
-          {shown && (
-            <div className="space-y-1 border-t border-border pt-3">
-              <p className={`font-semibold ${shown.correct ? 'text-success' : 'text-danger'}`}>
-                {shown.correct ? 'Juste' : shown.timedOut ? 'Temps écoulé' : 'Raté'}
-              </p>
-              <Markdown className="text-sm! text-muted">{shown.feedback.explanation}</Markdown>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {shown && (
-        <button type="button" className={`${btn.primary} w-full`} onClick={next} ref={nextButton}>
-          {index + 1 < questions.length ? 'Suivante' : 'Voir le score'}
+      <div className="sticky bottom-20 grid grid-cols-[1fr_auto_1fr] gap-2 md:bottom-4">
+        <button
+          type="button"
+          className={`${btn.secondary} min-h-14 text-base`}
+          onClick={() => answer(false)}
+        >
+          ← À revoir
         </button>
-      )}
+        <button
+          type="button"
+          className={`${btn.ghost} min-h-14 border border-border px-3`}
+          aria-pressed={flipped}
+          onClick={() => setFlipped((f) => !f)}
+        >
+          Retourner
+        </button>
+        <button
+          type="button"
+          className={`${btn.primary} min-h-14 text-base`}
+          onClick={() => answer(true)}
+        >
+          Je sais →
+        </button>
+      </div>
     </div>
   );
 }

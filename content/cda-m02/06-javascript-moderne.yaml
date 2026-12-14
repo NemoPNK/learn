@@ -485,3 +485,45 @@ sheet: |
   - `JSON.stringify` / `reponse.json()`. `AbortController` pour annuler. `Promise.all` pour paralléliser.
   - 4 écrans : chargement · erreur (Réessayer) · introuvable (404) · données.
   - Recherche : **debounce 300 ms** + annuler la précédente.
+
+cards:
+  - id: const
+    front: 'const, let, var'
+    back: '`const` par défaut, `let` si on réaffecte, **jamais `var`**.'
+    trap: "`const` ne gèle pas l'objet : ses propriétés restent modifiables."
+  - id: fleche
+    front: 'Fonction fléchée sans accolades'
+    back: '`(n) => n * 2` : **return implicite**.'
+    trap: 'Avec des accolades, il faut écrire `return`.'
+  - id: destructuring
+    front: 'Destructuring'
+    back: "`const { nom, photo = 'x' } = salle` ; marche aussi dans les paramètres (les props)."
+  - id: spread-rest
+    front: 'Spread ou rest ?'
+    back: '**Spread** étale : `[...t, x]`, `{ ...o, k: v }`. **Rest** regroupe : `[a, ...autres]`.'
+  - id: nullish
+    front: '`??` ou `||` ?'
+    back: "`??` remplace **seulement null/undefined** ; `||` remplace aussi `0` et `''`."
+    trap: '`stock || 10` remplace un stock de 0.'
+  - id: map-filter
+    front: 'map, filter, find, reduce'
+    back: 'Renvoient du **neuf** : on copie, on ne modifie pas. `find` → premier élément ou `undefined`.'
+  - id: textcontent
+    front: 'Insérer du texte dans le DOM'
+    back: "`textContent`, **jamais `innerHTML`** : c'est la porte du **XSS**."
+  - id: fetch-ok
+    front: 'fetch et les erreurs HTTP'
+    back: 'fetch **ne rejette que sur panne réseau** : tester **`reponse.ok`** sur un 404 ou un 500.'
+    trap: "Croire qu'un 500 tombe dans le catch."
+  - id: event-loop
+    front: "Ordre d'exécution"
+    back: "**Synchrone → promesses → minuteries**. `await` suspend la fonction, pas l'appli."
+  - id: abort
+    front: 'Annuler une requête'
+    back: '`AbortController` + `signal`. `Promise.all` pour paralléliser.'
+  - id: debounce
+    front: 'Recherche à la frappe'
+    back: '**Debounce ~300 ms** + annuler la requête précédente.'
+  - id: quatre-ecrans
+    front: "Les 4 écrans d'un chargement"
+    back: 'Chargement · erreur (Réessayer) · introuvable (404) · données.'

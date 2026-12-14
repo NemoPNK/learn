@@ -413,3 +413,43 @@ sheet: |
   - Dessiner l'écran d'ordinateur en premier.
   - Mettre des couleurs dès le zoning.
   - Un parcours sans freins (donc sans idées pour l'interface).
+
+cards:
+  - id: ux-ui
+    front: 'UX ou UI ?'
+    back: "**UX** : ce que l'écran doit permettre (parcours, freins). **UI** : à quoi il ressemble (couleurs, typo, composants)."
+    trap: 'Une belle UI sur un parcours raté reste un échec.'
+  - id: experience
+    front: "L'expérience utilisateur, c'est…"
+    back: 'Un **produit**, une **interaction** et une **émotion** (ISO 9241-210), pas seulement un écran.'
+  - id: sept-criteres
+    front: "Les 7 critères d'une bonne expérience"
+    back: 'Utile, utilisable, désirable, trouvable, accessible, crédible, qui a de la valeur.'
+    trap: "« Qui a de la valeur » = sert aussi l'organisation, pas seulement l'utilisateur."
+  - id: persona
+    front: 'Persona'
+    back: "Portrait d'un utilisateur type : pour **qui** on conçoit."
+  - id: parcours
+    front: 'Parcours utilisateur'
+    back: 'Les étapes vécues par le persona : montre **où ça coince** (les freins).'
+    trap: "Un parcours sans freins ne donne aucune idée pour l'interface."
+  - id: demarche
+    front: 'Les 5 étapes de la démarche'
+    back: 'Cadrage → exploration → idéation → conception → validation.'
+  - id: zoning
+    front: 'Zoning → wireframe → prototype'
+    back: "La **structure d'abord** (zones, puis maquette fil de fer), la **couleur ensuite**, puis le prototype cliquable."
+    trap: 'Mettre des couleurs dès le zoning.'
+  - id: cinq-testeurs
+    front: 'Combien de testeurs ?'
+    back: '**5 personnes** trouvent environ **85 %** des problèmes.'
+  - id: mobile-first
+    front: 'Mobile-first'
+    back: "On dessine d'abord le mobile (360–390 px, une colonne, l'essentiel en haut) ; le desktop **ajoute**."
+    trap: "Dessiner l'écran d'ordinateur en premier."
+  - id: grille
+    front: 'Grille mobile / desktop'
+    back: '**4 colonnes** sur mobile, **12** sur desktop.'
+  - id: hierarchie
+    front: "Hiérarchie d'un écran"
+    back: 'Un titre principal et **une seule** action principale bien visible.'

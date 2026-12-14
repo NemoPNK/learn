@@ -302,3 +302,36 @@ export const sprintSchema = z.object({
   ),
 });
 export type Sprint = z.infer<typeof sprintSchema>;
+
+/** Série ciblée : quelques questions sur les chapitres dont on vient de revoir les cartes. */
+export const sprintQuerySchema = z.object({
+  chapters: z
+    .string()
+    .max(1000)
+    .optional()
+    .transform((v) => (v ? v.split(',').filter(Boolean).slice(0, 30) : [])),
+  size: z.coerce.number().int().min(1).max(SPRINT_SIZE).default(SPRINT_SIZE),
+});
+
+// ---------- Cartes de révision ----------
+
+export const revisionCardSchema = z.object({
+  id: z.string(),
+  front: z.string(),
+  back: z.string(),
+  trap: z.string().optional(),
+});
+export type RevisionCard = z.infer<typeof revisionCardSchema>;
+
+export const courseCardsSchema = z.object({
+  title: z.string(),
+  chapters: z.array(
+    z.object({
+      slug: z.string(),
+      number: z.number().int(),
+      title: z.string(),
+      cards: z.array(revisionCardSchema),
+    }),
+  ),
+});
+export type CourseCards = z.infer<typeof courseCardsSchema>;
