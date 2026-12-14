@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyOutcome, initialState, interleave, isMastered } from './review.logic.js';
+import { applyOutcome, initialState, interleave, isMastered, RETRY_MS } from './review.logic.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const t0 = new Date('2026-12-14T10:00:00Z');
@@ -42,19 +42,26 @@ describe('applyOutcome', () => {
     expect(isMastered(s2)).toBe(true);
   });
 
-  it('ramène à J+1 après un échec', () => {
+  it('fait revenir une erreur dans 10 minutes, puis repart à J+1', () => {
     const s1 = applyOutcome(initialState(t0), { correct: true, confidence: 'SURE' }, t0);
     const s2 = applyOutcome(s1, { correct: true, confidence: 'SURE' }, at(1));
     const s3 = applyOutcome(s2, { correct: false, confidence: 'SURE' }, at(4));
-    expect(s3.intervalDays).toBe(1);
+    expect(s3.intervalDays).toBe(0);
     expect(s3.successCount).toBe(1);
-    expect(s3.nextReviewAt).toEqual(at(5));
+    expect(s3.nextReviewAt).toEqual(new Date(at(4).getTime() + RETRY_MS));
+    // Revue réussie le jour même : la question revient le lendemain.
+    const s4 = applyOutcome(
+      s3,
+      { correct: true, confidence: 'SURE' },
+      new Date(at(4).getTime() + RETRY_MS),
+    );
+    expect(s4.intervalDays).toBe(1);
   });
 
   it('traite une bonne réponse « au hasard » comme un échec', () => {
     const s = applyOutcome(initialState(t0), { correct: true, confidence: 'GUESS' }, t0);
     expect(s.successCount).toBe(0);
-    expect(s.intervalDays).toBe(1);
+    expect(s.nextReviewAt).toEqual(new Date(t0.getTime() + RETRY_MS));
   });
 });
 

@@ -177,6 +177,22 @@ export const courseSheetsSchema = z.object({
 export type CourseSheets = z.infer<typeof courseSheetsSchema>;
 
 export const reviewQueueSchema = z.object({
+  /** Exercices marqués « à refaire » (ratés ou solution vue). */
+  exercises: z
+    .array(
+      z.object({
+        slug: z.string(),
+        title: z.string(),
+        minutes: z.number().int(),
+        chapter: z.object({
+          number: z.number().int(),
+          title: z.string(),
+          slug: z.string(),
+          courseSlug: z.string(),
+        }),
+      }),
+    )
+    .default([]),
   due: z.number().int(),
   questions: z.array(
     publicQuestionSchema.and(

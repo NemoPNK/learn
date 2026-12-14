@@ -24,7 +24,10 @@ export async function progressByChapter(
     }),
     prisma.exercise.findMany({
       where: { chapterId: { in: chapterIds } },
-      select: { chapterId: true, progress: { where: { userId }, select: { status: true } } },
+      select: {
+        chapterId: true,
+        progress: { where: { userId }, select: { status: true, solutionViewed: true } },
+      },
     }),
     prisma.question.findMany({
       where: { chapterId: { in: chapterIds } },
@@ -43,7 +46,9 @@ export async function progressByChapter(
   for (const e of exercises) {
     const p = get(e.chapterId);
     p.exercisesTotal++;
-    if (e.progress[0]?.status) p.exercisesDone++;
+    // Validé = réussi sans avoir vu la solution. « À refaire » ne compte pas.
+    const ep = e.progress[0];
+    if (ep?.status === 'DONE' && !ep.solutionViewed) p.exercisesDone++;
   }
   for (const q of questions) {
     const p = get(q.chapterId);

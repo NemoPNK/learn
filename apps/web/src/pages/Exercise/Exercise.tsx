@@ -15,17 +15,31 @@ export function Exercise() {
     queryFn: () => api.exercise(course, chapter, exercise),
   });
   const [hints, setHints] = useState<number | null>(null);
-  const solution = useMutation({ mutationFn: () => api.solution(course, chapter, exercise) });
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['exercise', course, chapter, exercise] });
+    void queryClient.invalidateQueries({ queryKey: ['chapter', course, chapter] });
+    void queryClient.invalidateQueries({ queryKey: ['reviews'] });
+  };
+  const solution = useMutation({
+    mutationFn: () => api.solution(course, chapter, exercise),
+    onSuccess: refresh,
+  });
+  const restart = useMutation({
+    mutationFn: () => api.restartExercise(course, chapter, exercise),
+    onSuccess: () => {
+      solution.reset();
+      result.reset();
+      setHints(0);
+      refresh();
+    },
+  });
   const result = useMutation({
     mutationFn: (status: 'DONE' | 'STRUGGLED') =>
       api.exerciseResult(course, chapter, exercise, {
         status,
         hintsUsed: hints ?? q.data?.hintsUsed ?? 0,
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['exercise', course, chapter, exercise] });
-      void queryClient.invalidateQueries({ queryKey: ['chapter', course, chapter] });
-    },
+    onSuccess: refresh,
   });
 
   if (q.isPending) return <Loading />;
@@ -33,6 +47,7 @@ export function Exercise() {
   const e = q.data;
   const shownHints = hints ?? 0;
   const chapterUrl = `/cours/${course}/${chapter}`;
+  const seenSolution = e.solutionViewed || Boolean(solution.data);
 
   return (
     <div className="space-y-8">
@@ -106,30 +121,49 @@ export function Exercise() {
         <h2 id="bilan" className="font-semibold">
           Alors, comment ça s’est passé ?
         </h2>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <button
-            type="button"
-            className={btn.primary}
-            onClick={() => result.mutate('DONE')}
-            disabled={result.isPending}
-          >
-            <Icon name="check" className="size-4" /> J’ai réussi
-          </button>
-          <button
-            type="button"
-            className={btn.secondary}
-            onClick={() => result.mutate('STRUGGLED')}
-            disabled={result.isPending}
-          >
-            J’ai eu du mal, à refaire
-          </button>
-        </div>
+        {seenSolution ? (
+          <div className="space-y-3">
+            <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm">
+              Tu as vu la solution : l’exercice est marqué <strong>à refaire</strong> et t’attend
+              dans Réviser. Pour le valider, recommence-le sans la regarder.
+            </p>
+            <button
+              type="button"
+              className={btn.secondary}
+              onClick={() => restart.mutate()}
+              disabled={restart.isPending}
+            >
+              Recommencer sans la solution
+            </button>
+          </div>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              className={btn.primary}
+              onClick={() => result.mutate('DONE')}
+              disabled={result.isPending}
+            >
+              <Icon name="check" className="size-4" /> J’ai réussi seul
+            </button>
+            <button
+              type="button"
+              className={btn.secondary}
+              onClick={() => result.mutate('STRUGGLED')}
+              disabled={result.isPending}
+            >
+              J’ai raté ou bloqué, à refaire
+            </button>
+          </div>
+        )}
         <p role="status" className="text-sm text-muted">
-          {result.isSuccess || e.status
-            ? (result.variables ?? e.status) === 'DONE'
-              ? 'Noté : exercice réussi.'
-              : 'Noté : on le marque à refaire.'
-            : ''}
+          {result.isError
+            ? result.error.message
+            : !seenSolution && (result.isSuccess || e.status)
+              ? (result.variables ?? e.status) === 'DONE'
+                ? 'Noté : exercice validé.'
+                : 'Noté : à refaire. Il t’attend dans Réviser.'
+              : ''}
         </p>
       </section>
     </div>

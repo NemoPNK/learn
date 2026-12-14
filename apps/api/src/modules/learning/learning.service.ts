@@ -293,10 +293,26 @@ export function createLearningService(prisma: PrismaClient) {
     const e = await findExercise(courseSlug, chapterSlug, exerciseSlug);
     await prisma.exerciseProgress.upsert({
       where: { userId_exerciseId: { userId, exerciseId: e.id } },
-      create: { userId, exerciseId: e.id, solutionViewed: true },
-      update: { solutionViewed: true },
+      // Voir la solution, c'est ne pas l'avoir trouvée : l'exercice passe « à refaire ».
+      create: { userId, exerciseId: e.id, solutionViewed: true, status: 'STRUGGLED' },
+      update: { solutionViewed: true, status: 'STRUGGLED' },
     });
     return { solution: e.solution };
+  }
+
+  /** Recommencer un exercice : on repart sans indice ni solution vus. Il reste « à refaire ». */
+  async function restartExercise(
+    userId: string,
+    courseSlug: string,
+    chapterSlug: string,
+    exerciseSlug: string,
+  ) {
+    const e = await findExercise(courseSlug, chapterSlug, exerciseSlug);
+    await prisma.exerciseProgress.upsert({
+      where: { userId_exerciseId: { userId, exerciseId: e.id } },
+      create: { userId, exerciseId: e.id, status: 'STRUGGLED' },
+      update: { solutionViewed: false, hintsUsed: 0, status: 'STRUGGLED' },
+    });
   }
 
   async function saveExerciseResult(
@@ -307,6 +323,17 @@ export function createLearningService(prisma: PrismaClient) {
     input: { status: 'DONE' | 'STRUGGLED'; hintsUsed: number },
   ) {
     const e = await findExercise(courseSlug, chapterSlug, exerciseSlug);
+    const current = await prisma.exerciseProgress.findUnique({
+      where: { userId_exerciseId: { userId, exerciseId: e.id } },
+    });
+    // Réussi après avoir vu la solution : refusé, il faut recommencer l'exercice.
+    if (input.status === 'DONE' && current?.solutionViewed) {
+      throw new AppError(
+        'SOLUTION_VIEWED',
+        'Tu as vu la solution : recommence l’exercice sans elle pour le valider.',
+        409,
+      );
+    }
     await prisma.exerciseProgress.upsert({
       where: { userId_exerciseId: { userId, exerciseId: e.id } },
       create: { userId, exerciseId: e.id, ...input },
@@ -654,7 +681,31 @@ export function createLearningService(prisma: PrismaClient) {
       }),
     ]);
     const mixed = interleave(items.map((i) => ({ ...i, chapterId: i.question.chapterId })));
+    const toRedo = await prisma.exerciseProgress.findMany({
+      where: { userId, status: 'STRUGGLED' },
+      orderBy: { updatedAt: 'asc' },
+      include: {
+        exercise: {
+          include: {
+            chapter: {
+              select: { slug: true, number: true, title: true, course: { select: { slug: true } } },
+            },
+          },
+        },
+      },
+    });
     return {
+      exercises: toRedo.map((p) => ({
+        slug: p.exercise.slug,
+        title: p.exercise.title,
+        minutes: p.exercise.minutes,
+        chapter: {
+          number: p.exercise.chapter.number,
+          title: p.exercise.chapter.title,
+          slug: p.exercise.chapter.slug,
+          courseSlug: p.exercise.chapter.course.slug,
+        },
+      })),
       due,
       questions: mixed.map((i) => ({
         ...publicQuestion(questionSchema.parse(i.question.data), i.questionId),
@@ -709,6 +760,7 @@ export function createLearningService(prisma: PrismaClient) {
     saveLessonProgress,
     getExercise,
     revealSolution,
+    restartExercise,
     saveExerciseResult,
     getQuiz,
     getSheet,

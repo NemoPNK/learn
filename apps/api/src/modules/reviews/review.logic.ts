@@ -3,6 +3,8 @@
 export const INTERVALS = [1, 3, 7, 21, 60] as const;
 export const MASTERY_SUCCESSES = 2;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Une erreur revient vite dans Réviser : le jour même, pas le lendemain. */
+export const RETRY_MS = 10 * 60 * 1000;
 
 export type ReviewState = {
   intervalDays: number;
@@ -25,16 +27,17 @@ function nextInterval(current: number): number {
  * Applique une réponse.
  * - Réussite sûre ou hésitante : intervalle suivant. Ne compte comme réussite « espacée »
  *   que si la précédente date d'au moins un jour (ou s'il n'y en a pas).
- * - Échec ou réponse au hasard : retour à J+1, une réussite de moins.
+ * - Échec ou réponse au hasard : la question revient dans 10 minutes, l'intervalle repart
+ *   de zéro (la prochaine réussite la reprogramme à J+1), une réussite de moins.
  */
 export function applyOutcome(state: ReviewState, outcome: Outcome, now: Date): ReviewState {
   const success = outcome.correct && outcome.confidence !== 'GUESS';
   if (!success) {
     return {
-      intervalDays: 1,
+      intervalDays: 0,
       successCount: Math.max(0, state.successCount - 1),
-      lastSuccessAt: state.lastSuccessAt,
-      nextReviewAt: new Date(now.getTime() + DAY_MS),
+      lastSuccessAt: null,
+      nextReviewAt: new Date(now.getTime() + RETRY_MS),
     };
   }
   const spaced =

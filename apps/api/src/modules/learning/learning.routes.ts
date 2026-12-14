@@ -71,6 +71,12 @@ export function learningRoutes(service: LearningService, prisma: PrismaClient) {
     res.json(await service.revealSolution(res.locals.user.id, p.course, p.chapter, p.exercise));
   });
 
+  r.post(`${base}/exercises/:exercise/restart`, async (req, res) => {
+    const p = req.params as Pick<P, 'course' | 'chapter' | 'exercise'>;
+    await service.restartExercise(res.locals.user.id, p.course, p.chapter, p.exercise);
+    res.status(204).end();
+  });
+
   r.put(`${base}/exercises/:exercise/result`, async (req, res) => {
     const p = req.params as Pick<P, 'course' | 'chapter' | 'exercise'>;
     const input = parseInput(exerciseResultRequestSchema, req.body);

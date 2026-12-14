@@ -46,6 +46,8 @@ export const api = {
     apiFetch(`${ch(c, chapter)}/exercises/${ex}`, exerciseDetailSchema),
   solution: (c: string, chapter: string, ex: string) =>
     apiFetch(`${ch(c, chapter)}/exercises/${ex}/solution`, solutionSchema, { method: 'POST' }),
+  restartExercise: (c: string, chapter: string, ex: string) =>
+    apiFetch(`${ch(c, chapter)}/exercises/${ex}/restart`, empty, { method: 'POST' }),
   exerciseResult: (
     c: string,
     chapter: string,
