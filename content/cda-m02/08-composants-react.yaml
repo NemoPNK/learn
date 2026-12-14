@@ -1,0 +1,504 @@
+slug: composants-react
+number: 8
+title: 'Penser en composants avec React'
+goal: |
+  Comprendre ce que React change (on **décrit le résultat**, React met le DOM à jour), écrire des composants typés avec props et `children`, maîtriser le JSX, le rendu conditionnel, les listes avec `key` et les événements, et **découper une maquette en arbre** avant de coder.
+
+lessons:
+  - slug: pourquoi-react
+    title: 'Décrire le résultat, pas les étapes'
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l1-dom
+          type: single
+          prompt: 'Avec React, qui modifie le DOM quand les données changent ?'
+          choices:
+            - { id: a, label: 'Toi, avec querySelector et textContent' }
+            - { id: b, label: "React : tu décris l'écran, il calcule la différence" }
+            - { id: c, label: 'Le navigateur, tout seul' }
+          answer: 'b'
+          explanation: "Au chapitre 6, chaque changement demandait une fonction de mise à jour du DOM. Avec React, tu **ne touches jamais au DOM** : tu décris l'écran pour un état donné."
+      - type: text
+        title: 'React en 2026'
+        md: |
+          - Créé chez Facebook (2013), confié à une **fondation indépendante** depuis février 2026.
+          - **React 19.3** (septembre 2026). Coût : environ **69 Ko compressés** (react + react-dom) avant ta première ligne.
+          - React ne fait que le **rendu**. Le reste vient d'autres paquets :
+
+          | Besoin | Brique | Chapitre |
+          |---|---|---|
+          | Pages | React Router | 11 |
+          | Données serveur | TanStack Query | 11 |
+          | Formulaires | Zod (+ React Hook Form) | 10 |
+          | Qualité | ESLint, Prettier, Vitest | 7, 13 |
+
+          Chaque brique est un paquet de plus : **on n'ajoute que ce qui sert**.
+      - type: code
+        title: 'Créer et lancer'
+        lang: bash
+        code: |
+          npm create vite@latest agora -- --template react-ts
+          cd agora && npm install
+          npm run dev    # http://localhost:5173, rechargement à chaud
+          npm run build  # site final dans dist/
+      - type: text
+        title: 'Le projet, fichier par fichier'
+        md: |
+          | Fichier | Rôle |
+          |---|---|
+          | `index.html` | la seule page : un `<div id="root">` |
+          | `src/main.tsx` | point d'entrée : monte `App` dans `#root` |
+          | `src/App.tsx` | composant racine, le haut de l'arbre |
+          | `vite.config.ts` | plugin React |
+          | `public/`, `src/assets/` | fichiers servis tels quels ou importés |
+      - type: code
+        title: 'main.tsx'
+        lang: tsx
+        code: |
+          import { StrictMode } from 'react';
+          import { createRoot } from 'react-dom/client';
+          import App from './App';
+          import './index.css';
+
+          createRoot(document.getElementById('root')!).render(
+            <StrictMode>
+              <App />
+            </StrictMode>,
+          );
+        caption: 'StrictMode appelle chaque composant deux fois en développement pour révéler les impuretés. Aucun effet en production.'
+      - type: tip
+        md: |
+          **React DevTools** (Chrome, Firefox, Edge) : l'onglet Components montre l'arbre, les props et l'état tels que React les voit. Premier réflexe quand un composant n'affiche pas ce que tu attends.
+
+  - slug: jsx
+    title: 'JSX : du balisage dans du JavaScript'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l2-class
+          type: single
+          prompt: 'En JSX, comment écrire l''attribut HTML `class="carte"` ?'
+          choices:
+            - { id: a, label: 'class="carte"' }
+            - { id: b, label: 'className="carte"' }
+            - { id: c, label: 'cssClass="carte"' }
+          answer: 'b'
+          explanation: '`class` est un mot réservé en JavaScript. Pareil pour `for` → `htmlFor`.'
+      - type: text
+        title: 'Une expression, pas une instruction'
+        md: |
+          - Le JSX est transformé en **appels de fonction** par le compilateur.
+          - `{ }` insère une **expression** : variable, appel, ternaire. **Pas de `if`** à l'intérieur.
+          - **Un seul élément racine**, ou un fragment `<>…</>` qui n'ajoute rien au DOM.
+          - Un fichier qui contient du JSX s'appelle `.tsx`.
+      - type: text
+        title: "JSX n'est pas du HTML"
+        md: |
+          | HTML | JSX |
+          |---|---|
+          | `class="carte"` | `className="carte"` |
+          | `for="email"` | `htmlFor="email"` |
+          | `tabindex`, `onclick` | `tabIndex`, `onClick` (camelCase) |
+          | `aria-label`, `data-id` | **inchangés** |
+          | `<img>`, `<input>` | `<img />`, `<input />` (toujours fermés) |
+          | `style="color: red"` | `style={{ color: 'red' }}` (à éviter) |
+          | `<!-- note -->` | `{/* note */}` |
+      - type: text
+        title: 'Un CSS par composant'
+        md: |
+          - `import './CarteSalle.css'` dans le composant : Vite injecte la feuille.
+          - Les classes restent **globales** : préfixe-les par le composant (`.carte-salle`, `.carte-salle__visuel`).
+          - Les variables CSS du chapitre 4 marchent partout.
+          - `style={{ }}` est réservé aux **valeurs calculées** (ex. une couleur venue des données).
+      - type: question
+        question:
+          id: l2-if
+          type: single
+          prompt: 'Lequel est valide dans du JSX ?'
+          choices:
+            - { id: a, label: '{if (ouvert) { <p>Ouvert</p> }}' }
+            - { id: b, label: '{ouvert ? <p>Ouvert</p> : <p>Fermé</p>}' }
+          answer: 'b'
+          explanation: 'Les accolades acceptent une expression. Un ternaire en est une, un `if` est une instruction.'
+
+  - slug: composants-et-props
+    title: 'Composants, props, children'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l3-majuscule
+          type: single
+          prompt: "Pourquoi `<carteSalle />` ne marche-t-il pas alors que la fonction s'appelle carteSalle ?"
+          choices:
+            - {
+                id: a,
+                label: 'Un composant doit commencer par une majuscule, sinon React cherche une balise HTML',
+              }
+            - { id: b, label: 'Il manque un import de React' }
+          answer: 'a'
+          explanation: '`CarteSalle` est un composant ; `carteSalle` est une balise inconnue pour React.'
+      - type: code
+        title: 'Un composant est une fonction'
+        lang: tsx
+        code: |
+          type Props = { salle: Salle };
+
+          export function CarteSalle({ salle }: Props) {
+            return (
+              <article className="carte-salle">
+                <h3>{salle.nom}</h3>
+                <p>{salle.capacite} places</p>
+              </article>
+            );
+          }
+
+          // utilisation
+          <CarteSalle salle={salle} />
+        caption: 'Des props en entrée, du JSX en sortie. <CarteSalle /> sans salle ne compile pas : le type Props est le contrat.'
+      - type: code
+        title: 'children : le contenu entre les balises'
+        lang: tsx
+        code: |
+          import type { ReactNode } from 'react';
+
+          type Props = { titre: string; children: ReactNode };
+
+          export function Carte({ titre, children }: Props) {
+            return (
+              <section className="carte">
+                <h2>{titre}</h2>
+                {children}
+              </section>
+            );
+          }
+
+          <Carte titre="Filtres">
+            <Recherche />
+            <FiltresGenre />
+          </Carte>
+        caption: "La carte ignore son contenu : pas besoin d'une prop par cas."
+      - type: text
+        title: "Les règles d'un composant"
+        md: |
+          1. **Nom en majuscule**, un composant par fichier.
+          2. **Rendu pur** : mêmes props → même JSX. Pas de `Math.random()`, de `Date.now()`, ni de requête dans le corps (chapitre 9).
+          3. **Props en lecture seule** : ne jamais les modifier.
+
+          Piège classique : `salle.equipements.sort()` trie le tableau **du parent**. Utilise `toSorted()` ou `[...liste].sort()`.
+      - type: question
+        question:
+          id: l3-props-or-children
+          type: single
+          prompt: 'Une carte affiche un livre typé (titre, auteur, disponibilité). Props ou children ?'
+          choices:
+            - { id: a, label: 'Une prop livre: Livre' }
+            - { id: b, label: 'children' }
+          answer: 'a'
+          explanation: "Une **donnée typée** passe en props. `children` sert à un **contenu libre** (ex. une Section qui reçoit n'importe quoi)."
+
+  - slug: conditions-listes-evenements
+    title: 'Conditions, listes et événements'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l4-zero
+          type: predict
+          prompt: "La liste est vide. Qu'affiche ce JSX à l'écran ?"
+          code: |
+            const livres: Livre[] = [];
+            return <div>{livres.length && <ListeLivres livres={livres} />}</div>;
+          answer: '0'
+          explanation: '`0 && …` vaut `0`, et React affiche les nombres. Écris `livres.length > 0 && …`.'
+      - type: code
+        title: "Trois façons d'afficher sous condition"
+        lang: tsx
+        code: |
+          if (!salle) return null;                         // retour anticipé : rien
+
+          {salle.accessible ? <Badge>Accessible</Badge> : null}  // l'un ou l'autre
+
+          {salle.equipements.length > 0 && <Equipements />}  // l'élément ou rien
+      - type: code
+        title: 'Les listes : map et key'
+        lang: tsx
+        code: |
+          <ul>
+            {livres.map((livre) => (
+              <li key={livre.id}>
+                <CarteLivre livre={livre} />
+              </li>
+            ))}
+          </ul>
+        caption: "key : identité stable issue des données, unique parmi les frères. Jamais Math.random(), pas l'index si l'ordre peut changer. key n'est pas une prop reçue par le composant."
+      - type: text
+        title: "Pourquoi pas l'index ?"
+        md: |
+          Avec `key={index}`, React réutilise la ligne **par position**. Trie la liste : la note saisie dans la première ligne reste en haut, sous une autre salle.
+
+          Avec `key={salle.id}`, la note **suit la salle**. La clé dit à React **qui est qui**.
+      - type: code
+        title: 'Événements : passer une fonction'
+        lang: tsx
+        code: |
+          type Props = { livre: Livre; onEmprunter: (id: number) => void };
+
+          export function CarteLivre({ livre, onEmprunter }: Props) {
+            return (
+              <button type="button" onClick={() => onEmprunter(livre.id)}>
+                Emprunter
+              </button>
+            );
+          }
+        caption: "onClick={gererClic} ✅ — onClick={gererClic()} ❌ (appelée à chaque rendu). Le parent décide, l'enfant prévient."
+      - type: question
+        question:
+          id: l4-onclick
+          type: single
+          prompt: 'Que fait `<button onClick={supprimer()}>` ?'
+          choices:
+            - { id: a, label: 'Appelle supprimer au clic' }
+            - { id: b, label: 'Appelle supprimer à chaque rendu, et passe son résultat à onClick' }
+          answer: 'b'
+          explanation: 'On passe la **fonction**, pas son appel : `onClick={supprimer}` ou `onClick={() => supprimer(id)}`.'
+
+  - slug: rendu-et-arbre
+    title: "Ce qu'est un rendu, découper une maquette"
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l5-rendu
+          type: single
+          prompt: "Un composant est « rendu » à nouveau. L'écran change-t-il forcément ?"
+          choices:
+            - { id: a, label: 'Oui, toujours' }
+            - {
+                id: b,
+                label: "Non : un rendu appelle ta fonction, React compare, et ne touche au DOM que s'il y a une différence",
+              }
+          answer: 'b'
+          explanation: 'Rendre souvent est normal. Seule la **différence** est appliquée au DOM.'
+      - type: text
+        title: 'Rendu, comparaison, mise à jour'
+        md: |
+          1. **Rendu** : React appelle tes fonctions. Quand l'état d'un composant change, il est rendu à nouveau **avec ses enfants**.
+          2. **Réconciliation** : React compare l'ancienne et la nouvelle description, élément par élément, à la même place.
+          3. **Commit** : seule la différence est appliquée au vrai DOM.
+
+          Le **Virtual DOM** est cette description en mémoire : des objets JavaScript, pas des nœuds du navigateur. Le **React Compiler** (chapitre 14) évite les rendus inutiles.
+      - type: text
+        title: "Dessiner l'arbre avant de coder"
+        md: |
+          Chaque bloc de la maquette devient un composant :
+
+          ```
+          App
+          ├── EnTete
+          ├── Section (titre + children)
+          │   ├── Recherche
+          │   └── FiltresGenre
+          ├── ListeLivres          (livres)
+          │   └── CarteLivre ×N    (livre)
+          └── PiedDePage
+          ```
+
+          Critère : **un nom, une responsabilité**. Trop gros = tout dans App ; trop fin = un composant par balise.
+      - type: docs
+        links:
+          - {
+              label: 'react.dev : penser en React',
+              url: 'https://fr.react.dev/learn/thinking-in-react',
+            }
+          - {
+              label: 'react.dev : rendu et commit',
+              url: 'https://fr.react.dev/learn/render-and-commit',
+            }
+          - { label: 'Listes et clés', url: 'https://fr.react.dev/learn/rendering-lists' }
+
+exercises:
+  - slug: arbre-de-composants
+    title: 'Arbre de composants du catalogue'
+    minutes: 55
+    goal: "Découper la maquette du catalogue de la Médiathèque en composants React et l'assembler avec six livres en dur."
+    statement: |
+      Code de départ `exo8-basecode/` : Vite, React 19, TS. `src/data/livres-mock.ts` contient 6 livres, `src/App.tsx` seulement le titre. **Pas d'état, pas d'effet, pas d'API** : l'écran est figé.
+
+      1. **Dessiner** l'arbre de la maquette : composants et props (5 min).
+      2. **Lancer** : `npm install` puis `npm run dev`.
+      3. **CarteLivre** : props `livre`, couverture, disponibilité, bouton désactivé si indisponible.
+      4. **ListeLivres** : `map` avec `key`, message « Aucun livre » si vide.
+      5. **Le reste** : EnTete, Recherche, FiltresGenre, Section, PiedDePage, App.
+      6. **Aller plus loin** : un callback `onEmprunter` de App jusqu'à CarteLivre.
+
+      Livrable : le dessin de l'arbre, le catalogue avec 6 cartes, `typecheck` et `lint` sans erreur.
+    hints:
+      - 'Commence par le papier : un rectangle par bloc répété ou réutilisable, avec le nom du composant et ses props.'
+      - 'App ne doit contenir aucun détail : il assemble seulement des composants.'
+      - 'Section reçoit un titre et des children : Recherche et FiltresGenre y sont placés.'
+      - 'Calcule la disponibilité avant le return (const disponible = livre.exemplairesDisponibles > 0), puis utilise-la dans le JSX.'
+      - "La couleur de couverture vient des données : c'est le cas où style={{ }} est justifié."
+    solution: |
+      **L'arbre** : 8 composants. App assemble ; ListeLivres boucle ; CarteLivre affiche un livre ; Section reçoit des children. Deux données descendent : `livres`, puis `livre`.
+
+      ```tsx
+      type Props = { livre: Livre; onEmprunter?: (id: number) => void };
+
+      export function CarteLivre({ livre, onEmprunter }: Props) {
+        const disponible = livre.disponibles > 0;
+        return (
+          <article className="carte-livre">
+            <div className="carte-livre__couverture" style={{ background: livre.couleur }} aria-hidden="true" />
+            <h3>{livre.titre}</h3>
+            <p>{livre.auteur}</p>
+            <p>{disponible ? `${livre.disponibles} disponible(s)` : 'Indisponible'}</p>
+            <button type="button" className="bouton" disabled={!disponible} onClick={() => onEmprunter?.(livre.id)}>
+              Emprunter
+            </button>
+          </article>
+        );
+      }
+
+      export function ListeLivres({ livres }: { livres: Livre[] }) {
+        if (livres.length === 0) return <p>Aucun livre</p>;
+        return (
+          <ul className="liste-livres">
+            {livres.map((livre) => (
+              <li key={livre.id}>
+                <CarteLivre livre={livre} />
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      ```
+
+      **Ce qui se discute** : plusieurs arbres sont corrects. On juge la clarté des responsabilités, pas le nombre de composants. Un `select` pour les genres est accepté. `key` sur l'id, jamais l'index. Aucun état tant que rien ne change.
+
+quiz:
+  - id: q-declaratif
+    type: single
+    prompt: 'Quelle phrase décrit le mieux React ?'
+    choices:
+      - { id: a, label: 'Tu écris les étapes de mise à jour du DOM' }
+      - { id: b, label: "Tu décris l'écran pour un état donné, React calcule les changements" }
+      - { id: c, label: 'Un framework complet avec routeur et formulaires intégrés' }
+    answer: 'b'
+    explanation: "React est une bibliothèque de rendu déclarative. Routeur et données viennent d'autres paquets."
+  - id: q-strictmode
+    type: single
+    prompt: 'En développement, StrictMode appelle chaque composant deux fois. Pourquoi ?'
+    choices:
+      - { id: a, label: 'Pour révéler les composants impurs' }
+      - { id: b, label: "C'est un bug" }
+      - { id: c, label: 'Pour accélérer le rendu' }
+    answer: 'a'
+    explanation: "Un composant pur donne le même résultat deux fois. Rien n'est doublé en production."
+  - id: q-jsx-attrs
+    type: multi
+    prompt: "Quels attributs s'écrivent **différemment** en JSX qu'en HTML ?"
+    choices:
+      - { id: a, label: 'class' }
+      - { id: b, label: 'for' }
+      - { id: c, label: 'aria-label' }
+      - { id: d, label: 'onclick' }
+    answer: [a, b, d]
+    explanation: 'className, htmlFor, onClick. Les attributs aria-* et data-* gardent leurs tirets.'
+  - id: q-fragment
+    type: single
+    prompt: "Un composant doit renvoyer deux div côte à côte sans ajouter d'élément au DOM. Que faire ?"
+    choices:
+      - { id: a, label: "Les entourer d'un <div>" }
+      - { id: b, label: "Les entourer d'un fragment <>…</>" }
+      - { id: c, label: 'Renvoyer un tableau sans clé' }
+    answer: 'b'
+    explanation: "Un seul parent est exigé ; le fragment n'ajoute rien au DOM."
+  - id: q-key
+    type: single
+    prompt: 'Quelle key choisir pour une liste de salles triable ?'
+    choices:
+      - { id: a, label: 'key={index}' }
+      - { id: b, label: 'key={salle.id}' }
+      - { id: c, label: 'key={Math.random()}' }
+    answer: 'b'
+    explanation: "Une identité stable issue des données. L'index casse quand l'ordre change ; Math.random recrée tout à chaque rendu."
+  - id: q-zero
+    type: predict
+    prompt: "Qu'affiche React pour `{items.length && <Liste />}` si items est vide ?"
+    code: |
+      const items: string[] = [];
+      return <div>{items.length && <Liste />}</div>;
+    answer: '0'
+    explanation: "0 est falsy mais React l'affiche. Écris items.length > 0 &&."
+  - id: q-sort
+    type: single
+    prompt: 'Pourquoi `props.livres.sort()` dans un composant est-il un bug ?'
+    choices:
+      - { id: a, label: "sort n'existe pas sur les tableaux" }
+      - { id: b, label: 'Il trie le tableau du parent : les props sont en lecture seule' }
+      - { id: c, label: "Ce n'est pas un bug" }
+    answer: 'b'
+    explanation: 'sort modifie sur place. Utilise toSorted() ou [...livres].sort().'
+  - id: q-onclick
+    type: single
+    prompt: "Comment passer l'id du livre au clic ?"
+    choices:
+      - { id: a, label: 'onClick={onEmprunter(livre.id)}' }
+      - { id: b, label: 'onClick={() => onEmprunter(livre.id)}' }
+    answer: 'b'
+    explanation: 'On passe une fonction. La version a appelle onEmprunter à chaque rendu.'
+  - id: q-rendu
+    type: single
+    prompt: "Qu'est-ce que le Virtual DOM ?"
+    choices:
+      - { id: a, label: 'Une copie du navigateur dans un iframe' }
+      - { id: b, label: "La description de l'écran en objets JavaScript, que React compare" }
+      - { id: c, label: "Un second DOM affiché en dehors de l'écran" }
+    answer: 'b'
+    explanation: "React compare l'ancienne et la nouvelle description, puis n'applique au vrai DOM que la différence."
+
+sheet: |
+  ## React
+
+  Bibliothèque de **rendu** déclarative (19.3, ~69 Ko gzip). Tu décris l'écran, React met à jour le DOM. Routeur, données, formulaires : autres paquets. `npm create vite@latest x -- --template react-ts`.
+
+  `index.html` (`#root`) → `main.tsx` (`createRoot(...).render(<StrictMode><App /></StrictMode>)`) → `App.tsx`.
+
+  ## JSX
+
+  - `{ }` = une **expression** (pas de `if`). Un seul parent ou `<>…</>`.
+  - `className`, `htmlFor`, `onClick`/`tabIndex` (camelCase) ; `aria-*`, `data-*` inchangés ; balises fermées `<img />`.
+  - `style={{ }}` seulement pour une valeur calculée. Un CSS par composant, classes préfixées.
+
+  ## Composant
+
+  ```tsx
+  type Props = { salle: Salle; children?: ReactNode };
+  export function CarteSalle({ salle }: Props) { return <h3>{salle.nom}</h3>; }
+  ```
+
+  - **Majuscule**, un par fichier, **rendu pur**, **props en lecture seule** (`toSorted()`, pas `sort()`).
+  - Donnée typée → **prop** ; contenu libre → **children**.
+
+  ## Affichage
+
+  | Besoin | Écriture |
+  |---|---|
+  | rien | `return null` |
+  | l'un ou l'autre | `a ? <A/> : <B/>` |
+  | ou rien | `n > 0 && <A/>` (pas `n && …` → affiche 0) |
+  | liste | `items.map(i => <li key={i.id}>…</li>)` |
+
+  `key` : stable, issue des données, **jamais l'index** si l'ordre change, jamais `Math.random()`.
+
+  ## Événements
+
+  `onClick={fn}` ou `onClick={() => fn(id)}`, **jamais `fn()`**. Le parent passe un callback (`onEmprunter`), l'enfant prévient.
+
+  ## Rendu
+
+  Rendu = appel des fonctions → **comparaison** (Virtual DOM) → seule la différence touche le DOM. Dessine l'**arbre** avant de coder : un nom, une responsabilité.
