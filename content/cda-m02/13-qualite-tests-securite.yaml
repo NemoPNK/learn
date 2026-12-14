@@ -1,0 +1,521 @@
+slug: qualite-tests-securite
+number: 13
+title: 'Qualité : lint, tests et sécurité côté client'
+goal: |
+  Faire passer une application du « ça marche » au « c'est vérifié » : un **lint** qui connaît les types, les hooks et l'accessibilité, une **CI** qui refuse un code cassé, des **tests de composants** écrits comme un utilisateur, et les réflexes de **sécurité côté client** (XSS, liens, CSP, npm audit, secrets).
+
+lessons:
+  - slug: lint-et-ci
+    title: 'Lint typé, hooks, accessibilité, CI'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l1-hook-return
+          type: single
+          prompt: 'Ce composant compile. Où est le bug ?'
+          code: |
+            export function FiltreCapacite({ actif }: Props) {
+              if (!actif) return null;
+              const [min] = useState(0);
+              return <p>Capacité minimale : {min}</p>;
+            }
+          choices:
+            - { id: a, label: 'Aucun bug' }
+            - {
+                id: b,
+                label: "Le hook est appelé après un return : l'ordre des hooks change d'un rendu à l'autre",
+              }
+          answer: 'b'
+          explanation: "React retrouve chaque hook **à son rang d'appel**. Le hook d'abord, la décision ensuite. ESLint : `react-hooks/rules-of-hooks`."
+      - type: text
+        title: 'Trois piliers'
+        md: |
+          1. **Outiller** : ESLint et Prettier signalent les fautes avant l'exécution ; la CI refuse un code qui ne passe pas.
+          2. **Tester** : Vitest et Testing Library rejouent en quelques secondes ce que tu cliquais à la main.
+          3. **Protéger** : XSS, jeton, dépendances, secrets.
+      - type: code
+        title: 'ESLint 10 : les jeux de règles empilés'
+        lang: js
+        code: |
+          export default defineConfig([
+            globalIgnores(['dist', 'coverage']),
+            {
+              files: ['**/*.{ts,tsx}'],
+              extends: [
+                js.configs.recommended,
+                tseslint.configs.recommendedTypeChecked, // règles qui lisent les types
+                reactHooks.configs.flat.recommended,
+                reactRefresh.configs.vite,
+                jsxA11y.flatConfigs.recommended,         // le RGAA dans l'éditeur
+              ],
+              languageOptions: {
+                parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+              },
+              rules: { 'react-hooks/exhaustive-deps': 'error' },
+            },
+          ]);
+        caption: 'Le lint typé voit une promesse oubliée (no-floating-promises) ou un any qui se propage. Coût : 2 à 3 fois plus lent.'
+      - type: text
+        title: "jsx-a11y : ce qu'il refuse"
+        md: |
+          | Règle | Faute typique |
+          |---|---|
+          | `alt-text` | `<img src="/plan.png" />` |
+          | `click-events-have-key-events` | `<div onClick={…}>` |
+          | `no-static-element-interactions` | un `div` qui joue le bouton |
+          | `anchor-is-valid` | `<a href="javascript:void(0)">` |
+          | `label-has-associated-control` | `<label>Capacité</label>` seul |
+          | `aria-props` | `aria-labeled` (n'existe pas) |
+
+          Le lint lit le **code**, pas le rendu : il ne remplace ni l'audit RGAA ni un essai au lecteur d'écran.
+      - type: code
+        title: 'La CI relance tout sur une machine neuve'
+        lang: yaml
+        code: |
+          name: CI
+          on: [push, pull_request]
+          jobs:
+            qualite:
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v7
+                - uses: actions/setup-node@v7
+                  with: { node-version: 24, cache: npm }
+                - run: npm ci
+                - run: npm run lint && npm run format:check
+                - run: npm run typecheck
+                - run: npm test
+                - run: npm run build
+        caption: 'npm ci installe exactement le lockfile. La première erreur arrête tout : CI rouge, fusion bloquée.'
+      - type: question
+        question:
+          id: l1-npm-ci
+          type: single
+          prompt: 'Pourquoi `npm ci` plutôt que `npm install` en CI ?'
+          choices:
+            - {
+                id: a,
+                label: 'Il installe exactement package-lock.json : le même résultat que chez toi',
+              }
+            - { id: b, label: 'Il est plus récent' }
+          answer: 'a'
+          explanation: 'npm install peut mettre à jour le lockfile ; npm ci le respecte ou échoue.'
+
+  - slug: tester-comme-un-utilisateur
+    title: 'Tester un composant comme un utilisateur'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l2-pyramide
+          type: single
+          prompt: 'Où tester la fonction pure urlSure() ?'
+          choices:
+            - { id: a, label: 'Un test de bout en bout avec Playwright' }
+            - { id: b, label: 'Un test unitaire, sans interface' }
+          answer: 'b'
+          explanation: '**Pyramide** : beaucoup de tests unitaires rapides, des tests de composants, peu de bout en bout (parcours critiques). On teste **au plus bas niveau possible**.'
+      - type: code
+        title: 'Vitest dans vite.config.ts'
+        lang: ts
+        code: |
+          test: {
+            environment: 'jsdom',            // un DOM simulé, sans navigateur
+            setupFiles: ['./src/tests/setup.ts'],
+            css: false,                      // le comportement, pas l'apparence
+          },
+        caption: "Pas de globals : describe, it, expect s'importent depuis vitest."
+      - type: code
+        title: 'render, screen, expect'
+        lang: tsx
+        code: |
+          describe('CarteSalle', () => {
+            it('affiche le nom et la capacité', () => {
+              render(<CarteSalle salle={salle} onDemander={vi.fn()} />);
+              expect(screen.getByRole('heading', { name: 'Salle du Port' })).toBeInTheDocument();
+              expect(screen.getByText('Port-Neuf · 120 places')).toBeInTheDocument();
+            });
+
+            it('appelle onDemander au clic', async () => {
+              const onDemander = vi.fn();
+              render(<CarteSalle salle={salle} onDemander={onDemander} />);
+              await userEvent.click(screen.getByRole('button', { name: /demander une réservation/i }));
+              expect(onDemander).toHaveBeenCalledWith(salle);
+            });
+          });
+        caption: 'Monter, regarder comme un utilisateur, vérifier. userEvent joue le geste, vi.fn() espionne la prop.'
+      - type: text
+        title: 'Les requêtes de Testing Library'
+        md: |
+          Cherche **comme un utilisateur** : par rôle, puis par texte, l'identifiant technique en dernier recours.
+
+          | Requête | Pour |
+          |---|---|
+          | `getByRole('button', { name: /demander/i })` | élément par rôle + nom accessible |
+          | `getByLabelText('Capacité minimale')` | un champ, par son label |
+          | `getByText('3 salles')` | un texte visible |
+          | `getByAltText('Plan')` | une image |
+          | `getByTestId('plan')` | dernier recours |
+
+          `getBy` doit exister · `queryBy` peut manquer · `findBy` **va apparaître** (async) · `getAllBy` plusieurs.
+      - type: tip
+        md: |
+          **L'accessibilité rend le test possible** : `getByRole('button')` ne trouve pas un `<div onClick>`, mais trouve un vrai `<button>`. Le bon HTML se teste tout seul.
+      - type: question
+        question:
+          id: l2-findby
+          type: single
+          prompt: 'La liste apparaît après un chargement asynchrone. Quelle requête utiliser ?'
+          choices:
+            - { id: a, label: 'getByText' }
+            - { id: b, label: 'await findByText' }
+            - { id: c, label: 'queryByText' }
+          answer: 'b'
+          explanation: "findBy attend que l'élément apparaisse (il renvoie une promesse)."
+
+  - slug: simuler-api
+    title: "Simuler l'API, choisir quoi tester"
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l3-retry
+          type: single
+          prompt: 'Pourquoi créer un QueryClient avec retry: false dans les tests ?'
+          choices:
+            - { id: a, label: "Pour que l'erreur arrive tout de suite au lieu de réessayer 3 fois" }
+            - { id: b, label: 'Pour accélérer le build' }
+          answer: 'a'
+          explanation: 'Et un client **neuf par test** : aucun cache partagé entre deux tests.'
+      - type: code
+        title: 'Deux outils'
+        lang: tsx
+        code: |
+          // fetch devient un espion : pas de réseau
+          export function simulerApi(statut: number, corps: unknown) {
+            return vi
+              .spyOn(globalThis, 'fetch')
+              .mockImplementation(() => Promise.resolve(Response.json(corps, { status: statut })));
+          }
+
+          // un client Query neuf par test, sans réessai
+          export function rendreAvecQuery(ui: ReactNode) {
+            const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+            return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+          }
+        caption: 'Espion : aucune dépendance. MSW : un faux serveur, utile quand beaucoup de tests partagent des réponses.'
+      - type: code
+        title: "Les trois états d'un chargement"
+        lang: tsx
+        code: |
+          it('affiche le chargement puis les salles', async () => {
+            simulerApi(200, pageDe(SALLES_TEST));
+            rendreAvecQuery(<Catalogue />);
+            expect(screen.getByRole('status')).toHaveTextContent('Chargement');
+            expect(await screen.findByText('3 salles')).toBeInTheDocument();
+          });
+
+          it('affiche une alerte en cas d’erreur', async () => {
+            simulerApi(500, PANNE);
+            rendreAvecQuery(<Catalogue />);
+            expect(await screen.findByRole('alert')).toHaveTextContent('Panne simulée.');
+          });
+      - type: text
+        title: 'Que tester, que laisser'
+        md: |
+          | ✅ À tester | ❌ À laisser |
+          |---|---|
+          | ce qui s'affiche (texte, chargement, erreur) | les détails internes (un état, un nom de hook) |
+          | ce qu'on peut faire (cliquer, saisir) | le CSS |
+          | les cas limites (vide, 500, absence) | le code des bibliothèques |
+          | la logique pure (reducer, `urlSure`) | le même cas à trois étages |
+
+          La **couverture** montre ce qui n'a jamais tourné, pas ce qui est juste. Un bon test **échoue quand le comportement casse, et seulement alors**.
+      - type: text
+        title: 'Lire un test rouge'
+        md: |
+          ```
+          FAIL src/composants/CarteSalle.test.tsx > CarteSalle > affiche le nom et la capacité
+          Unable to find an element with the text: Port-Neuf · 120 places.
+          <p class="carte-salle__meta">Port-Neuf · 160 places</p>
+          ❯ CarteSalle.test.tsx:13:19
+          ```
+
+          Lis dans l'ordre : **ce qu'il cherchait**, **ce qu'il a trouvé**, **la ligne**. Ici, le composant affiche la surface au lieu de la capacité.
+
+  - slug: securite-client
+    title: 'Sécurité côté client'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l4-xss
+          type: single
+          prompt: '`nom` vaut `<img src=x onerror=alert(1)>`. Que fait `<h3>{nom}</h3>` en JSX ?'
+          choices:
+            - { id: a, label: 'Exécute alert(1)' }
+            - { id: b, label: 'Affiche le texte tel quel : JSX échappe tout' }
+          answer: 'b'
+          explanation: 'JSX transforme tout texte en texte. Le HTML ne devient du HTML que si tu le demandes avec `dangerouslySetInnerHTML`.'
+      - type: text
+        title: 'OWASP Top 10 (2025) côté frontend'
+        md: |
+          | Catégorie | Côté client |
+          |---|---|
+          | A01 Contrôle d'accès | masquer un bouton ne protège rien : le **serveur** décide |
+          | A02 Mauvaise configuration | en-têtes absents, CORS trop large → CSP, HTTPS |
+          | A03 Chaîne d'approvisionnement | une dépendance compromise s'exécute chez l'utilisateur → `npm audit`, moins de paquets |
+          | A05 Injection | XSS : JSX, `href`, `innerHTML` |
+          | A07 Authentification | jeton volé ou mal rangé (chapitre 12) |
+
+          Ton bundle est **public** : l'attaquant le lit comme toi.
+      - type: text
+        title: 'Les portes à surveiller'
+        md: |
+          - **`dangerouslySetInnerHTML`** : seulement pour du HTML que tu maîtrises. Venu d'un utilisateur ou de l'API → **DOMPurify**. Jamais pour un simple texte.
+          - **`href` non fiable** : React bloque `javascript:`, mais laisse passer `data:` et `vbscript:`. N'accepte que `http:` et `https:`.
+          - **Liens** : `target="_blank"` avec `rel="noopener noreferrer"`.
+          - **Transport** : HTTPS partout ; pas de jeton dans une URL ni dans un `console.log`.
+      - type: code
+        title: "urlSure : n'accepter que http et https"
+        lang: ts
+        code: |
+          export function urlSure(valeur: string): string | undefined {
+            try {
+              const url = new URL(valeur);
+              return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : undefined;
+            } catch {
+              return undefined; // pas une URL
+            }
+          }
+      - type: code
+        title: "CSP : une liste blanche d'origines"
+        lang: text
+        code: |
+          Content-Security-Policy:
+            default-src 'self';
+            script-src 'self';
+            connect-src 'self' https://api.exemple.fr;
+            img-src 'self' data:
+        caption: "script-src 'self' : ni script en ligne ni onerror=. connect-src : les adresses que fetch peut appeler. C'est le serveur qui envoie l'en-tête."
+      - type: text
+        title: 'npm audit et secrets'
+        md: |
+          - **`npm audit`** : lis le paquet, la gravité, l'avis et le correctif **avant** de lancer `npm audit fix`. Jamais `--force` sans comprendre (mise à jour majeure).
+          - **`VITE_` veut dire public** : `import.meta.env.VITE_*` est remplacé par sa valeur dans le fichier livré, lisible par tout visiteur. Sans préfixe, rien ne sort. Une clé privée reste sur le serveur.
+          - `.env` ignoré par Git, `.env.example` fourni sans valeurs réelles.
+      - type: question
+        question:
+          id: l4-vite-secret
+          type: single
+          prompt: "Peut-on mettre une clé d'API privée dans VITE_OPENAI_KEY ?"
+          choices:
+            - { id: a, label: "Oui, .env n'est pas commité" }
+            - {
+                id: b,
+                label: "Non : elle est copiée dans le bundle, lisible par n'importe quel visiteur",
+              }
+          answer: 'b'
+          explanation: 'Le préfixe VITE_ rend la variable publique. Une clé privée reste côté serveur.'
+      - type: docs
+        links:
+          - {
+              label: 'Testing Library : quelle requête ?',
+              url: 'https://testing-library.com/docs/queries/about#priority',
+            }
+          - { label: 'OWASP Top 10', url: 'https://owasp.org/Top10/' }
+          - {
+              label: 'MDN : Content Security Policy',
+              url: 'https://developer.mozilla.org/fr/docs/Web/HTTP/CSP',
+            }
+          - { label: 'Vitest', url: 'https://vitest.dev/guide/' }
+
+exercises:
+  - slug: lint-tests-securite
+    title: 'Lint, tests et revue de sécurité'
+    minutes: 70
+    goal: "Faire passer la Médiathèque du « ça marche » au « c'est vérifié » : un lint complet, trois fichiers de tests verts, et une courte revue de sécurité."
+    statement: |
+      Départ : ton exercice 12 (ou `exo12-corrige`).
+
+      1. **Partir de l'exercice 12** : `npm install`, puis `npm run lint` (il passe).
+      2. **Brancher jsx-a11y** (si `ERESOLVE` : `.npmrc` avec `legacy-peer-deps=true`).
+      3. **Compléter ESLint** : règles typées, jsx-a11y, `exhaustive-deps` → 6 erreurs à corriger.
+      4. **Ajouter les scripts** : `format:check`, `test`, `test:watch`, `verifier`.
+      5. **Installer Vitest** : jsdom, Testing Library, `setupFiles` dans `vite.config.ts`.
+      6. **Écrire trois tests** : `CarteLivre`, `Recherche`, `Catalogue` (API simulée).
+      7. **Revoir la sécurité** : `SECURITE.md` en 10 lignes au plus, après avoir lu `npm audit`.
+      8. **Vérifier** : `npm run verifier` au vert. Bonus : la CI GitHub Actions.
+    hints:
+      - "Ordre conseillé : le lint d'abord (ses erreurs se corrigent vite), puis les tests, puis la sécurité."
+      - "Les erreurs typiques du lint typé : une promesse non attendue (void navigate(…)), un div cliquable à remplacer par un button, une dépendance d'effet oubliée."
+      - "Pour CarteLivre : vérifie le titre par getByRole('heading'), le bouton désactivé si indisponible (toBeDisabled), et l'appel du callback au clic."
+      - "Pour Catalogue : simulerApi(200, …) puis findByText ; simulerApi(500, …) puis findByRole('alert'). Pense à vi.restoreAllMocks() après chaque test."
+      - "SECURITE.md : où est le jeton et pourquoi, ce qui empêche une XSS (JSX, pas d'innerHTML), les liens externes, le résultat de npm audit (prod ou outillage ?), aucune clé dans VITE_."
+    solution: |
+      ```tsx
+      // CarteLivre.test.tsx
+      describe('CarteLivre', () => {
+        it('affiche le titre et l’auteur', () => {
+          render(<CarteLivre livre={LIVRE} onEmprunter={vi.fn()} />);
+          expect(screen.getByRole('heading', { name: LIVRE.titre })).toBeInTheDocument();
+          expect(screen.getByText(LIVRE.auteur)).toBeInTheDocument();
+        });
+        it('désactive Emprunter quand le livre est indisponible', () => {
+          render(<CarteLivre livre={{ ...LIVRE, disponibles: 0 }} onEmprunter={vi.fn()} />);
+          expect(screen.getByRole('button', { name: /emprunter/i })).toBeDisabled();
+        });
+        it('prévient le parent au clic', async () => {
+          const onEmprunter = vi.fn();
+          render(<CarteLivre livre={LIVRE} onEmprunter={onEmprunter} />);
+          await userEvent.click(screen.getByRole('button', { name: /emprunter/i }));
+          expect(onEmprunter).toHaveBeenCalledWith(LIVRE.id);
+        });
+      });
+      ```
+
+      **Recherche** : `userEvent.type(getByLabelText('Rechercher'), 'verne')` puis vérifier que `onChange` reçoit la valeur ; le champ a le focus au montage. **Catalogue** : chargement (`role="status"`), liste (`findByText`), erreur (`findByRole('alert')`). Au corrigé : **9 tests**.
+
+      **SECURITE.md (exemple)**
+      ```
+      - Jeton : sessionStorage (onglet), envoyé en Authorization. Pas de CSRF ; la XSS reste le risque.
+      - XSS : tout passe par JSX, aucun dangerouslySetInnerHTML. Liens d'API filtrés par urlSure.
+      - Liens externes : rel="noopener noreferrer".
+      - Secrets : seule VITE_API_URL est publique, aucune clé dans le bundle.
+      - npm audit : 0 vulnérabilité en production ; 1 modérée dans l'outillage (pas livrée).
+      - À faire côté serveur : CSP script-src 'self', HTTPS, cookie HttpOnly si possible.
+      ```
+
+quiz:
+  - id: q-rules-of-hooks
+    type: single
+    prompt: 'Pourquoi un hook ne doit-il jamais être appelé après un return conditionnel ?'
+    choices:
+      - { id: a, label: "React retrouve l'état de chaque hook par son ordre d'appel" }
+      - { id: b, label: 'Pour la performance' }
+    answer: 'a'
+    explanation: "Si l'ordre change d'un rendu à l'autre, l'état se décale."
+  - id: q-lint-type
+    type: single
+    prompt: 'Quelle erreur seul le lint **typé** peut-il voir ?'
+    choices:
+      - { id: a, label: 'Une promesse non attendue (no-floating-promises)' }
+      - { id: b, label: 'Un point-virgule manquant' }
+      - { id: c, label: 'Une indentation' }
+    answer: 'a'
+    explanation: "Il interroge le compilateur pour savoir qu'une valeur est une promesse."
+  - id: q-a11y-lint
+    type: single
+    prompt: "jsx-a11y ne signale aucune erreur. L'interface est-elle conforme au RGAA ?"
+    choices:
+      - { id: a, label: 'Oui' }
+      - {
+          id: b,
+          label: "Non : le lint lit le code, pas le rendu ; il faut encore l'audit et le lecteur d'écran",
+        }
+    answer: 'b'
+    explanation: "Une absence d'alerte n'est pas une conformité."
+  - id: q-getbyrole
+    type: single
+    prompt: 'Quelle requête Testing Library privilégier ?'
+    choices:
+      - { id: a, label: 'getByTestId' }
+      - { id: b, label: 'getByRole avec le nom accessible' }
+      - { id: c, label: "container.querySelector('.bouton')" }
+    answer: 'b'
+    explanation: "Chercher comme un utilisateur ; l'identifiant technique en dernier recours."
+  - id: q-queryby
+    type: single
+    prompt: "Pour vérifier qu'un élément est **absent**, on utilise :"
+    choices:
+      - { id: a, label: "getBy… (lève une erreur s'il manque)" }
+      - { id: b, label: "queryBy… (renvoie null s'il manque)" }
+      - { id: c, label: 'findBy…' }
+    answer: 'b'
+    explanation: "expect(screen.queryByRole('article')).not.toBeInTheDocument()."
+  - id: q-quoi-tester
+    type: multi
+    prompt: "Qu'est-ce qui mérite un test ?"
+    choices:
+      - { id: a, label: "Le message d'erreur quand l'API répond 500" }
+      - { id: b, label: 'La couleur du bouton' }
+      - { id: c, label: "Le reducer d'authentification" }
+      - { id: d, label: "Le nom interne d'un useState" }
+    answer: [a, c]
+    explanation: "Ce que l'utilisateur voit et fait, les cas limites, la logique pure."
+  - id: q-href
+    type: single
+    prompt: "Un lien vient de l'API. Quels protocoles accepter dans href ?"
+    choices:
+      - { id: a, label: 'Tous, React filtre' }
+      - { id: b, label: 'Seulement http: et https:' }
+    answer: 'b'
+    explanation: 'React bloque javascript: mais laisse passer data: et vbscript:.'
+  - id: q-dangerously
+    type: single
+    prompt: "Un commentaire d'utilisateur contient du HTML. Comment l'afficher sans risque ?"
+    choices:
+      - { id: a, label: '<p>{commentaire}</p> (texte échappé)' }
+      - { id: b, label: 'dangerouslySetInnerHTML sans traitement' }
+    answer: 'a'
+    explanation: "Si le HTML doit vraiment être rendu, il faut d'abord l'assainir (DOMPurify)."
+  - id: q-csp
+    type: single
+    prompt: "Que bloque `script-src 'self'` dans une CSP ?"
+    choices:
+      - { id: a, label: "Les scripts d'autres origines, les scripts en ligne et les onerror=" }
+      - { id: b, label: 'Les images externes' }
+    answer: 'a'
+    explanation: "Même si une XSS passe, le navigateur refuse d'exécuter le script injecté."
+  - id: q-audit-force
+    type: single
+    prompt: 'npm audit propose `npm audit fix --force`. Que faire ?'
+    choices:
+      - { id: a, label: 'Le lancer tout de suite' }
+      - {
+          id: b,
+          label: 'Lire le rapport : paquet, gravité, prod ou outillage, et ce que --force mettrait à jour (souvent une version majeure)',
+        }
+    answer: 'b'
+    explanation: "--force peut casser l'application avec une mise à jour majeure."
+
+sheet: |
+  ## Lint
+
+  ESLint 10 à plat : `recommendedTypeChecked` (`projectService`) + `react-hooks` + `jsx-a11y` + `react-refresh`. `exhaustive-deps: 'error'`.
+
+  - **rules-of-hooks** : hooks au sommet, **avant** tout `return`/`if`.
+  - **jsx-a11y** : `alt`, pas de `div onClick`, `label` associé, ARIA valide. Ne remplace pas l'audit RGAA.
+
+  ## CI
+
+  `npm ci` → `lint && format:check` → `typecheck` → `test` → `build`. Rouge = fusion bloquée. En local : `npm run verifier`.
+
+  ## Tests
+
+  Pyramide : **unitaire** (fonction pure) > **composant** (jsdom, API simulée) > **E2E** (Playwright, parcours critiques).
+
+  ```tsx
+  render(<Carte … />);
+  await userEvent.click(screen.getByRole('button', { name: /demander/i }));
+  expect(onDemander).toHaveBeenCalledWith(salle);
+  ```
+
+  Priorité : `getByRole` > `getByLabelText` > `getByText` > `getByTestId`. `getBy` (existe) · `queryBy` (absent) · `findBy` (va apparaître) · `getAllBy`.
+
+  API : `vi.spyOn(globalThis, 'fetch')` + `QueryClient` **neuf, retry: false** par test. Tester : affichage, actions, cas limites, logique pure. Pas : état interne, CSS, bibliothèques. Couverture ≠ justesse.
+
+  Test rouge : **cherché → trouvé → ligne**.
+
+  ## Sécurité client
+
+  | Porte | Réflexe |
+  |---|---|
+  | XSS | JSX échappe ; `dangerouslySetInnerHTML` → DOMPurify |
+  | `href` | `http:`/`https:` seulement (`new URL().protocol`) |
+  | `_blank` | `rel="noopener noreferrer"` |
+  | CSP | `default-src 'self'; script-src 'self'; connect-src …` |
+  | Dépendances | lire `npm audit`, jamais `--force` à l'aveugle |
+  | Secrets | **`VITE_` = public** ; clé privée côté serveur |
+  | Accès | masquer ≠ protéger : le serveur décide |
