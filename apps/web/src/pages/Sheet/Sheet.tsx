@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { SheetBody } from '../../components/SheetBody';
 import { BackLink, ErrorState, Loading } from '../../components/PageState';
-import { btn } from '../../components/ui';
+import { btn, eyebrow } from '../../components/ui';
 import { api } from '../../lib/queries';
 
 export function Sheet() {
@@ -22,11 +22,11 @@ export function Sheet() {
           Imprimer
         </button>
       </div>
-      <header className="space-y-1 border-b border-border pb-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent-strong">
-          Fiche de révision · chapitre {q.data.number}
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">{q.data.title}</h1>
+      <header className="space-y-2">
+        <p className={eyebrow}>Fiche de révision · chapitre {q.data.number}</p>
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight md:text-4xl">
+          {q.data.title}
+        </h1>
       </header>
       <SheetBody sheet={q.data.sheet} />
       <Link to={`/cours/${course}/fiches`} className={`${btn.secondary} no-print`}>
