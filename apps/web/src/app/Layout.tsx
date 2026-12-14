@@ -23,7 +23,15 @@ export function Layout() {
       {/* Barre latérale (tablette et ordinateur) */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-surface px-3 py-4 md:flex">
         <div className="mb-6 flex items-center justify-between px-2">
-          <span className="text-lg font-semibold tracking-tight">Learn</span>
+          <span className="flex items-center gap-2 text-lg font-bold tracking-tight">
+            <span
+              aria-hidden="true"
+              className="flex size-7 items-center justify-center rounded-lg bg-accent text-sm font-bold text-on-accent"
+            >
+              L
+            </span>
+            Learn
+          </span>
           <ThemeToggle />
         </div>
         <nav aria-label="Navigation principale">
@@ -34,7 +42,7 @@ export function Layout() {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `${linkBase} ${isActive ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:bg-surface-2 hover:text-text'}`
+                    `${linkBase} ${isActive ? 'bg-accent-soft font-semibold text-accent-strong' : 'text-muted hover:bg-surface-2 hover:text-text'}`
                   }
                 >
                   <Icon name={item.icon} />
@@ -50,7 +58,15 @@ export function Layout() {
       <div className="flex min-h-dvh flex-col">
         {/* En-tête mobile */}
         <header className="no-print sticky top-0 z-20 flex items-center justify-between border-b border-border bg-bg/90 px-4 py-2 backdrop-blur md:hidden">
-          <span className="text-lg font-semibold tracking-tight">Learn</span>
+          <span className="flex items-center gap-2 text-lg font-bold tracking-tight">
+            <span
+              aria-hidden="true"
+              className="flex size-7 items-center justify-center rounded-lg bg-accent text-sm font-bold text-on-accent"
+            >
+              L
+            </span>
+            Learn
+          </span>
           <ThemeToggle />
         </header>
 
@@ -88,7 +104,7 @@ export function Layout() {
         {/* Barre d'onglets mobile */}
         <nav
           aria-label="Navigation principale"
-          className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+          className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         >
           <ul className="grid grid-cols-6">
             {navItems.map((item) => (
@@ -100,8 +116,16 @@ export function Layout() {
                     `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${isActive ? 'text-accent-strong' : 'text-muted'}`
                   }
                 >
-                  <Icon name={item.icon} />
-                  {item.label}
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-accent-soft' : ''}`}
+                      >
+                        <Icon name={item.icon} />
+                      </span>
+                      {item.label}
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}

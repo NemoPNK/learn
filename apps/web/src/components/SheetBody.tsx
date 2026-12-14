@@ -1,15 +1,13 @@
 import { splitSheet } from '../lib/sheet';
+import { Callout } from './Callout';
 import { Markdown } from './Markdown';
 
 /** Encadré « À retenir » mis en avant, puis le reste de la fiche. */
 export function Essentials({ md, title = 'À retenir' }: { md: string; title?: string }) {
   return (
-    <section className="essentials rounded-2xl border-l-4 border-accent bg-accent-soft p-4 sm:p-5">
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent-strong">
-        {title}
-      </h2>
+    <Callout title={title} className="essentials">
       <Markdown className="essentials-list">{md}</Markdown>
-    </section>
+    </Callout>
   );
 }
 
