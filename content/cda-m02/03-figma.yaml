@@ -1,0 +1,375 @@
+slug: figma
+number: 3
+title: "Figma, de la maquette au prototype"
+goal: |
+  Construire une maquette au pixel près avec des **pièces réutilisables** (grille, auto layout, variables, styles, composants), la décliner en desktop, la prototyper et la transmettre au développeur.
+
+lessons:
+  - slug: frames-et-grilles
+    title: "Frames, calques et grilles"
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l1-frame-groupe
+          type: single
+          prompt: "Quelle différence entre une **frame** et un **groupe** dans Figma ?"
+          choices:
+            - { id: a, label: "Aucune" }
+            - { id: b, label: "La frame a sa taille, son fond et accepte l'auto layout ; le groupe n'est qu'un lot de calques" }
+            - { id: c, label: "Le groupe accepte l'auto layout, pas la frame" }
+          answer: "b"
+          explanation: "Une frame est une **boîte**, comme un élément HTML. Un groupe prend la taille de son contenu, sans auto layout ni marges : à éviter dans un composant."
+      - type: text
+        title: "Frame, groupe, calque"
+        md: |
+          - **Frame** : un écran ou un bloc. Taille, fond, rayon, auto layout, guides, peut masquer ce qui dépasse.
+          - **Groupe** : un lot de calques déplacés ensemble. Ni auto layout, ni marges.
+          - **Calque** : tout objet (forme, texte, instance). Se **nomme comme une classe CSS** : `carte-salle`, `titre`, `bouton`.
+
+          Un écran est une frame : **390 px** en mobile, **1440 px** en desktop.
+      - type: text
+        title: "Deux frames, deux grilles"
+        md: |
+          | | Mobile | Desktop |
+          |---|---|---|
+          | Frame | 390 px | 1440 px |
+          | Colonnes | 4 | 12 |
+          | Marge latérale | 16 px | 120 px (contenu 1200 px) |
+          | Gouttière | 16 px | 24 px |
+
+          Une carte sur 4 colonnes desktop : 4 × 78 + 3 × 24 = **384 px** → trois cartes par ligne.
+      - type: tip
+        md: |
+          Raccourcis clés : **V** déplacer · **F** frame · **R/T** rectangle/texte · **K** mise à l'échelle · **Maj+A** auto layout · **Ctrl+Alt+K** composant · **Alt+survol** mesurer · **Maj+G** grilles.
+      - type: question
+        question:
+          id: l1-desktop-cols
+          type: single
+          prompt: "Sur une grille desktop de 12 colonnes, combien de colonnes occupe une carte pour en avoir 3 par ligne ?"
+          choices:
+            - { id: a, label: "3" }
+            - { id: b, label: "4" }
+            - { id: c, label: "6" }
+          answer: "b"
+          explanation: "12 ÷ 3 = **4 colonnes** par carte."
+
+  - slug: auto-layout
+    title: "L'auto layout, comme Flexbox"
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l2-hug
+          type: single
+          prompt: "Un bouton qui s'allonge avec son libellé est en mode…"
+          choices:
+            - { id: a, label: "Fixed" }
+            - { id: b, label: "Fill container" }
+            - { id: c, label: "Hug contents" }
+          answer: "c"
+          explanation: "**Hug** : la taille épouse le contenu. En CSS : `fit-content`."
+      - type: text
+        title: "La frame range ses enfants"
+        md: |
+          Avec l'auto layout, tu ne places plus les calques, tu **décris une règle** :
+
+          - **Direction** : verticale, horizontale, retour à la ligne, grille ;
+          - **Espacement** : *gap* entre enfants, *padding* entre bord et enfants ;
+          - **Alignement** : neuf positions ;
+          - **Taille** : Hug, Fill, Fixed.
+
+          L'ordre des calques devient l'ordre d'affichage… et plus tard l'ordre du HTML.
+      - type: text
+        title: "Hug, Fill, Fixed"
+        md: |
+          | Réglage | Qui décide | Exemple | En CSS |
+          |---|---|---|---|
+          | **Hug** | le contenu | bouton qui s'allonge | `fit-content` |
+          | **Fill** | le parent | carte qui remplit sa colonne | `flex: 1` |
+          | **Fixed** | toi | couverture de 160 px | `height` fixe |
+          | **Min/max** | toi, en bornes | contenu ≤ 1200 px | `max-width` |
+      - type: tip
+        md: |
+          **Règle d'or** : en hauteur, laisse presque toujours **Hug**. Un vrai texte plus long que prévu ne doit jamais déborder.
+      - type: question
+        question:
+          id: l2-fill-css
+          type: single
+          prompt: "Quel est l'équivalent CSS de **Fill container** dans une pile flex ?"
+          choices:
+            - { id: a, label: "width: fit-content" }
+            - { id: b, label: "flex: 1" }
+            - { id: c, label: "position: absolute" }
+          answer: "b"
+          explanation: "Fill = prendre la place libre du parent, soit `flex: 1`."
+
+  - slug: variables-styles-composants
+    title: "Variables, styles et composants"
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l3-nommage
+          type: single
+          prompt: "Comment nommer la couleur principale bleu foncé d'Agora ?"
+          choices:
+            - { id: a, label: "couleur/bleu-fonce" }
+            - { id: b, label: "couleur/primaire" }
+            - { id: c, label: "#1F4E5F" }
+          answer: "b"
+          explanation: "On nomme par le **rôle**, jamais par l'apparence. Si la couleur change, le nom reste juste."
+      - type: text
+        title: "Variable ou style ?"
+        md: |
+          - **Variable** : une valeur nommée (couleur, nombre). S'applique au fond, au gap, au rayon.
+          - **Style** : un ensemble de propriétés (texte : police + taille + graisse ; effet : ombre ; grille).
+
+          **Règle du module** : couleurs, espacements et rayons en **variables** ; typographie et ombres en **styles**.
+
+          Le nom Figma devient la variable CSS : `couleur/primaire` → `--couleur-primaire`, `espace/16` → `--espace-16`. Une barre oblique crée un groupe.
+      - type: text
+        title: "Six styles de texte suffisent"
+        md: |
+          | Style | Taille / interligne | Graisse |
+          |---|---|---|
+          | titre/h1 | 32 / 40 | 700 |
+          | titre/h2 | 24 / 32 | 700 |
+          | titre/h3 | 20 / 28 | 600 |
+          | texte/corps | 16 / 24 | 400 |
+          | texte/petit | 14 / 20 | 400 |
+          | texte/etiquette | 12 / 16 | 600 |
+
+          Une seule famille en trois graisses : chaque graisse est un fichier que le navigateur télécharge.
+      - type: text
+        title: "Composant, instance, variante"
+        md: |
+          - **Composant** : le modèle, créé une fois (Ctrl+Alt+K).
+          - **Instance** : une copie liée. On modifie textes et propriétés ; **détacher casse le lien**.
+          - **Variante** : une version du même composant (`type=primaire`, `etat=desactive`).
+
+          Les **propriétés de composant** (variante, texte, booléen, échange d'instance, slot) sont les futures **props React**.
+      - type: tip
+        md: |
+          Un champ a au moins **quatre états** : normal, focus, erreur, désactivé. S'ils ne sont pas dessinés, le développeur les inventera.
+      - type: question
+        question:
+          id: l3-instance
+          type: single
+          prompt: "Tu changes le rayon du composant `carte-salle`. Que deviennent les 12 cartes du catalogue ?"
+          choices:
+            - { id: a, label: "Rien, il faut les modifier une à une" }
+            - { id: b, label: "Elles suivent, ce sont des instances liées" }
+            - { id: c, label: "Elles sont détachées automatiquement" }
+          answer: "b"
+          explanation: "Un composant se modifie **une fois**, ses instances suivent. C'est déjà l'idée d'un composant React."
+
+  - slug: desktop-prototype-relais
+    title: "Desktop, prototype et passage de relais"
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l4-breakpoint
+          type: single
+          prompt: "Qu'est-ce qu'un **point de rupture** ?"
+          choices:
+            - { id: a, label: "La largeur d'un modèle de téléphone précis" }
+            - { id: b, label: "Une largeur où la mise en page change" }
+            - { id: c, label: "Une erreur d'affichage" }
+          answer: "b"
+          explanation: "C'est le **contenu** qui décide (ligne trop longue, carte trop étroite), pas un modèle d'appareil."
+      - type: text
+        title: "Points de rupture et desktop"
+        md: |
+          - **< 640 px** : une colonne, filtres empilés, menu replié.
+          - **640 à 1023 px** : deux colonnes.
+          - **≥ 1024 px** : trois cartes, navigation et filtres en ligne, contenu limité à 1200 px.
+
+          En desktop, on **réarrange**, on ne redessine pas : mêmes composants, mêmes variables.
+      - type: text
+        title: "Prototyper"
+        md: |
+          Une interaction = **déclencheur** (On tap, While hovering, After delay…) + **action** (Navigate to, Back, Open overlay, Change to) + **animation** (Instant, Dissolve, Smart animate…).
+
+          Un prototype se juge **dans la main, sur téléphone, par quelqu'un qui ne l'a pas dessiné**. Il ne montre jamais la latence ni les erreurs.
+      - type: text
+        title: "Inspecter et exporter"
+        md: |
+          Sans Dev Mode (plan gratuit) : **sélectionner** (valeurs dans le panneau Design), **mesurer** (Alt + survol), **copier le CSS** (à relire), **exporter**.
+
+          - Icônes en **SVG** ; photos en **JPG** à leur taille d'affichage (2x max).
+          - **Rien** pour ce que le CSS dessine : dégradés, rayons, ombres, bordures.
+          - Nomme l'export comme le fichier attendu : `icone-recherche.svg`, pas `Vector 12.svg`.
+      - type: text
+        title: "Passer le relais"
+        md: |
+          1. **Nommer** : les noms du futur code.
+          2. **Dessiner les états** : survol, focus, désactivé, erreur, chargement, liste vide.
+          3. **Textes réels** : le titre le plus long, jamais de faux texte.
+          4. **Penser accessible** : contraste **4,5:1** (3:1 grands textes et composants), cibles de **44 px**, ordre de lecture.
+          5. **Décrire** : ce qui se passe au clic, après l'envoi, en cas de 409.
+          6. **Partager** : lien en lecture, page Composants à jour.
+      - type: question
+        question:
+          id: l4-contraste
+          type: single
+          prompt: "Quel contraste minimal pour un texte de taille normale (WCAG AA) ?"
+          choices:
+            - { id: a, label: "3:1" }
+            - { id: b, label: "4,5:1" }
+            - { id: c, label: "7:1" }
+          answer: "b"
+          explanation: "**4,5:1** pour le texte, 3:1 pour les grands textes et les composants d'interface (bordures de champ, icônes)."
+      - type: docs
+        links:
+          - { label: "Figma : guide de l'auto layout", url: "https://help.figma.com/hc/en-us/articles/360040451373" }
+          - { label: "Figma : variables", url: "https://help.figma.com/hc/en-us/articles/15339657135383" }
+
+exercises:
+  - slug: maquette-mediatheque
+    title: "Maquette, desktop et prototype de la Médiathèque"
+    minutes: 120
+    goal: "Transformer le wireframe de l'exercice 1 en maquette Figma à base de composants, la décliner en desktop et la prototyper."
+    statement: |
+      **Partie 1, mobile** : fichier à 3 pages, variables (couleur, espace, rayon), 4 styles de texte en **Nunito Sans**, composants en-tête, carte, bouton. Écran de 390 px avec 6 livres, au moins un emprunté. Bouton : primaire et désactivé.
+
+      Identité : primaire `#4A2C7A`, accent `#E3B23C`, fond `#FAF8FC`, surface `#FFFFFF`, bordure `#DDD8E6`, texte `#1C1C1C`, texte atténué `#5F5A6B`.
+
+      **Partie 2** :
+      - Desktop : frame 1440, 12 colonnes, marge 120, gouttière 24, **4 cartes par ligne**.
+      - Prototype : catalogue → fiche → confirmation, retour au catalogue, testé sur téléphone.
+      - **Fiche d'inspection** de la carte livre : couleurs, police, graisse, taille, marges, écarts, rayons.
+    hints:
+      - "Crée les variables et les styles **avant** de dessiner : chaque valeur posée ensuite doit être liée."
+      - "Construis la carte en piles auto layout imbriquées, textes en Hug, la carte en Fill dans sa colonne."
+      - "L'accent jaune n'accepte que du texte sombre : #1C1C1C sur #E3B23C fait 8,7:1, le blanc seulement 2:1."
+      - "Desktop : 4 cartes par ligne = 3 colonnes chacune. Calcule 3 × 78 + 2 × 24."
+    solution: |
+      **Fiche d'inspection de référence (desktop entre parenthèses)**
+
+      | Élément | Valeurs |
+      |---|---|
+      | Carte | fond #FFFFFF, bord 1 #DDD8E6, rayon 12, ombre légère |
+      | Couverture | hauteur 160 (200), padding 16, couleur du livre |
+      | Titre de couverture | 700, 16/24 (20/28), blanc, liseré 32 × 4 #E3B23C |
+      | Corps | padding 16, pile verticale, écart 8 |
+      | Titre / auteur | 600 16/24 / 400 14/20, #1C1C1C |
+      | Année et genre | 400 14/20, #5F5A6B |
+      | Badge Disponible | hauteur 28, pilule, 600 14/20, #1E6B3E sur #E3F2E8 |
+      | Bouton Emprunter | hauteur 48, rayon 8, 600 16/24, blanc sur #4A2C7A |
+
+      **Grille desktop** : 12 colonnes de 78 px, marge 120, gouttière 24. Une carte = 3 colonnes + 2 gouttières = **282 px**. En mobile : 2 cartes de 171 px, marges et écart de 16.
+
+      **Prototype** : 3 écrans, chacun correspond à une réponse d'API (`GET /livres`, `GET /livres/{id}`, `POST /emprunts`).
+
+quiz:
+  - id: q-figma-f
+    type: single
+    prompt: "Quel raccourci crée une frame ?"
+    choices:
+      - { id: a, label: "F" }
+      - { id: b, label: "R" }
+      - { id: c, label: "K" }
+    answer: "a"
+    explanation: "F = frame, R = rectangle, K = mise à l'échelle, Maj+A = auto layout."
+  - id: q-mobile-grille
+    type: single
+    prompt: "Grille mobile de référence du module ?"
+    choices:
+      - { id: a, label: "4 colonnes, marges 16, gouttière 16" }
+      - { id: b, label: "12 colonnes, marges 120, gouttière 24" }
+      - { id: c, label: "2 colonnes, sans marge" }
+    answer: "a"
+    explanation: "Mobile 390 px, 4 colonnes, 16/16. Desktop 1440 px, 12 colonnes, 120/24."
+  - id: q-hauteur
+    type: single
+    prompt: "En hauteur, quel réglage laisser presque toujours ?"
+    choices:
+      - { id: a, label: "Fixed" }
+      - { id: b, label: "Hug" }
+      - { id: c, label: "Fill" }
+    answer: "b"
+    explanation: "Hug en hauteur, pour qu'un texte plus long que prévu ne déborde jamais."
+  - id: q-var-style
+    type: multi
+    prompt: "Qu'est-ce qui va dans des **variables** (règle du module) ?"
+    choices:
+      - { id: a, label: "Les couleurs" }
+      - { id: b, label: "Les espacements" }
+      - { id: c, label: "La typographie" }
+      - { id: d, label: "Les rayons" }
+    answer: [a, b, d]
+    explanation: "Couleurs, espacements, rayons en variables. Typographie et ombres en **styles**."
+  - id: q-detacher
+    type: single
+    prompt: "Que se passe-t-il quand on **détache** une instance ?"
+    choices:
+      - { id: a, label: "Elle suit toujours le composant" }
+      - { id: b, label: "Le lien avec le composant est cassé" }
+      - { id: c, label: "Elle devient une variante" }
+    answer: "b"
+    explanation: "Détacher casse le lien : les changements du composant ne la suivront plus. À éviter."
+  - id: q-props
+    type: single
+    prompt: "Les propriétés de composant Figma préfigurent…"
+    choices:
+      - { id: a, label: "Les props d'un composant React" }
+      - { id: b, label: "Les routes d'API" }
+      - { id: c, label: "Les tables de la base" }
+    answer: "a"
+    explanation: "Variante, texte, booléen, échange d'instance → props du futur composant."
+  - id: q-export
+    type: single
+    prompt: "Que faut-il exporter depuis Figma ?"
+    choices:
+      - { id: a, label: "Tout, y compris les dégradés et les ombres en PNG" }
+      - { id: b, label: "Seulement ce que le CSS ne sait pas dessiner (icônes SVG, photos)" }
+      - { id: c, label: "Rien, le développeur redessine tout" }
+    answer: "b"
+    explanation: "Chaque fichier exporté est une requête de plus. Le CSS dessine rayons, ombres, dégradés, bordures."
+  - id: q-cible
+    type: single
+    prompt: "Taille de cible tactile minimale retenue pour Agora ?"
+    choices:
+      - { id: a, label: "24 px" }
+      - { id: b, label: "44 px" }
+      - { id: c, label: "64 px" }
+    answer: "b"
+    explanation: "44 px pour Agora (WCAG 2.2 exige au moins 24 × 24 px en AA)."
+
+sheet: |
+  ## Structure
+
+  - **Frame** = boîte (taille, fond, auto layout). **Groupe** = simple lot (à éviter dans un composant). **Calque** nommé comme une classe CSS.
+  - Mobile **390 px, 4 col., marges 16, gouttière 16**. Desktop **1440 px, 12 col., marges 120, gouttière 24**, contenu 1200.
+
+  ## Auto layout ≈ Flexbox
+
+  Direction · gap · padding · alignement · taille.
+
+  | Hug | Fill | Fixed | Min/Max |
+  |---|---|---|---|
+  | le contenu | le parent | toi | bornes |
+  | `fit-content` | `flex: 1` | taille fixe | `max-width` |
+
+  **Hauteur : Hug presque toujours.**
+
+  ## Variables, styles, composants
+
+  - Variables : couleurs, espaces, rayons. Styles : texte, ombres.
+  - Nommer par le **rôle** : `couleur/primaire` → `--couleur-primaire`.
+  - 6 styles de texte : h1 32/40·700, h2 24/32·700, h3 20/28·600, corps 16/24·400, petit 14/20·400, étiquette 12/16·600.
+  - **Composant** (modèle) → **instance** (copie liée, ne pas détacher) → **variante** (`type`, `etat`). Propriétés = futures **props**.
+  - Champ : 4 états minimum (normal, focus, erreur, désactivé).
+
+  ## Desktop et prototype
+
+  - Points de rupture : < 640 · 640–1023 · ≥ 1024. Le contenu décide.
+  - Desktop : **réarranger**, pas redessiner.
+  - Interaction = déclencheur + action + animation. Tester sur téléphone, par quelqu'un d'autre.
+
+  ## Relais au développeur
+
+  Nommer · dessiner les états · textes réels · accessible (**4,5:1**, 3:1, cibles **44 px**) · décrire les comportements · partager.
+  Exporter seulement SVG (icônes) et JPG (photos, 2x max), bien nommés.

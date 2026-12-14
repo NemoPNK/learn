@@ -71,7 +71,7 @@ export const lessonSchema = z.object({
 export const exerciseSchema = z.object({
   slug,
   title: z.string().min(1),
-  minutes: z.number().int().min(1).max(60),
+  minutes: z.number().int().min(1).max(240),
   goal: md,
   statement: md,
   hints: z.array(md).min(1),
