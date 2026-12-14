@@ -1,7 +1,7 @@
 /* Service worker de Learn : appli installable et fiches lisibles hors connexion.
    Pas de bibliothèque : trois règles simples, lisibles ici. */
-const SHELL = 'learn-shell-v1';
-const DATA = 'learn-data-v1';
+const SHELL = 'learn-shell-v2';
+const DATA = 'learn-data-v2';
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -24,7 +24,8 @@ self.addEventListener('activate', (event) => {
 async function networkFirst(request, cacheName, key = request) {
   const cache = await caches.open(cacheName);
   try {
-    const response = await fetch(request);
+    // no-store : toujours la version en ligne quand le réseau répond.
+    const response = await fetch(request, { cache: 'no-store' });
     if (response.ok) await cache.put(key, response.clone());
     return response;
   } catch (error) {

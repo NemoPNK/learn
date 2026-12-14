@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { api } from './queries';
 
 /** Cache du service worker qui garde la session et le contenu des cours (voir public/sw.js). */
-const DATA_CACHE = 'learn-data-v1';
+const DATA_CACHE = 'learn-data-v2';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('online', onChange);

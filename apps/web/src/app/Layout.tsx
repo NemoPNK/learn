@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router';
 import { Icon } from '../components/Icon';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useOffline } from '../lib/offline';
+import { APP_VERSION, useNewVersion } from '../lib/update';
 import { navItems } from './navigation';
 
 const linkBase =
@@ -9,6 +10,7 @@ const linkBase =
 
 export function Layout() {
   const offline = useOffline();
+  const outdated = useNewVersion();
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
       <a
@@ -42,6 +44,7 @@ export function Layout() {
             ))}
           </ul>
         </nav>
+        <p className="mt-auto px-3 text-xs text-muted">Version {APP_VERSION}</p>
       </aside>
 
       <div className="flex min-h-dvh flex-col">
@@ -55,6 +58,21 @@ export function Layout() {
           id="contenu"
           className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-10"
         >
+          {outdated && (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent bg-accent-soft px-3 py-2 text-sm"
+            >
+              <span>Une nouvelle version de Learn est en ligne.</span>
+              <button
+                type="button"
+                className="font-semibold text-accent-strong underline"
+                onClick={() => window.location.reload()}
+              >
+                Mettre à jour
+              </button>
+            </div>
+          )}
           {offline && (
             <p
               role="status"
