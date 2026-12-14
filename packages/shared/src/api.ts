@@ -280,3 +280,18 @@ export type FlashDeck = z.infer<typeof flashDeckSchema>;
 
 export const flashFeedbackRequestSchema = z.object({ known: z.boolean() });
 export type FlashFeedbackRequest = z.infer<typeof flashFeedbackRequestSchema>;
+
+// ---------- Révision flash ----------
+
+/** Série courte et chronométrée : questions à choix unique, réponse en un tap. */
+export const SPRINT_SIZE = 10;
+export const SPRINT_SECONDS = 12;
+
+export const sprintSchema = z.object({
+  questions: z.array(
+    publicQuestionSchema.and(
+      z.object({ chapter: z.object({ number: z.number().int(), title: z.string() }) }),
+    ),
+  ),
+});
+export type Sprint = z.infer<typeof sprintSchema>;

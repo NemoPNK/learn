@@ -72,7 +72,7 @@ export function Layout() {
           aria-label="Navigation principale"
           className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         >
-          <ul className="grid grid-cols-5">
+          <ul className="grid grid-cols-6">
             {navItems.map((item) => (
               <li key={item.to}>
                 <NavLink

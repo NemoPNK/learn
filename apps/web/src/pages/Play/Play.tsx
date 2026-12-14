@@ -1,6 +1,6 @@
 import type { FlashCard } from '@learn/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { CodeBlock } from '../../components/CodeBlock';
 import { Markdown } from '../../components/Markdown';
 import { ErrorState, Loading } from '../../components/PageState';
@@ -175,7 +175,7 @@ function Run({ cards, settings, onQuit, onAgain }: RunProps) {
     dispatch({ type: 'mark', known });
   };
   const markRef = useRef(mark);
-  useEffect(() => {
+  useLayoutEffect(() => {
     markRef.current = mark;
   });
 

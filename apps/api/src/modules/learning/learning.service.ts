@@ -21,12 +21,15 @@ import {
   type PublicStep,
   type Question,
   type ReviewQueue,
+  SPRINT_SIZE,
+  type Sprint,
 } from '@learn/shared';
 import { z } from 'zod';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { drawAcrossChapters, scoreByChapter } from '../exam/exam.logic.js';
 import { applyOutcome, initialState, interleave } from '../reviews/review.logic.js';
+import { pickSprint } from '../reviews/sprint.logic.js';
 import { progressByChapter, sumProgress } from './progress.js';
 
 const stepsSchema = z.array(stepSchema);
@@ -551,6 +554,45 @@ export function createLearningService(prisma: PrismaClient) {
     ]);
   }
 
+  /** Révision flash : rappels dus, puis points faibles, puis le reste du cours. */
+  async function sprint(userId: string, now = new Date()): Promise<Sprint> {
+    const single = { data: { path: ['type'], equals: 'single' } };
+    const include = { chapter: { select: { number: true, title: true } } };
+    const [dueItems, weakItems, pool] = await Promise.all([
+      prisma.reviewItem.findMany({
+        where: { userId, nextReviewAt: { lte: now }, question: single },
+        orderBy: { nextReviewAt: 'asc' },
+        take: SPRINT_SIZE,
+        include: { question: { include } },
+      }),
+      // Points faibles : jamais réussies, ou ratées récemment (intervalle remis à 1 jour).
+      prisma.reviewItem.findMany({
+        where: {
+          userId,
+          nextReviewAt: { gt: now },
+          OR: [{ successCount: 0 }, { intervalDays: { lte: 1 } }],
+          question: single,
+        },
+        orderBy: { nextReviewAt: 'asc' },
+        take: SPRINT_SIZE,
+        include: { question: { include } },
+      }),
+      prisma.question.findMany({ where: { origin: 'QUIZ', ...single }, include }),
+    ]);
+    const picked = pickSprint(
+      dueItems.map((i) => i.question),
+      weakItems.map((i) => i.question),
+      pool,
+      SPRINT_SIZE,
+    );
+    return {
+      questions: picked.map((row) => ({
+        ...publicQuestion(questionSchema.parse(row.data), row.id),
+        chapter: row.chapter,
+      })),
+    };
+  }
+
   async function reviewQueue(userId: string, now = new Date()): Promise<ReviewQueue> {
     const where = { userId, nextReviewAt: { lte: now } };
     const [due, items] = await Promise.all([
@@ -628,6 +670,7 @@ export function createLearningService(prisma: PrismaClient) {
     submitExam,
     flashDeck,
     flashFeedback,
+    sprint,
     reviewQueue,
     dashboard,
   };

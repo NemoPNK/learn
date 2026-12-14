@@ -89,6 +89,21 @@ export function Home() {
             </>
           )}
         </div>
+        <Link
+          to="/flash"
+          className={`${card} flex items-center gap-4 p-5 transition-colors hover:bg-surface-2 sm:col-span-2`}
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+            <Icon name="bolt" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Révision flash</span>
+            <span className="block text-sm text-muted">
+              10 questions chronométrées, 2 minutes. Pour aller vite.
+            </span>
+          </span>
+          <Icon name="arrow-right" className="size-5 text-muted" />
+        </Link>
       </section>
 
       <section aria-labelledby="courses" className="space-y-3">
