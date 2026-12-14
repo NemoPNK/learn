@@ -1,0 +1,28 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre onze : React Router et TanStack Query. Deux idées : une adresse pour chaque page, et un vrai gestionnaire pour les données du serveur. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+On commence par le routeur. Il lit l'adresse dans la barre du navigateur, choisit la route qui correspond, et affiche la page, sans redemander de page HTML au serveur. Le serveur n'envoie plus que des données. Dans la version huit de React Router, tout s'importe depuis le paquet react-router.
+En mode déclaratif, on place un BrowserRouter tout en haut, puis on écrit les routes en JSX. Une route parente sert de gabarit, avec un Outlet, l'emplacement où s'affichent les pages enfants. Une route index pour l'accueil. Une route avec un paramètre, comme salles, deux-points, id. Et une route étoile, pour la page introuvable.
+
+Question. Pour aller vers une autre page de l'application, pourquoi ne pas utiliser une simple balise a, avec href ?
+... Parce qu'elle recharge toute l'application. On utilise Link quand l'utilisateur clique pour aller ailleurs. NavLink pour un lien de menu : il ajoute la classe active et aria-current. La fonction navigate, après une action réussie, comme un envoi. Le composant Navigate, pour rediriger pendant le rendu. Et la balise a reste réservée aux liens externes, aux e-mails et aux téléphones.
+
+Deux outils pour lire l'adresse. useParams donne les paramètres du chemin, comme l'identifiant de la salle. Attention, c'est toujours une chaîne, ou undefined : il faut convertir et vérifier. Et useSearchParams lit les filtres après le point d'interrogation. La bonne pratique : l'URL est l'état. Les filtres vivent dans l'adresse, donc on peut partager le lien, ou revenir en arrière.
+Petit détail : en mode déclaratif, il faut un petit composant pour remonter en haut de la page à chaque changement d'adresse.
+
+Passons aux données du serveur. Pourquoi ne pas simplement utiliser useEffect et fetch ? Parce qu'il te manquerait trois choses. Un cache : sans lui, chaque retour sur une page refait la requête. Le partage : deux composants, deux requêtes. Et le rafraîchissement automatique. TanStack Query garde une copie des données, note leur date, et les renouvelle.
+Retiens cette idée : c'est le serveur qui possède les données. Toi, tu n'as qu'une copie qui vieillit. Ne la recopie surtout pas dans un useState : tu aurais deux sources de vérité.
+
+Avec useQuery, on donne deux choses : une clé, et une fonction qui charge les données. La clé contient tout ce que la fonction utilise, par exemple « salles » et les filtres. En retour, on reçoit des drapeaux. isPending : pas encore de données, on affiche « Chargement ». isError : échec, on affiche l'erreur et un bouton « Réessayer ». data : les données. isFetching : une requête est en cours, même si on a déjà des données, donc un indicateur discret. Et isPlaceholderData : les données affichées viennent de la requête précédente, on peut griser la liste.
+
+Les clés fonctionnent comme des chemins. Quand on invalide une clé, toutes celles qui commencent pareil sont touchées. Invalider « salles, sept » touche aussi « salles, sept, disponibilités », mais pas « salles, huit ».
+
+Question. Quelle est la différence entre staleTime et gcTime ?
+... staleTime, c'est la durée pendant laquelle une donnée est considérée comme fraîche : pas de nouvelle requête. Par défaut, zéro. gcTime, c'est la durée pendant laquelle on garde une donnée qui ne sert plus : cinq minutes par défaut. Un exemple : trois allers-retours entre le catalogue et une fiche, c'est dix requêtes sans staleTime, et trois seulement avec trente secondes. C'est le geste d'écoconception le plus simple.
+
+Pour modifier des données, on utilise useMutation. On lui donne la fonction qui envoie la modification, et quand ça réussit, on invalide la clé concernée : TanStack Query recharge les données à jour. Pendant l'envoi, on désactive le bouton. Et en cas d'erreur, on vérifie qu'il s'agit bien d'une erreur de l'API pour afficher son détail, par exemple pour un conflit quatre cent neuf.
+
+Dernier point : l'architecture, en trois couches. Les pages affichent les données, le chargement et les erreurs. Les hooks gèrent les clés, le cache et l'invalidation. Et le client gère les requêtes, les erreurs de l'API et l'adresse du serveur. La règle : un composant n'appelle jamais fetch. Comme ça, changer d'API ne touche que le client.
+
+On récapitule. Une adresse par page. Link pour cliquer, NavLink pour le menu, navigate après une action. useParams renvoie une chaîne à convertir. Les filtres vivent dans l'URL. Les données du serveur, c'est une copie qui vieillit, confiée à TanStack Query, jamais à un useState. Une clé qui contient tout ce que la fonction utilise. staleTime pour la fraîcheur. Une mutation qui invalide. Et jamais de fetch dans un composant.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

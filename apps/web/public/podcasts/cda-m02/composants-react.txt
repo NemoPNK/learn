@@ -1,0 +1,32 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre huit : penser en composants avec React. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+L'idée centrale de React : tu décris le résultat, pas les étapes. Tu dis à quoi l'écran doit ressembler, et React se charge de mettre la page à jour. React est une bibliothèque de rendu, rien de plus. Les pages, les données serveur, les formulaires, ça vient d'autres paquets : React Router, TanStack Query, Zod. Et chaque paquet a un coût, donc on n'ajoute que ce qui sert. React lui-même pèse déjà environ soixante-neuf kilo-octets compressés, avant ta première ligne.
+
+Le projet, fichier par fichier. index point html, la seule page, avec une div root. main point tsx, le point d'entrée, qui monte le composant App dans cette div. Et App point tsx, le composant racine, le haut de l'arbre. Un outil à installer tout de suite : les React DevTools, qui montrent l'arbre des composants, leurs props et leur état. C'est le premier réflexe quand un composant n'affiche pas ce que tu attends.
+
+Passons au JSX : du balisage dans du JavaScript. Ça ressemble à du HTML, mais c'est transformé en appels de fonction. Les accolades insèrent une expression : une variable, un appel, un ternaire. Mais pas de if à l'intérieur. Il faut un seul élément parent, ou un fragment, qui n'ajoute rien à la page.
+Le JSX n'est pas du HTML. Class devient className. For devient htmlFor. Les événements et tabindex s'écrivent en camelCase, comme onClick. Par contre, les attributs aria et data restent inchangés. Et toutes les balises sont fermées, même une image ou un input.
+Pour le style : un fichier CSS par composant, avec des classes préfixées par le nom du composant, parce qu'elles restent globales. L'attribut style est réservé aux valeurs calculées, comme une couleur qui vient des données.
+
+Les composants, maintenant. Trois règles. Un : un nom qui commence par une majuscule, et un composant par fichier. Deux : un rendu pur. Mêmes props, même résultat. Donc pas de nombre aléatoire, pas de date du jour, et pas de requête dans le corps du composant. Trois : les props sont en lecture seule, on ne les modifie jamais.
+
+Question. Pourquoi faut-il éviter salle point equipements point sort dans un composant enfant ?
+... Parce que sort trie le tableau sur place, et ce tableau appartient au parent : tu modifies ses props. On utilise plutôt toSorted, ou une copie avec le spread.
+Et pour passer des choses à un composant : une donnée typée, c'est une prop ; un contenu libre, c'est children.
+
+L'affichage conditionnel. Pour ne rien afficher, on renvoie null. Pour afficher l'un ou l'autre, un ternaire. Et pour afficher quelque chose ou rien, le double et commercial. Attention au piège : si tu écris « n, double et commercial », et que n vaut zéro, React affiche zéro à l'écran. Écris plutôt « n supérieur à zéro ».
+
+Les listes, maintenant. On transforme un tableau en éléments avec map, et chaque élément reçoit une key.
+
+Question. Pourquoi ne pas utiliser l'index du tableau comme key ?
+... Parce qu'avec l'index, React reconnaît les lignes par leur position. Si tu tries la liste, une note saisie dans la première ligne reste en haut, sous une autre salle. Avec l'identifiant de la salle comme key, la note suit la bonne salle. La key dit à React qui est qui. Elle doit être stable, venir des données, et jamais être un nombre aléatoire.
+
+Les événements. On écrit onClick égale fn, ou une fonction fléchée qui appelle fn avec un paramètre. Mais jamais onClick égale fn avec des parenthèses : la fonction serait appelée à chaque rendu, au lieu d'attendre le clic. Et pour qu'un enfant prévienne son parent, le parent lui passe une fonction, un callback, comme onEmprunter.
+
+Comment se passe un rendu ? Trois étapes. Le rendu : React appelle tes fonctions. Quand l'état d'un composant change, il est rendu à nouveau, avec ses enfants. La réconciliation : React compare l'ancienne description et la nouvelle, élément par élément. C'est ça, le Virtual DOM : une description en mémoire. Et le commit : seule la différence est appliquée à la vraie page.
+
+Dernier conseil : dessine l'arbre avant de coder. Chaque bloc de la maquette devient un composant : un en-tête, une section, une recherche, des filtres, une liste, des cartes, un pied de page. Le critère : un nom, une responsabilité. Trop gros, c'est tout dans App. Trop fin, c'est un composant par balise.
+
+On récapitule. On décrit le résultat, React met à jour. JSX : className, htmlFor, camelCase, balises fermées. Un composant : majuscule, rendu pur, props en lecture seule. Attention au zéro avec le double et commercial. Une key stable, jamais l'index. onClick égale fn, sans parenthèses. Et on dessine l'arbre avant de coder.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

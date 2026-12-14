@@ -1,0 +1,31 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre trois : Figma, de la maquette au prototype. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+Commençons par trois mots qu'on confond souvent. La frame, c'est une boîte : un écran ou un bloc, avec une taille, un fond, des coins arrondis, et surtout la possibilité d'utiliser l'auto layout. Le groupe, c'est juste un lot de calques qu'on déplace ensemble, sans marges ni auto layout. À éviter dans un composant. Et le calque, c'est n'importe quel objet. Un conseil : nomme tes calques comme des classes CSS. Carte-salle, titre, bouton.
+Un écran, c'est une frame. Trois cent quatre-vingt-dix pixels de large en mobile, mille quatre cent quarante en desktop. Et chaque frame a sa grille. En mobile : quatre colonnes, des marges de seize pixels, et une gouttière de seize. En desktop : douze colonnes, des marges de cent vingt, une gouttière de vingt-quatre, et un contenu limité à mille deux cents pixels.
+
+Passons à l'outil le plus important : l'auto layout. Il fonctionne comme Flexbox en CSS. Tu ne places plus les calques à la main, tu décris une règle : une direction, verticale ou horizontale ; un espacement entre les enfants, le gap ; une marge intérieure, le padding ; un alignement ; et une taille. Bonus : l'ordre des calques devient l'ordre d'affichage, et plus tard l'ordre du HTML.
+
+Pour la taille, il y a trois réglages. Hug : c'est le contenu qui décide, comme un bouton qui s'allonge avec son texte. En CSS, c'est fit-content. Fill : c'est le parent qui décide, comme une carte qui remplit sa colonne. En CSS, flex un. Et Fixed : c'est toi qui décides, avec une taille fixe. On peut aussi ajouter des bornes, minimum et maximum.
+
+Question. En hauteur, quel réglage faut-il laisser presque toujours ?
+... Hug. Parce qu'un vrai texte, plus long que prévu, ne doit jamais déborder.
+
+Maintenant, les variables et les styles. Une variable, c'est une valeur nommée : une couleur, un nombre. Un style, c'est un ensemble de propriétés : par exemple, pour un texte, la police, la taille et la graisse ensemble. La règle du module : les couleurs, les espacements et les rayons en variables ; la typographie et les ombres en styles.
+Et on nomme par le rôle, pas par l'apparence. Couleur slash primaire, et pas « bleu ». Ce nom deviendra directement une variable CSS : tiret tiret couleur tiret primaire.
+Pour le texte, six styles suffisent : trois titres, h1, h2 et h3, puis le corps de texte à seize pixels, le petit texte, et l'étiquette. Une seule famille de police, en trois graisses maximum. Pourquoi ? Parce que chaque graisse est un fichier que le navigateur doit télécharger.
+
+Les composants, maintenant. Le composant, c'est le modèle, créé une seule fois. L'instance, c'est une copie liée au modèle : tu peux changer son texte, mais si tu la détaches, tu casses le lien. Ne détache pas. Et la variante, c'est une version du même composant : un bouton primaire ou secondaire, actif ou désactivé. Les propriétés de composant, dans Figma, ce sont tes futures props React.
+
+Question. Combien d'états, au minimum, faut-il dessiner pour un champ de formulaire ?
+... Quatre : normal, focus, erreur, et désactivé. Si tu ne les dessines pas, le développeur les inventera.
+
+Passons au desktop. Trois points de rupture : en dessous de six cent quarante pixels, une colonne, filtres empilés, menu replié. Entre six cent quarante et mille vingt-trois, deux colonnes. Et à partir de mille vingt-quatre, trois cartes par ligne, et la navigation en ligne. Le principe : en desktop, on réarrange, on ne redessine pas. Mêmes composants, mêmes variables.
+
+Le prototype. Une interaction se compose de trois choses : un déclencheur, comme un appui ; une action, comme aller vers un autre écran ou ouvrir une fenêtre ; et une animation. Un prototype se juge dans la main, sur un vrai téléphone, par quelqu'un qui ne l'a pas dessiné. Et attention : il ne montre jamais la lenteur du réseau ni les erreurs.
+
+Dernière étape : passer le relais au développeur. Six réflexes. Un : nommer, avec les noms du futur code. Deux : dessiner les états, comme le survol, le chargement ou la liste vide. Trois : utiliser de vrais textes, jamais de faux texte, et prévoir le titre le plus long. Quatre : penser accessible, avec un contraste de quatre virgule cinq pour un, ou trois pour un pour les grands textes, et des cibles de quarante-quatre pixels. Cinq : décrire ce qui se passe au clic, après l'envoi, ou en cas d'erreur. Et six : partager le lien.
+Pour les exports : les icônes en SVG, les photos en JPG à leur taille d'affichage. Et rien du tout pour ce que le CSS sait dessiner : dégradés, coins arrondis, ombres, bordures. Pense aussi à bien nommer tes fichiers : icône-recherche point svg, et pas « Vector douze ».
+
+On récapitule. La frame est une boîte, l'auto layout, c'est Flexbox. Hug, Fill, Fixed, et en hauteur, Hug presque toujours. Variables pour les couleurs et les espaces, styles pour le texte et les ombres. Composant, instance, variante. En desktop, on réarrange. Et on passe le relais avec des noms clairs et tous les états dessinés.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

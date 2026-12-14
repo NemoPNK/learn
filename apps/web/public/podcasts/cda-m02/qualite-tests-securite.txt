@@ -1,0 +1,28 @@
+Salut, et bienvenue dans ce dernier podcast de révision. Chapitre treize : la qualité, avec le lint, les tests, et la sécurité côté client. Le but : passer du « ça marche » au « c'est vérifié ». Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+Trois piliers. Outiller : ESLint et Prettier signalent les fautes avant même l'exécution, et la CI refuse un code qui ne passe pas. Tester : Vitest et Testing Library rejouent en quelques secondes ce que tu cliquais à la main. Et protéger : contre les failles XSS, le vol de jeton, les dépendances douteuses et les fuites de secrets.
+
+On commence par le lint. ESLint, configuré pour connaître les types, les hooks et l'accessibilité. La règle des hooks : ils sont appelés tout en haut du composant, avant tout return ou tout if. La règle des dépendances d'effet est réglée en erreur. Et le plugin d'accessibilité, jsx-a11y, refuse par exemple une image sans alt, une div cliquable qui joue le bouton, un label qui n'est relié à rien, ou un attribut ARIA qui n'existe pas. Mais attention : le lint lit le code, pas le rendu. Il ne remplace ni l'audit RGAA ni un essai au lecteur d'écran.
+La CI enchaîne les étapes : installer avec npm ci, puis lint et formatage, puis vérification des types, puis les tests, puis le build. Si c'est rouge, la fusion est bloquée. En local, un seul script lance tout : npm run vérifier.
+
+Passons aux tests. La pyramide : à la base, beaucoup de tests unitaires, pour les fonctions pures. Au milieu, des tests de composants, dans un faux navigateur, avec une API simulée. Et au sommet, quelques tests de bout en bout, avec Playwright, seulement pour les parcours critiques.
+Un test de composant se lit comme un scénario : on affiche le composant, on clique sur le bouton « Demander », et on vérifie que la bonne fonction a été appelée.
+Pour trouver un élément, on cherche comme un utilisateur. D'abord par rôle, avec getByRole. Puis par label, puis par texte visible. Et l'identifiant de test, seulement en dernier recours. Les variantes : getBy, quand l'élément doit exister. queryBy, quand il peut manquer. findBy, quand il va apparaître, de façon asynchrone. Et getAllBy, pour plusieurs éléments.
+
+Question. Pourquoi getByRole bouton ne trouve-t-il pas une div avec un onClick ?
+... Parce qu'une div n'a pas le rôle de bouton. Un vrai button, lui, est trouvé. C'est une belle leçon : l'accessibilité rend le test possible. Le bon HTML se teste tout seul.
+
+Pour simuler l'API, on espionne fetch avec vi point spyOn, et on crée un QueryClient tout neuf pour chaque test, sans nouvelle tentative en cas d'erreur.
+Que tester ? Ce qui s'affiche : le texte, le chargement, l'erreur. Ce qu'on peut faire : cliquer, saisir. Les cas limites : une liste vide, une erreur cinq cents. Et la logique pure. Que laisser ? Les détails internes, comme un état ou le nom d'un hook. Le CSS. Et le code des bibliothèques. Un bon test échoue quand le comportement casse, et seulement dans ce cas. Et la couverture montre ce qui n'a jamais tourné, pas ce qui est juste.
+Pour lire un test rouge, trois temps : ce qu'il cherchait, ce qu'il a trouvé, et la ligne.
+
+Dernière partie : la sécurité côté client. Première vérité : ton code livré est public. Un attaquant le lit aussi bien que toi. Et masquer un bouton ne protège rien : c'est toujours le serveur qui décide.
+Les portes à surveiller. La faille XSS : le JSX échappe le texte automatiquement, c'est une bonne nouvelle. Mais dangerouslySetInnerHTML ouvre la porte : à réserver au HTML que tu maîtrises, et à nettoyer avec DOMPurify s'il vient d'un utilisateur ou de l'API. Les liens : n'accepte que les adresses en http ou https. Pour un lien qui s'ouvre dans un nouvel onglet, ajoute noopener noreferrer. Une politique de sécurité du contenu, la CSP, limite d'où peuvent venir les scripts. Et le HTTPS partout, sans jeton dans une adresse ni dans la console.
+Les dépendances : npm audit liste les failles connues. Lis le paquet, la gravité et le correctif avant de lancer la réparation, et jamais l'option force sans comprendre.
+
+Question. Une clé d'API privée est rangée dans une variable d'environnement qui commence par VITE tiret bas. Est-ce un problème ?
+... Oui ! Tout ce qui commence par VITE tiret bas est recopié dans le fichier livré, lisible par n'importe quel visiteur. VITE veut dire public. Une clé privée reste sur le serveur. Et le fichier point env ne va jamais dans Git : on fournit un point env point example, sans valeurs réelles.
+
+On récapitule. Un lint qui connaît les types, les hooks et l'accessibilité. Une CI qui bloque quand c'est rouge. Des tests écrits comme un utilisateur, avec getByRole en premier. On teste le comportement, pas les détails. Le serveur décide, le client n'est que du confort. Le JSX échappe, dangerouslySetInnerHTML se nettoie. Et VITE veut dire public.
+
+C'est la fin de ce cours. Bravo d'être allé jusqu'au bout ! Enchaîne avec le quiz dans l'app, et bonne révision. À bientôt !

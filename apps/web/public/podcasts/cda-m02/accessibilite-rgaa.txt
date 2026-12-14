@@ -1,0 +1,28 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre cinq : l'accessibilité numérique et le RGAA. Quand je pose une question, mets sur pause et réponds dans ta tête.
+
+D'abord, pour qui ? En France, on compte environ sept virgule six millions de personnes handicapées. Mais l'accessibilité sert bien plus de monde, parce qu'une même règle aide une personne handicapée, une personne blessée, et une personne simplement pressée. Voir : la cécité, la fatigue visuelle, ou le soleil sur l'écran. Réponse : des contrastes et des alternatives textuelles. Entendre : la surdité, ou un bus bruyant. Réponse : des sous-titres et des transcriptions. Bouger : des tremblements, un bras dans le plâtre, un enfant dans les bras. Réponse : le clavier, et des cibles de quarante-quatre pixels. Comprendre : la dyslexie, le stress, une langue mal maîtrisée. Réponse : des textes clairs et des erreurs écrites.
+
+Ensuite, ce que dit la loi. La loi de deux mille cinq, article quarante-sept, impose que les services publics en ligne soient accessibles. Un décret de deux mille dix-neuf crée le RGAA et la déclaration d'accessibilité. Une ordonnance de deux mille vingt-trois confie le contrôle à l'Arcom, avec une sanction pouvant aller jusqu'à cinquante mille euros, renouvelable. Et depuis le vingt-huit juin deux mille vingt-cinq, l'acte européen sur l'accessibilité concerne aussi une partie du privé : le commerce en ligne, la banque, les transports. Agora est un service de la Ville : il est donc soumis au RGAA.
+
+Trois textes s'emboîtent. Les WCAG, du W3C : les règles internationales, avec trois niveaux, A, double A et triple A. La norme européenne EN trois cent un cinq cent quarante-neuf, qui les reprend. Et le RGAA, la méthode française : cent six critères répartis en treize thématiques, avec des tests concrets. Le niveau visé, c'est le double A.
+
+Question. Un critère est non conforme sur une seule page de l'échantillon. Qu'est-ce que ça change pour l'audit ?
+... Il est non conforme pour tout l'audit. Et le taux de conformité, c'est le nombre de critères conformes divisé par le nombre de critères applicables.
+
+Passons aux règles qui dépendent de toi, le développeur. La structure, d'abord. Un lien d'évitement, « Aller au contenu », en tout premier élément. Des régions header, nav, main et footer, que les lecteurs d'écran utilisent comme repères. Un h1, puis des titres sans sauter de niveau.
+Les images ensuite. Une image utile se décrit, dans son attribut alt. Une image décorative se tait, avec un alt vide. Et une icône placée à côté d'un texte se masque, avec aria-hidden.
+Les contrastes se mesurent. Quatre virgule cinq pour un minimum pour le texte courant. Trois pour un pour les grands textes, et pour les composants, comme la bordure d'un champ ou l'anneau de focus.
+
+Le clavier. Tout ce qui se fait à la souris doit pouvoir se faire au clavier. Le focus doit rester visible : on ne supprime jamais le contour sans le remplacer. L'ordre de tabulation suit l'ordre du HTML, donc écris ton HTML dans l'ordre de lecture. Et jamais de tabindex positif.
+Les formulaires. Chaque champ a son label. Les cases qui vont ensemble sont regroupées dans un fieldset avec une légende. Les erreurs sont écrites en toutes lettres, reliées au champ, et jamais signalées par la seule couleur. Et les liens disent où ils mènent : « Consulter les conditions de prêt », et pas « Cliquez ici ».
+
+Question. Quelle est la règle numéro un d'ARIA ?
+... Si une balise HTML fait déjà le travail, on n'utilise pas ARIA. ARIA change ce qui est annoncé, jamais le comportement. Et un ARIA faux trompe l'utilisateur : mieux vaut pas d'ARIA du tout. Quand il est utile : aria-label pour nommer un bouton sans texte, aria-expanded pour dire si un menu est ouvert, et le rôle status, ou alert, pour annoncer un message qui apparaît.
+
+Trois points en plus. Le zoom à deux cents pour cent : rien ne doit se couper, d'où les tailles en rem et pas de hauteur fixe. Un écran de trois cent vingt pixels : pas de défilement horizontal. Et le mouvement : les animations sont ajoutées seulement si l'utilisateur n'a pas demandé à les réduire.
+
+Enfin, l'audit. Les outils automatiques, comme axe, Lighthouse ou Accessibility Insights, trouvent une partie des erreurs. Mais ils ne voient pas le sens des textes, ni le parcours au clavier. Il faut donc toujours ajouter deux tests à la main : naviguer au clavier seul, avec Tab, Entrée, Espace et Échap ; et écouter la page avec un lecteur d'écran, VoiceOver sur Mac ou NVDA sur Windows. Retiens bien ceci : un score de cent sur Lighthouse ne veut pas dire que la page est accessible.
+
+On récapitule. L'accessibilité sert tout le monde. Pour un service public, c'est la loi, avec le RGAA, cent six critères, niveau double A. Des régions et des titres bien rangés. Alt utile ou vide. Quatre virgule cinq pour un. Tout au clavier, focus visible. ARIA en dernier recours. Et un audit, c'est un outil, plus le clavier, plus un lecteur d'écran.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app. À bientôt !

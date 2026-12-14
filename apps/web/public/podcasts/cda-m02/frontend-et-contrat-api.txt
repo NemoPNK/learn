@@ -1,0 +1,28 @@
+Salut, et bienvenue dans ce podcast de révision. Chapitre deux : le frontend aujourd'hui, et le contrat d'API. Comme d'habitude, quand je pose une question, mets sur pause si tu veux et réponds dans ta tête.
+
+On commence par un trajet : ce qui se passe entre le moment où tu tapes une adresse et celui où la page s'affiche. Quatre étapes. Un, le DNS : il traduit un nom, comme github point com, en adresse IP. Deux, TCP : on ouvre une connexion avec le serveur. Trois, TLS : on chiffre cette connexion, c'est le S de HTTPS. Et quatre, HTTP : on envoie la requête et on reçoit la réponse. Ensuite seulement, le navigateur dessine la page.
+Chaque aller-retour coûte du temps. Entre Paris et Tokyo, c'est au moins cent millisecondes, même avec la fibre. Bonne nouvelle : une connexion déjà ouverte est réutilisée, et les premières étapes disparaissent. Pour voir tout ça, ouvre les outils de développement, onglet Network, puis Timing : le navigateur y chronomètre le DNS, la connexion, le chiffrement, l'attente du serveur et le téléchargement.
+
+Parlons maintenant du poids du numérique. Il représente environ quatre virgule quatre pour cent de l'empreinte carbone de la France, et la moitié vient des appareils eux-mêmes. Une page d'accueil mobile moyenne pèse deux virgule six mégaoctets et fait soixante-douze requêtes. Son poids a triplé en dix ans. Un site trop lourd peut pousser quelqu'un à changer un téléphone qui marche encore, et c'est la fabrication qui pollue le plus. Retiens les cinq réflexes : compter les requêtes, alléger les images, peser les dépendances, utiliser les caches, et trier les scripts tiers.
+
+Question. Quelle est la différence entre un site et une application ?
+... Un site informe, une application fait agir. Et ça change la façon de construire.
+
+Il y a trois façons de rendre une page. La MPA, l'application multi-pages : une page HTML par adresse, générée par le serveur. Simple, robuste, parfaite pour un site vitrine ou un blog. La SPA, l'application d'une seule page : un HTML presque vide, et du JavaScript qui construit l'écran. La navigation se fait sans rechargement. C'est le choix pour Agora, qui est un outil métier. Et enfin le rendu hybride : le HTML est calculé côté serveur, puis « hydraté » dans le navigateur. C'est ce que font Next ou Nuxt.
+
+Un framework, ça apporte quoi ? Des composants réutilisables, un état qui pilote l'écran, et un rendu déclaratif : tu décris ce que tu veux, il met à jour. Mais ça a un coût : du JavaScript à télécharger, du temps d'apprentissage, des mises à jour, et un écran vide tant que le code n'a pas tourné. Pour trois pages statiques, HTML et CSS suffisent.
+Côté paysage : React, créé par Meta, est une bibliothèque d'interface. Il fournit la vue et te laisse choisir le reste, comme le routeur ou les formulaires. Angular, de Google, est un cadre complet, avec TypeScript obligatoire. Il fournit tout, et impose sa façon de faire. Vue et Svelte complètent le tableau. Les notions restent les mêmes.
+
+Passons à REST, en quatre idées. Un : des ressources, avec des noms au pluriel et en minuscules, comme salles ou réservations. Deux : des adresses claires. Slash salles pour la liste, slash salles slash sept pour un élément, et un point d'interrogation pour filtrer. Trois : des méthodes. GET lit, POST crée, PUT et PATCH modifient, DELETE supprime. Quatre : des codes de réponse. Les deux cents, c'est bon. Les quatre cents, la requête pose problème. Les cinq cents, le serveur a échoué.
+
+Question rapide. L'utilisateur est bien connecté, mais il n'a pas le droit de faire l'action. Quel code ?
+... Quatre cent trois. Et l'interface masque l'action et explique pourquoi. À ne pas confondre avec quatre cent un : là, on n'est pas connecté, et on renvoie vers la page de connexion.
+Les autres codes à connaître : deux cent un, c'est « créé », on confirme. Quatre cents, requête invalide : on affiche les erreurs sous les champs. Quatre cent quatre, introuvable : une page « introuvable » avec un lien de retour. Quatre cent neuf, conflit, par exemple un créneau déjà pris : on explique. Et cinq cents : un message générique et un bouton « Réessayer ».
+
+Dernière partie : les outils. Le contrat OpenAPI décrit chaque route de l'API. Swagger UI l'affiche de façon lisible : la méthode, le chemin, les paramètres, et un exemple de réponse pour chaque code. Le bouton Execute envoie une vraie requête, et Authorize ajoute ton jeton. Tu n'as pas le code du serveur, mais tu as son contrat.
+Le jeton, justement, c'est un JWT. On l'envoie dans l'en-tête Authorization, précédé du mot Bearer, une seule fois. Les erreurs, elles, suivent toutes le même format, la RFC neuf-quatre-cinq-sept : un type, un titre, un statut, un détail, et la liste des champs en erreur. Résultat : un seul morceau de code dans l'interface pour gérer toutes les erreurs.
+Docker, maintenant. Une image, c'est un paquet figé. Un conteneur, c'est l'image qui tourne. L'option tiret p relie un port de ta machine à un port du conteneur. Et Bruno enregistre tes requêtes dans des fichiers texte, qu'on peut versionner, avec des variables comme l'adresse de base et le jeton.
+
+On récapitule. DNS, TCP, TLS, HTTP, puis le rendu. Cinq réflexes d'écoconception. Une SPA pour une application comme Agora. GET lit, POST crée. Quatre cent un, pas connecté ; quatre cent trois, pas autorisé. Et le contrat d'API, tu le lis dans Swagger avant d'écrire la moindre ligne.
+
+C'est tout pour ce chapitre. Enchaîne avec le quiz dans l'app pour vérifier que c'est bien ancré. À bientôt !
