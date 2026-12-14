@@ -1,0 +1,62 @@
+import {
+  answerResultSchema,
+  chapterDetailSchema,
+  courseDetailSchema,
+  courseListSchema,
+  dashboardSchema,
+  exerciseDetailSchema,
+  lessonDetailSchema,
+  quizSchema,
+  reviewQueueSchema,
+  sheetSchema,
+  solutionSchema,
+  type AnswerRequest,
+} from '@learn/shared';
+import { z } from 'zod';
+import { apiFetch } from './api';
+
+const empty = z.null();
+const ch = (course: string, chapter: string) => `/courses/${course}/chapters/${chapter}`;
+
+export const api = {
+  dashboard: () => apiFetch('/dashboard', dashboardSchema),
+  courses: () => apiFetch('/courses', courseListSchema),
+  course: (slug: string) => apiFetch(`/courses/${slug}`, courseDetailSchema),
+  chapter: (c: string, chapter: string) => apiFetch(ch(c, chapter), chapterDetailSchema),
+  lesson: (c: string, chapter: string, lesson: string) =>
+    apiFetch(`${ch(c, chapter)}/lessons/${lesson}`, lessonDetailSchema),
+  saveLesson: (
+    c: string,
+    chapter: string,
+    lesson: string,
+    body: { step: number; completed: boolean },
+  ) =>
+    apiFetch(`${ch(c, chapter)}/lessons/${lesson}/progress`, empty, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  exercise: (c: string, chapter: string, ex: string) =>
+    apiFetch(`${ch(c, chapter)}/exercises/${ex}`, exerciseDetailSchema),
+  solution: (c: string, chapter: string, ex: string) =>
+    apiFetch(`${ch(c, chapter)}/exercises/${ex}/solution`, solutionSchema, { method: 'POST' }),
+  exerciseResult: (
+    c: string,
+    chapter: string,
+    ex: string,
+    body: { status: 'DONE' | 'STRUGGLED'; hintsUsed: number },
+  ) =>
+    apiFetch(`${ch(c, chapter)}/exercises/${ex}/result`, empty, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  quiz: (c: string, chapter: string) => apiFetch(`${ch(c, chapter)}/quiz`, quizSchema),
+  sheet: (c: string, chapter: string) => apiFetch(`${ch(c, chapter)}/sheet`, sheetSchema),
+  answer: (questionId: string, body: AnswerRequest) =>
+    apiFetch(`/questions/${encodeURIComponent(questionId)}/answers`, answerResultSchema, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  reviews: () => apiFetch('/reviews/today', reviewQueueSchema),
+  deleteAccount: () =>
+    apiFetch('/me', empty, { method: 'DELETE', body: JSON.stringify({ confirm: 'SUPPRIMER' }) }),
+};

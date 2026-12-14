@@ -1,7 +1,7 @@
 import { apiErrorSchema } from '@learn/shared';
 import type { z } from 'zod';
 
-const baseUrl: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
+const baseUrl: string = import.meta.env.VITE_API_URL ?? '/api/v1';
 
 export class ApiRequestError extends Error {
   constructor(
@@ -29,7 +29,7 @@ export async function apiFetch<T>(
   } catch {
     throw new ApiRequestError('NETWORK', 'Impossible de joindre le serveur.', 0);
   }
-  const data: unknown = await res.json().catch(() => null);
+  const data: unknown = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
     const parsed = apiErrorSchema.safeParse(data);
     if (parsed.success)

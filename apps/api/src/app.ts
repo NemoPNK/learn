@@ -1,6 +1,6 @@
 import cors from 'cors';
 import express from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { toNodeHandler } from 'better-auth/node';
 import type { HealthResponse } from '@learn/shared';

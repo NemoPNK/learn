@@ -92,5 +92,5 @@ Une phase = un ensemble testable de bout en bout, livré par petits commits. On 
 
 ## Décisions ouvertes
 
-- Hébergement de production (UE).
+- Hébergement : Vercel (front + API) et Neon (PostgreSQL), région UE à choisir à la création.
 - Modèles OpenAI et budget mensuel de départ.

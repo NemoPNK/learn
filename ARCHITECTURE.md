@@ -18,26 +18,26 @@ API Express  /api/v1  ── Zod (entrées) ── services ── Prisma ──
 
 Versions relevées sur npm et nodejs.org le 14/12/2026. À revérifier à l'installation.
 
-| Domaine        | Choix                                            | Version           | Remarque                                                                    |
-| -------------- | ------------------------------------------------ | ----------------- | --------------------------------------------------------------------------- |
-| Runtime        | Node.js LTS                                      | 26.x (`.nvmrc`)   | LTS active « Lithium »                                                      |
-| Langage        | TypeScript                                       | 7.0               | `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`                |
-| Front          | React + Vite                                     | 19.3 / 8.4        | SPA                                                                         |
-| Routage        | React Router                                     | 8.5               | mode « librairie » (pas de SSR)                                             |
-| Données front  | TanStack Query                                   | 5.108             | cache et états serveur                                                      |
-| Style          | Tailwind CSS                                     | 4.3               | thèmes clair/sombre via variables CSS                                       |
-| Éditeur (V2)   | @monaco-editor/react                             | 4.7               | chargé à la demande                                                         |
-| API            | Express                                          | 5.3               | erreurs async gérées nativement                                             |
-| Validation     | Zod                                              | 4.6               | schémas partagés front/back                                                 |
-| ORM            | Prisma                                           | 7.10 (stable)     | 8.0 encore en RC : ne pas l'utiliser                                        |
-| Base           | PostgreSQL                                       | 18 (image Docker) |                                                                             |
-| Auth           | Better Auth                                      | 1.7               | adaptateur Prisma, sessions en base, cookie httpOnly — validé le 14/12/2026 |
-| IA             | SDK openai                                       | 7.x               | sorties structurées validées par Zod                                        |
-| Extraction PDF | unpdf                                            | 3.1               | texte uniquement, côté serveur                                              |
-| Sécurité HTTP  | helmet, express-rate-limit                       | 9.0 / 8.7         |                                                                             |
-| Logs           | pino                                             | 10.4              | champs sensibles masqués                                                    |
-| Qualité        | ESLint (flat), Prettier, Vitest, Testing Library | 10 / 3.10 / 5.1   | `jsx-a11y`, `react-hooks`, `typescript-eslint`                              |
-| Infra          | Docker Compose, GitHub Actions                   |                   |                                                                             |
+| Domaine        | Choix                                            | Version                                  | Remarque                                                                    |
+| -------------- | ------------------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------- |
+| Runtime        | Node.js LTS                                      | 26.x (`.nvmrc`)                          | LTS active « Lithium »                                                      |
+| Langage        | TypeScript                                       | 7.0                                      | `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`                |
+| Front          | React + Vite                                     | 19.3 / 8.4                               | SPA                                                                         |
+| Routage        | React Router                                     | 8.5                                      | mode « librairie » (pas de SSR)                                             |
+| Données front  | TanStack Query                                   | 5.108                                    | cache et états serveur                                                      |
+| Style          | Tailwind CSS                                     | 4.3                                      | thèmes clair/sombre via variables CSS                                       |
+| Éditeur (V2)   | @monaco-editor/react                             | 4.7                                      | chargé à la demande                                                         |
+| API            | Express                                          | 5.3                                      | erreurs async gérées nativement                                             |
+| Validation     | Zod                                              | 4.6                                      | schémas partagés front/back                                                 |
+| ORM            | Prisma                                           | 7.10 (stable)                            | 8.0 encore en RC : ne pas l'utiliser                                        |
+| Base           | PostgreSQL                                       | 18 (Docker en local, Neon en production) | Neon : URL « pooled » pour l’app, URL directe pour les migrations           |
+| Auth           | Better Auth                                      | 1.7                                      | adaptateur Prisma, sessions en base, cookie httpOnly — validé le 14/12/2026 |
+| IA             | SDK openai                                       | 7.x                                      | sorties structurées validées par Zod                                        |
+| Extraction PDF | unpdf                                            | 3.1                                      | texte uniquement, côté serveur                                              |
+| Sécurité HTTP  | helmet, express-rate-limit                       | 9.0 / 8.7                                |                                                                             |
+| Logs           | pino                                             | 10.4                                     | champs sensibles masqués                                                    |
+| Qualité        | ESLint (flat), Prettier, Vitest, Testing Library | 10 / 3.10 / 5.1                          | `jsx-a11y`, `react-hooks`, `typescript-eslint`                              |
+| Infra          | Docker Compose, GitHub Actions                   |                                          |                                                                             |
 
 **Pourquoi Better Auth plutôt qu'une auth maison** : le hachage, la rotation de session, la protection CSRF et la limitation des tentatives sont déjà faits et audités. La stack demandée exclut Supabase Auth ; Better Auth est la solution maintenue qui s'intègre à Express + Prisma.
 

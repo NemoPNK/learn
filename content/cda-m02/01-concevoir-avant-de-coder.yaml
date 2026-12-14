@@ -1,0 +1,407 @@
+slug: concevoir-avant-de-coder
+number: 1
+title: 'Concevoir avant de coder'
+goal: |
+  Savoir pour qui et pour quoi on conçoit **avant** d'ouvrir l'éditeur : expérience utilisateur, sept critères, et une démarche courte (persona, parcours, zoning, wireframe, prototype).
+
+lessons:
+  - slug: ux-et-ui
+    title: "L'expérience utilisateur, plus qu'un écran"
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l1-ux-ui
+          type: single
+          prompt: "Avant le cours, à ton avis, qu'est-ce qui relève de l'**UX** plutôt que de l'**UI** ?"
+          choices:
+            - { id: a, label: 'Choisir la couleur des boutons' }
+            - { id: b, label: 'Décider des étapes pour réserver une salle' }
+            - { id: c, label: 'Choisir la police des titres' }
+          answer: 'b'
+          explanation: "L'**UX** décide de ce que l'écran doit permettre (le parcours, les étapes). L'**UI** décide de ce à quoi il ressemble (couleurs, polices, composants)."
+      - type: text
+        title: 'Produit, interaction, émotion'
+        md: |
+          L'expérience utilisateur ne se limite pas à l'écran. Elle naît de la rencontre de trois choses :
+
+          - **le produit** : ce que l'on conçoit (un flacon de sauce, une appli) ;
+          - **l'interaction** : ce que l'utilisateur en fait (verser sans s'en mettre partout) ;
+          - **l'émotion** : ce qu'il en garde (agacement ou satisfaction).
+
+          La norme **ISO 9241-210** la définit comme les perceptions et réactions liées à l'usage, réel ou anticipé.
+      - type: text
+        title: 'UX et UI, deux métiers'
+        md: |
+          | | UX, l'expérience | UI, l'interface |
+          |---|---|---|
+          | Question | Qui utilise, pour faire quoi ? | À quoi ça ressemble ? |
+          | Contenu | Parcours, étapes, freins | Couleurs, typo, espacements, composants |
+          | Livrables | Persona, parcours, zoning | Maquette, composants |
+          | Se mesure | La tâche est-elle réussie ? | Lisible, cohérente, accessible ? |
+
+          Une belle interface sur un parcours raté reste un échec. Un bon parcours mal habillé inspire moins confiance.
+      - type: text
+        title: "Les sept critères d'une bonne expérience"
+        md: |
+          | Critère | La question | Pour Agora |
+          |---|---|---|
+          | **Utile** | Répond-il à un vrai besoin ? | Réserver sans se déplacer en mairie |
+          | **Utilisable** | S'en sert-on sans aide ? | Une demande en quelques écrans, sur téléphone |
+          | **Désirable** | Donne-t-il envie de revenir ? | Interface sobre, aux couleurs de la ville |
+          | **Trouvable** | Trouve-t-on ce qu'on cherche ? | Filtres quartier, capacité, équipements |
+          | **Accessible** | Tout le monde peut-il l'utiliser ? | Contrastes AA, clavier, cibles de 44 px |
+          | **Crédible** | Inspire-t-il confiance ? | Statut visible, délai de 48 h annoncé |
+          | **Qui a de la valeur** | Sert-il aussi l'organisation ? | Moins d'appels pour les 3 agents |
+      - type: tip
+        md: |
+          Moyen mnémotechnique : **U-U-D-T-A-C-V** → *Utile, Utilisable, Désirable, Trouvable, Accessible, Crédible, Valeur*.
+      - type: question
+        question:
+          id: l1-critere-credible
+          type: single
+          prompt: 'Agora affiche le statut de chaque demande et annonce un délai de 48 h. Quel critère cela sert-il surtout ?'
+          choices:
+            - { id: a, label: 'Trouvable' }
+            - { id: b, label: 'Crédible' }
+            - { id: c, label: 'Désirable' }
+            - { id: d, label: 'Utile' }
+          answer: 'b'
+          explanation: "Montrer où en est la demande et tenir un délai annoncé **inspire confiance** : c'est le critère *crédible*."
+
+  - slug: regles-ergonomie
+    title: 'Ce qui agace, et la règle derrière'
+    minutes: 3
+    steps:
+      - type: question
+        question:
+          id: l2-bouton
+          type: single
+          prompt: 'Un gros bouton vert affiche « NON » pour valider un formulaire. Quelle règle est violée ?'
+          choices:
+            - { id: a, label: 'Un lien ressemble à un lien' }
+            - { id: b, label: "L'action principale dit ce qu'elle fait" }
+            - { id: c, label: "L'utilisateur garde la main" }
+          answer: 'b'
+          explanation: "Le libellé du bouton principal doit décrire l'action qu'il déclenche (« Envoyer ma demande »), sans piège."
+      - type: text
+        title: 'Quatre agacements, quatre règles'
+        md: |
+          Le site *userinyerface.com* est volontairement pénible. Chaque agacement trahit une règle d'ergonomie :
+
+          1. **Le bouton qui trompe** → l'action principale dit ce qu'elle fait.
+          2. **Le lien caché dans une phrase** → un lien ressemble à un lien.
+          3. **Les consignes illisibles** (règles du mot de passe en petit, peu contrastées) → des consignes lisibles **avant** la saisie.
+          4. **La pression inutile** (minuteur, fenêtres qui surgissent) → l'utilisateur garde la main.
+
+          Ces règles reviennent au chapitre 5 (accessibilité) et au chapitre 10 (formulaires).
+      - type: question
+        question:
+          id: l2-consignes
+          type: single
+          prompt: "Où et quand afficher les règles d'un mot de passe ?"
+          choices:
+            - { id: a, label: "Dans un message d'erreur après l'envoi" }
+            - { id: b, label: 'Lisibles, près du champ, avant la saisie' }
+            - { id: c, label: 'Dans une infobulle au survol' }
+          answer: 'b'
+          explanation: "Une consigne sert à **réussir du premier coup** : elle doit être lisible et visible avant que l'utilisateur tape. Le survol n'existe pas sur mobile."
+
+  - slug: demarche-cinq-etapes
+    title: 'La démarche en cinq étapes, persona et parcours'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l3-persona
+          type: single
+          prompt: 'À quoi sert un **persona** ?'
+          choices:
+            - { id: a, label: "À décrire l'utilisateur moyen avec des statistiques" }
+            - {
+                id: b,
+                label: 'À arrêter de concevoir pour « tout le monde » grâce à un utilisateur type concret',
+              }
+            - { id: c, label: "À choisir les couleurs de l'interface" }
+          answer: 'b'
+          explanation: 'Un persona est un utilisateur type, **nommé et concret**, construit à partir de vrais entretiens. Il évite de concevoir pour un « tout le monde » flou.'
+      - type: text
+        title: 'Cinq étapes, cinq livrables courts'
+        md: |
+          On avance quand on sait répondre à la question de l'étape :
+
+          1. **Cadrage** : pour qui, pour quoi ? → une fiche d'une page.
+          2. **Exploration** : qui sont les utilisateurs ? → persona et parcours.
+          3. **Idéation** : quelles solutions ? → plusieurs pistes esquissées.
+          4. **Conception** : quel écran ? → zoning, wireframe, prototype.
+          5. **Validation** : est-ce que ça marche ? → un test avec 5 personnes.
+      - type: text
+        title: 'Le cadrage tient sur une page'
+        md: |
+          Pour Agora :
+
+          - **Qui** : 180 associations et les 3 agents du service Vie associative ;
+          - **Quoi** : consulter 12 salles, demander un créneau, suivre la réponse ;
+          - **Pourquoi** : 2 600 réservations par an, objectif de traitement 48 h ;
+          - **Contraintes** : créneaux de 1 à 12 h, au plus 6 mois à l'avance ;
+          - **Réussite** : une association dépose sa demande **seule, depuis son téléphone**.
+      - type: text
+        title: 'Persona et parcours'
+        md: |
+          **Le persona** tient en une demi-page : identité (nom, âge, une phrase qui le résume), objectifs, freins, contexte.
+
+          > *Martine, 58 ans, trésorière bénévole des Amis du Port. Réserve 3 fois par an, sur mobile, souvent pressée : « Je veux juste savoir si c'est libre. »*
+
+          **Le parcours** (*experience map*) suit la personne pas à pas, avec une colonne par étape et une ligne par dimension :
+          étapes → actions → freins → **émotions** → idées pour l'interface.
+      - type: tip
+        md: |
+          Le **creux de la courbe d'émotion** montre où l'interface doit faire le plus d'efforts. Pour Martine : l'attente de la réponse → afficher le statut et le délai de 48 h.
+      - type: text
+        title: "L'idéation, puis la validation"
+        md: |
+          - **Idéation** : une feuille pliée en huit, huit écrans esquissés en quelques minutes. La première idée est rarement la meilleure.
+          - **Validation** : donne une **tâche** (« Réservez une salle pour 80 personnes le samedi 14 novembre »), pas une visite guidée. Observe sans aider.
+          - Selon **Jakob Nielsen**, **5 testeurs** font apparaître environ **85 %** des problèmes d'utilisabilité.
+      - type: question
+        question:
+          id: l3-nielsen
+          type: single
+          prompt: "Combien de testeurs suffisent, selon Jakob Nielsen, pour révéler l'essentiel des problèmes ?"
+          choices:
+            - { id: a, label: '1' }
+            - { id: b, label: '5' }
+            - { id: c, label: '20' }
+            - { id: d, label: '100' }
+          answer: 'b'
+          explanation: 'Cinq testeurs révèlent environ **85 %** des problèmes. On corrige, puis on reteste avec cinq autres.'
+
+  - slug: zoning-wireframe-prototype
+    title: 'Zoning, wireframe, prototype'
+    minutes: 4
+    steps:
+      - type: question
+        question:
+          id: l4-ordre
+          type: single
+          prompt: 'Dans quel ordre produit-on ces livrables ?'
+          choices:
+            - { id: a, label: 'Maquette couleur → wireframe → zoning' }
+            - { id: b, label: 'Zoning → wireframe → prototype → maquette graphique' }
+            - { id: c, label: 'Prototype → zoning → wireframe' }
+          answer: 'b'
+          explanation: "Chaque livrable ajoute du détail. **La structure d'abord, la couleur ensuite.**"
+      - type: text
+        title: 'Trois fidélités'
+        md: |
+          | | Zoning | Wireframe | Prototype |
+          |---|---|---|---|
+          | C'est | Des blocs gris et leur ordre | Les vrais éléments, sans couleur | Des écrans reliés et cliquables |
+          | Sert à | Décider la hiérarchie | Placer contenus et actions | Tester un parcours complet |
+          | Outil | Crayon, quelques minutes | Papier, puis Figma | Figma |
+
+          La **maquette graphique** (couleurs, polices) vient après : c'est le chapitre 3.
+      - type: text
+        title: "Trois principes pour dessiner l'écran"
+        md: |
+          - **Mobile-first** : on part d'un écran de **360 à 390 px**, une colonne, l'essentiel en haut. Le desktop **ajoute**, il ne retire rien.
+          - **Hiérarchie visuelle** : un titre principal par écran, **une seule action principale** visible ; taille, graisse et contraste guident l'œil.
+          - **Grille** : colonnes et marges régulières, souvent **4 colonnes sur mobile, 12 sur desktop**.
+
+          Sur mobile, l'ordre des zones **est** l'ordre de lecture.
+      - type: tip
+        md: |
+          **Écoconception** : un écran qui montre l'essentiel d'abord charge moins (12 salles par page, images chargées au défilement).
+      - type: question
+        question:
+          id: l4-mobile-first
+          type: multi
+          prompt: "Qu'implique le **mobile-first** ?"
+          choices:
+            - { id: a, label: "On dessine d'abord un écran de 360 à 390 px" }
+            - { id: b, label: 'La version desktop retire des éléments du mobile' }
+            - { id: c, label: "Une colonne, l'essentiel en haut" }
+            - { id: d, label: 'On commence par la version 1920 px puis on réduit' }
+          answer: [a, c]
+          explanation: "On part du plus étroit, une colonne, l'essentiel en haut. Le desktop **ajoute** de l'espace et des éléments, il ne retire rien."
+      - type: docs
+        links:
+          - {
+              label: 'Nielsen Norman Group : tester avec 5 utilisateurs',
+              url: 'https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/',
+            }
+          - {
+              label: 'Nielsen Norman Group : personas',
+              url: 'https://www.nngroup.com/articles/persona/',
+            }
+
+exercises:
+  - slug: parcours-wireframe-papier
+    title: 'Parcours et wireframe papier du catalogue'
+    minutes: 45
+    goal: 'Décrire le parcours « emprunter un livre » de la Médiathèque Jules-Verne, puis dessiner le catalogue mobile.'
+    statement: |
+      **Contexte** : Médiathèque Jules-Verne, Montvert. 24 livres classés par genre. L'adhérent emprunte depuis son téléphone : 5 emprunts au plus, 21 jours chacun.
+
+      **À faire** (papier et crayon, ni couleur ni outil numérique) :
+
+      1. L'*experience map* du parcours « emprunter un livre » : **5 à 7 étapes**, **un frein par étape**.
+      2. Le **zoning** du catalogue, version mobile.
+      3. Le **wireframe** papier du catalogue.
+
+      **Livrable** : une photo nette par feuille.
+    hints:
+      - "Pars de ce que fait l'adhérent dans l'ordre : chercher, filtrer, choisir, se connecter, emprunter, suivre."
+      - "Pour chaque frein, note **l'idée pour l'interface** qui le lève : cette colonne devient ta liste de fonctions à coder."
+      - "Zoning : numérote les zones dans l'ordre de lecture. La recherche passe avant les filtres, car on vient souvent pour un titre précis."
+      - "Erreurs fréquentes : dessiner l'écran d'ordinateur d'abord, mettre des couleurs dès le zoning, oublier les freins."
+    solution: |
+      **Le parcours de référence**
+
+      | Étape | Action | Frein | Idée pour l'interface |
+      |---|---|---|---|
+      | Chercher | Tape un titre ou un auteur | Ne connaît pas le titre exact | Recherche tolérante par titre ou auteur |
+      | Filtrer | Choisit un genre | Ne sait pas ce qui est en rayon | Filtre « Disponibles seulement » |
+      | Choisir | Ouvre la fiche d'un livre | Peu d'infos pour se décider | Résumé, année, genre sur la fiche |
+      | Se connecter | Saisit ses identifiants | Doit se connecter trop tôt | Connexion demandée au moment d'emprunter |
+      | Emprunter | Appuie sur « Emprunter » | Livre emprunté entre-temps | Message clair, bouton désactivé |
+      | Suivre | Ouvre « Mes emprunts » | Oublie la date de retour | Date de retour mise en évidence |
+
+      **Le zoning de référence (mobile)**
+
+      1. En-tête : menu, nom, compte.
+      2. Titre « Catalogue ».
+      3. Recherche (titre ou auteur), genre, « disponibles seulement ».
+      4. Nombre de livres trouvés.
+      5. Cartes en deux colonnes : couverture, titre, auteur, statut, bouton Emprunter.
+
+      **Ce qui se discute** : plusieurs zonings sont justes tant que l'ordre sert le parcours. Au-delà de trois filtres, on les replie derrière un bouton pour ne pas repousser les livres.
+
+quiz:
+  - id: q-ux-def
+    type: multi
+    prompt: "Quelles sont les trois composantes de l'expérience utilisateur ?"
+    choices:
+      - { id: a, label: 'Le produit' }
+      - { id: b, label: "L'interaction" }
+      - { id: c, label: "L'émotion" }
+      - { id: d, label: 'La palette de couleurs' }
+    answer: [a, b, c]
+    explanation: "Produit, interaction, émotion. Les couleurs relèvent de l'UI, une partie seulement de l'expérience."
+  - id: q-sept-criteres
+    type: single
+    prompt: "Lequel n'est **pas** un des sept critères d'une bonne expérience ?"
+    choices:
+      - { id: a, label: 'Trouvable' }
+      - { id: b, label: 'Crédible' }
+      - { id: c, label: 'Rapide à coder' }
+      - { id: d, label: 'Qui a de la valeur' }
+    answer: 'c'
+    explanation: "Les sept : utile, utilisable, désirable, trouvable, accessible, crédible, qui a de la valeur. La facilité de développement n'en fait pas partie."
+  - id: q-livrables-ux
+    type: single
+    prompt: 'Lequel est un livrable **UX** ?'
+    choices:
+      - { id: a, label: 'La maquette graphique' }
+      - { id: b, label: 'Le parcours utilisateur' }
+      - { id: c, label: 'La bibliothèque de composants' }
+    answer: 'b'
+    explanation: 'UX : persona, parcours, zoning. UI : maquette, composants.'
+  - id: q-etapes
+    type: single
+    prompt: 'Quelle est la **troisième** étape de la démarche ?'
+    choices:
+      - { id: a, label: 'Exploration' }
+      - { id: b, label: 'Idéation' }
+      - { id: c, label: 'Conception' }
+      - { id: d, label: 'Validation' }
+    answer: 'b'
+    explanation: 'Cadrage → Exploration → **Idéation** → Conception → Validation.'
+  - id: q-creux
+    type: single
+    prompt: "Sur la courbe d'émotion d'un parcours, que signale le point le plus bas ?"
+    choices:
+      - { id: a, label: "L'étape la moins importante" }
+      - { id: b, label: "L'endroit où l'interface doit faire le plus d'efforts" }
+      - { id: c, label: 'Un bug à corriger dans le code' }
+    answer: 'b'
+    explanation: "Le creux est le moment le plus pénible pour l'utilisateur. Pour Martine, c'est l'attente : on y répond par un statut visible et un délai annoncé."
+  - id: q-wireframe
+    type: single
+    prompt: "Qu'est-ce qui distingue un **wireframe** d'un **zoning** ?"
+    choices:
+      - { id: a, label: 'Le wireframe a des couleurs' }
+      - {
+          id: b,
+          label: 'Le wireframe montre les vrais éléments et libellés, toujours sans couleur',
+        }
+      - { id: c, label: 'Le wireframe est cliquable' }
+    answer: 'b'
+    explanation: 'Zoning : des blocs gris. Wireframe : les vrais éléments, sans couleur ni police. Prototype : écrans reliés et cliquables.'
+  - id: q-grille
+    type: single
+    prompt: 'Combien de colonnes compte souvent une grille sur mobile ? Et sur desktop ?'
+    choices:
+      - { id: a, label: '2 et 6' }
+      - { id: b, label: '4 et 12' }
+      - { id: c, label: '1 et 24' }
+    answer: 'b'
+    explanation: 'Souvent **4 colonnes sur mobile** et **12 sur desktop**, avec des marges régulières.'
+  - id: q-test
+    type: single
+    prompt: "Lors d'un test utilisateur, que fais-tu ?"
+    choices:
+      - { id: a, label: 'Je guide le testeur écran par écran' }
+      - { id: b, label: "Je donne une tâche précise et j'observe sans aider" }
+      - { id: c, label: "Je lui demande s'il trouve ça beau" }
+    answer: 'b'
+    explanation: "Une **tâche** réaliste, puis observer où l'on hésite et ce que l'on dit à voix haute, sans aider."
+
+sheet: |
+  ## L'essentiel
+
+  - **Expérience utilisateur** = produit + interaction + émotion (ISO 9241-210).
+  - **UX** : ce que l'écran doit permettre (parcours, freins). **UI** : à quoi il ressemble (couleurs, typo, composants).
+  - Une belle UI sur un parcours raté reste un échec.
+
+  ## Les 7 critères
+
+  | Critère | Question |
+  |---|---|
+  | Utile | Répond à un vrai besoin ? |
+  | Utilisable | Sans aide ? |
+  | Désirable | Envie de revenir ? |
+  | Trouvable | On trouve ce qu'on cherche ? |
+  | Accessible | Tout le monde peut l'utiliser ? |
+  | Crédible | Inspire confiance ? |
+  | Qui a de la valeur | Sert aussi l'organisation ? |
+
+  ## 4 règles d'ergonomie
+
+  1. L'action principale dit ce qu'elle fait.
+  2. Un lien ressemble à un lien.
+  3. Consignes lisibles **avant** la saisie.
+  4. L'utilisateur garde la main (pas de pression inutile).
+
+  ## La démarche en 5 étapes
+
+  | Étape | Question | Livrable |
+  |---|---|---|
+  | Cadrage | Pour qui, pour quoi ? | Fiche d'une page |
+  | Exploration | Qui sont les utilisateurs ? | Persona + parcours |
+  | Idéation | Quelles solutions ? | 8 esquisses rapides |
+  | Conception | Quel écran ? | Zoning → wireframe → prototype |
+  | Validation | Ça marche ? | Test avec **5 personnes** (~85 % des problèmes) |
+
+  ## Dessiner l'écran
+
+  - **Mobile-first** : 360–390 px, une colonne, l'essentiel en haut ; le desktop ajoute.
+  - **Hiérarchie** : un titre principal, **une** action principale visible.
+  - **Grille** : 4 colonnes mobile, 12 desktop.
+  - La **structure d'abord, la couleur ensuite**.
+
+  ## Pièges classiques
+
+  - Dessiner l'écran d'ordinateur en premier.
+  - Mettre des couleurs dès le zoning.
+  - Un parcours sans freins (donc sans idées pour l'interface).
