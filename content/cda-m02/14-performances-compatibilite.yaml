@@ -1,0 +1,455 @@
+slug: performances-compatibilite
+number: 14
+title: 'Performances et compatibilité, bilan du module'
+goal: |
+  Rendre une application **rapide quand une mesure le dit** : mesurer le rendu (Profiler) et le chargement (build, Lighthouse), puis optimiser ce que la mesure désigne (**memo**, **lazy/Suspense**, images, polices). Construire pour la production : navigateurs visés, variables `VITE_*`, déploiement statique avec cache et réécriture vers `index.html`.
+
+lessons:
+  - slug: mesurer-puis-memoiser
+    title: 'Mesurer le rendu, puis mémoïser'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l1-rendu
+          type: single
+          prompt: "Une lettre tapée dans la recherche change l'état du parent. Que fait React avec les 600 cartes de la liste ?"
+          choices:
+            - { id: a, label: 'Rien : seules les cartes modifiées sont rendues' }
+            - { id: b, label: "Il rappelle toutes les cartes, même celles dont rien n'a changé" }
+          answer: 'b'
+          explanation: "Un rendu du parent rappelle tous ses enfants. Un rendu est un **appel de fonction**, pas une écriture dans le DOM : il n'est pas lent, c'est l'**inutile** qui l'est."
+      - type: text
+        title: "La règle : mesurer d'abord"
+        md: |
+          Une application est rapide quand **une mesure le dit**, pas quand on le croit.
+
+          1. **Mesurer** : le *Profiler* de React DevTools pour le rendu, `npm run build` et **Lighthouse** pour le chargement.
+          2. **Optimiser** ce que la mesure désigne.
+          3. **Mesurer à nouveau** : le chiffre doit avoir bougé.
+      - type: text
+        title: 'Lire le Profiler'
+        md: |
+          *Start profiling*, une action, *Stop* : un enregistrement.
+
+          | Vue | Ce qu'elle montre |
+          |---|---|
+          | **Flamegraph** | une barre par composant, **grise** si non rendu |
+          | **Ranked** | les composants triés par durée de rendu |
+
+          Exemple du cours : une lettre tapée = **600 cartes rendues** sans `memo`, **zéro** avec.
+      - type: code
+        title: 'memo : sauter un rendu inutile'
+        lang: tsx
+        code: |
+          type Props = { salle: Salle; onChoisir: (id: number) => void };
+
+          export function CarteSalle({ salle, onChoisir }: Props) {
+            // … le JSX de la carte, inchangé
+          }
+
+          // Même carte, mémoïsée : rendu sauté si les props n'ont pas changé
+          export const CarteSalleMemo = memo(CarteSalle);
+        caption: 'memo compare chaque prop avec Object.is. Un objet ou une fonction créés dans le parent changent à chaque rendu : memo ne sert à rien sans useCallback en face.'
+      - type: tip
+        md: |
+          **À retenir : memo, useMemo, useCallback**
+
+          | Outil | Il garde | Utile quand |
+          |---|---|---|
+          | `memo` | un **composant** rendu | rendu cher, props stables |
+          | `useMemo` | une **valeur** calculée | calcul lent, référence à stabiliser |
+          | `useCallback` | une **fonction** | elle est passée à un composant `memo` |
+
+          **Rien par défaut** : code simple, mesure, puis mémoïsation de ce que le Profiler désigne. Le code doit marcher **sans**.
+      - type: text
+        title: 'Le React Compiler'
+        md: |
+          Le **React Compiler** écrit `memo` et `useMemo` à ta place au build (1.0 stable depuis le 7 octobre 2025). Il suppose un code **conforme aux règles de React**. Le module ne l'impose pas.
+      - type: question
+        question:
+          id: l1-usecallback
+          type: single
+          prompt: 'Quand `useCallback` apporte-t-il un gain ?'
+          choices:
+            - { id: a, label: 'Toujours : il accélère chaque fonction' }
+            - { id: b, label: 'Quand la fonction est passée à un composant mémoïsé (memo)' }
+          answer: 'b'
+          explanation: 'Sans `memo` en face, `useCallback` ajoute du bruit et aucun gain.'
+
+  - slug: charger-moins
+    title: 'Charger moins : lazy, bundle, images, polices'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l2-liste
+          type: single
+          prompt: "L'API peut renvoyer 10 000 livres. Première réponse à envisager ?"
+          choices:
+            - { id: a, label: 'Virtualiser la liste' }
+            - { id: b, label: 'Paginer ou filtrer côté serveur' }
+          answer: 'b'
+          explanation: "Le meilleur rendu de ligne est celui que l'on ne fait pas : **paginer avant de virtualiser**."
+      - type: text
+        title: 'Listes longues : trois réponses'
+        md: |
+          | Réponse | Comment | Pour |
+          |---|---|---|
+          | **Paginer** | l'API renvoie `page` et `taille` | moins d'octets, moins de nœuds DOM |
+          | **Filtrer côté serveur** | `?q=` et `?genre=` | pas 10 000 lignes pour en lire 12 |
+          | **Virtualiser** | ne rendre que les lignes visibles (`@tanstack/react-virtual`, `react-window`) | des **milliers** de lignes, pas 24 |
+      - type: code
+        title: 'lazy et Suspense : une page téléchargée à la première visite'
+        lang: tsx
+        code: |
+          import { lazy, Suspense } from 'react';
+
+          // Au niveau du module, jamais dans un composant
+          const Tableau = lazy(() => import('../pages/TableauDeBord'));
+
+          export function Accueil() {
+            return (
+              <Suspense fallback={<p role="status">Chargement…</p>}>
+                <Tableau />
+              </Suspense>
+            );
+          }
+        caption: 'import() dynamique : Vite crée un fichier JavaScript à part. lazy exige un export default. Si le téléchargement échoue, une Error Boundary doit réagir.'
+      - type: tip
+        md: |
+          **Pièges de lazy** : déclarer `lazy` **dans** un composant (rechargé à chaque rendu), oublier l'**export default**, oublier le `Suspense` autour.
+      - type: text
+        title: 'Lire le bundle'
+        md: |
+          Un **treemap** montre qui pèse : la surface d'un rectangle = le poids du fichier (`ANALYSE=1 npm run build` → `dist/stats.html`).
+      - type: text
+        title: 'Images et polices'
+        md: |
+          **Images** : **WebP** (25 à 35 % de moins), `width` et `height` (place réservée, pas de saut), `loading="lazy"` sous la ligne de flottaison, `srcset` (taille adaptée à l'écran).
+
+          **Polices** : `font-display: swap` (texte affiché d'emblée), sous-ensemble latin, **deux graisses**, **woff2** servi depuis ton domaine. Chaque graisse = un fichier de plus.
+      - type: tip
+        md: |
+          **À retenir : les Core Web Vitals** (75e centile des visites réelles)
+
+          | Métrique | Mesure | Seuil « bon » | Cause fréquente |
+          |---|---|---|---|
+          | **LCP** | le plus grand élément affiché | **≤ 2,5 s** | image lourde, gros JS initial |
+          | **INP** | un geste met l'écran à jour | **≤ 200 ms** | rendus inutiles, tâche JS longue |
+          | **CLS** | le contenu saute | **≤ 0,1** | image sans `width`/`height`, police qui change |
+      - type: text
+        title: 'Lighthouse et écoconception'
+        md: |
+          **Lighthouse** note **4 catégories sur 100** : lis les **métriques**, pas seulement la note (elle varie de plus de 10 points d'une exécution à l'autre).
+
+          **RGESN 2024** : référentiel public de l'État, **78 critères en 9 thématiques** ; Frontend = **6.1 à 6.7** (6.1 poids et requêtes, 6.2 cache, 6.3 compression, 6.4 images aux dimensions d'affichage, 6.5 pas de ressources inutiles). **EcoIndex** : taille du DOM, requêtes, poids → un score sur 100 et une note de **A à G**, pour comparer deux versions d'une page.
+      - type: question
+        question:
+          id: l2-cls
+          type: single
+          prompt: 'Le texte saute quand une image finit de charger. Quelle métrique se dégrade ?'
+          choices:
+            - { id: a, label: 'LCP' }
+            - { id: b, label: 'INP' }
+            - { id: c, label: 'CLS' }
+          answer: 'c'
+          explanation: "CLS mesure les décalages de mise en page. Remède : `width` et `height` sur l'image."
+
+  - slug: construire-deployer
+    title: 'Construire et déployer'
+    minutes: 5
+    steps:
+      - type: question
+        question:
+          id: l3-browserslist
+          type: single
+          prompt: 'Tu mets `chrome 50` dans le champ `browserslist` du package.json. Que change `vite build` ?'
+          choices:
+            - { id: a, label: 'Il produit une syntaxe compatible Chrome 50' }
+            - { id: b, label: 'Rien : Vite lit build.target, pas browserslist' }
+          answer: 'b'
+          explanation: "`browserslist` sert à `@vitejs/plugin-legacy` et à d'autres outils. Le build de Vite suit **`build.target`**."
+      - type: text
+        title: 'Ce que Vite fait vraiment'
+        md: |
+          | Réglage | Effet |
+          |---|---|
+          | `build.target` | décide de la syntaxe JS et CSS produite |
+          | défaut Vite 8 : **Baseline Widely available** | Chrome 111, Edge 111, Firefox 114, Safari 16.4 |
+          | champ `browserslist` | **aucun** effet sur `vite build` |
+          | polyfills | **personne** par défaut : Vite transforme la syntaxe, il n'ajoute **aucune fonction** |
+          | `@vitejs/plugin-legacy` | fichiers de repli (SystemJS, core-js) pour vieux navigateurs |
+      - type: code
+        title: 'Variables d’environnement'
+        lang: bash
+        code: |
+          # .env.production (ignoré par Git), lu par npm run build
+          # Tout VITE_ est écrit en clair dans le JavaScript
+          VITE_API_URL=https://api.agora.montvert.example
+        caption: "Le code lit import.meta.env.VITE_API_URL. VITE_* = une adresse d'API, jamais un secret. npm run preview sert dist/ pour contrôler avant de publier."
+      - type: code
+        title: 'Déployer : un serveur de fichiers'
+        lang: nginx
+        code: |
+          server {
+            listen 80;
+            root /usr/share/nginx/html;
+            gzip on;
+            location /assets/ {   # fichiers à empreinte : jamais modifiés
+              add_header Cache-Control "public, max-age=31536000, immutable";
+            }
+            location / {          # toute autre adresse : index.html, le routeur prend le relais
+              add_header Cache-Control "no-cache";
+              try_files $uri /index.html;
+            }
+          }
+        caption: 'Avec gzip, le JavaScript passe de 261,7 kB à 97,1 kB transférés.'
+      - type: tip
+        md: |
+          **À retenir : la réécriture vers index.html**
+
+          | Hébergeur | Réécriture |
+          |---|---|
+          | nginx | `try_files $uri /index.html` |
+          | Netlify | `/* /index.html 200` dans `_redirects` (200 = réécriture, pas redirection) |
+          | Vercel | `rewrites` dans `vercel.json` |
+          | GitHub Pages | pas de réécriture : `404.html` personnalisée, `base` à régler |
+
+          Sans réécriture, un rafraîchissement sur `/livres/12` donne une **404**.
+      - type: text
+        title: 'VS Angular'
+        md: |
+          Même idée : ne recalculer que ce qui change, ne charger que ce qui est demandé. React : `lazy` + `Suspense`. **Angular 22** : `@defer (on viewport) { … } @placeholder { … }`, **OnPush** par défaut, **zoneless** par défaut depuis la v21.
+      - type: question
+        question:
+          id: l3-cache
+          type: single
+          prompt: 'Pourquoi `/assets/` peut-il être mis en cache un an, et `index.html` jamais ?'
+          choices:
+            - {
+                id: a,
+                label: "Les fichiers d'assets ont une empreinte dans leur nom : un changement crée un nouveau nom",
+              }
+            - { id: b, label: 'index.html est plus lourd' }
+          answer: 'a'
+          explanation: '`index.html` pointe vers les nouveaux noms : il doit toujours être revalidé (`no-cache`).'
+      - type: docs
+        links:
+          - { label: 'React : memo', url: 'https://fr.react.dev/reference/react/memo' }
+          - { label: 'React : lazy', url: 'https://fr.react.dev/reference/react/lazy' }
+          - { label: 'web.dev : Core Web Vitals', url: 'https://web.dev/articles/vitals' }
+          - { label: 'Vite : build en production', url: 'https://vite.dev/guide/build' }
+
+exercises:
+  - slug: audit-performances
+    title: 'Audit de performances'
+    minutes: 40
+    goal: 'Mesurer une application qui fonctionne, corriger deux choses, mesurer à nouveau : aucune fonctionnalité en plus.'
+    statement: |
+      Départ : ton exercice 13 (ou `exo13-corrige`), backend lancé. Contexte : un seul fichier JavaScript de **398,3 kB**, **24 cartes** re-rendues à chaque ajout au panier.
+
+      1. **Mesurer le bundle** : `npm run build`, taille du JS en kB et en gzip.
+      2. **Compter les rendus** : Profiler ou `console.log` temporaire, pour une frappe et un clic « Emprunter ».
+      3. **memo et useCallback** : `CarteLivre` en `memo`, actions du panier stabilisées.
+      4. **lazy et Suspense** : `Inscription`, `Connexion`, `Bibliotheque`, avec un repli `role="status"`.
+      5. **Mesurer à nouveau** : `npm run build`, puis l'onglet Réseau : un fichier par page.
+      6. **Cibles et variables** : champ `browserslist` et variable `VITE_API_URL`.
+      7. **Aller plus loin** : Lighthouse mobile sur `npm run preview`, avant et après.
+
+      Livrable : un **tableau avant/après** (JS et rendus), `npm run verifier` au vert.
+    hints:
+      - 'Mesure toujours avant de corriger : sans chiffre de départ, tu ne peux pas prouver le gain.'
+      - 'memo sur CarteLivre ne suffit pas si le parent lui passe une nouvelle fonction à chaque rendu : stabilise-la avec useCallback.'
+      - 'lazy exige un export default : ajoute-le dans chaque page découpée, et déclare les lazy au niveau du module.'
+      - 'Le repli de Suspense : <p role="status">Chargement…</p>, pour que le lecteur d''écran l''annonce.'
+    solution: |
+      ```tsx
+      // CarteLivre.tsx
+      export const CarteLivreMemo = memo(CarteLivre);
+
+      // Catalogue.tsx : la fonction ne change plus à chaque rendu
+      const emprunter = useCallback((livre: Livre) => ajouter(livre), [ajouter]);
+
+      // App.tsx : une page = un fichier, téléchargé à la première visite
+      const Inscription = lazy(() => import('./pages/Inscription'));
+      const Connexion = lazy(() => import('./pages/Connexion'));
+      const Bibliotheque = lazy(() => import('./pages/Bibliotheque'));
+
+      <Suspense fallback={<p role="status">Chargement…</p>}>
+        <Routes>{/* … */}</Routes>
+      </Suspense>
+      ```
+
+      | Mesure | Avant | Après |
+      |---|---|---|
+      | JS initial | un fichier de 398,3 kB | bundle principal + un fichier par page découpée |
+      | Rendus de cartes par clic « Emprunter » | 24 | 1 (la carte concernée) |
+
+      Note les chiffres **mesurés chez toi** : ils dépendent de ta version.
+
+quiz:
+  - id: q-mesurer
+    type: single
+    prompt: "Avant d'ajouter memo partout, que faut-il faire ?"
+    choices:
+      - { id: a, label: 'Mesurer avec le Profiler pour trouver ce qui coûte' }
+      - { id: b, label: "Rien, memo n'a pas de coût" }
+      - { id: c, label: 'Passer au React Compiler' }
+    answer: 'a'
+    explanation: "On mesure, puis on optimise ce que la mesure désigne. memo compare les props à chaque rendu : ce n'est pas gratuit."
+  - id: q-memo-compare
+    type: single
+    prompt: 'Comment `memo` décide-t-il de sauter un rendu ?'
+    choices:
+      - { id: a, label: 'Il compare chaque prop avec Object.is au rendu précédent' }
+      - { id: b, label: 'Il compare le DOM produit' }
+      - { id: c, label: 'Il ne rend le composant qu’une seule fois' }
+    answer: 'a'
+    explanation: "Si aucune prop n'a changé (Object.is), le rendu est sauté."
+  - id: q-memo-fonction
+    type: single
+    prompt: '`CarteLivre` est en memo, mais se rend encore à chaque frappe. Cause probable ?'
+    choices:
+      - {
+          id: a,
+          label: 'Le parent lui passe une fonction recréée à chaque rendu (sans useCallback)',
+        }
+      - { id: b, label: 'memo ne marche pas avec TypeScript' }
+      - { id: c, label: 'Il manque une key' }
+    answer: 'a'
+    explanation: 'Une fonction ou un objet créés dans le parent ont une nouvelle référence à chaque rendu.'
+  - id: q-usememo
+    type: single
+    prompt: 'Que garde `useMemo` ?'
+    choices:
+      - { id: a, label: 'Une valeur calculée' }
+      - { id: b, label: 'Une fonction' }
+      - { id: c, label: 'Un composant' }
+    answer: 'a'
+    explanation: 'memo garde un composant, useMemo une valeur, useCallback une fonction.'
+  - id: q-lazy-export
+    type: single
+    prompt: "`lazy(() => import('./pages/Connexion'))` échoue. Que manque-t-il le plus souvent ?"
+    choices:
+      - { id: a, label: 'Un export default dans la page' }
+      - { id: b, label: 'Un useEffect' }
+      - { id: c, label: 'Un BrowserRouter' }
+    answer: 'a'
+    explanation: 'lazy attend un module dont l’export par défaut est un composant.'
+  - id: q-suspense
+    type: single
+    prompt: 'Quel est le rôle de `Suspense` autour d’une page lazy ?'
+    choices:
+      - { id: a, label: 'Afficher un repli pendant le téléchargement' }
+      - { id: b, label: 'Attraper les erreurs de chargement' }
+    answer: 'a'
+    explanation: 'Une erreur de téléchargement se gère avec une Error Boundary, pas avec Suspense.'
+  - id: q-lcp
+    type: single
+    prompt: 'Quel seuil est « bon » pour le LCP ?'
+    choices:
+      - { id: a, label: '≤ 2,5 s' }
+      - { id: b, label: '≤ 200 ms' }
+      - { id: c, label: '≤ 0,1' }
+    answer: 'a'
+    explanation: 'LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1, au 75e centile des visites réelles.'
+  - id: q-inp
+    type: single
+    prompt: 'Que mesure l’INP ?'
+    choices:
+      - { id: a, label: 'Le temps pour qu’un geste (clic, frappe) mette l’écran à jour' }
+      - { id: b, label: 'Le temps d’affichage du plus grand élément' }
+      - { id: c, label: 'Les sauts de mise en page' }
+    answer: 'a'
+    explanation: 'Interaction to Next Paint. Causes fréquentes : rendus inutiles, tâche JavaScript longue.'
+  - id: q-target
+    type: single
+    prompt: 'Qu’est-ce qui décide de la syntaxe produite par `vite build` ?'
+    choices:
+      - { id: a, label: 'build.target' }
+      - { id: b, label: 'Le champ browserslist du package.json' }
+      - { id: c, label: 'La version de Node' }
+    answer: 'a'
+    explanation: 'Défaut : Baseline Widely available. browserslist ne change rien au build de Vite.'
+  - id: q-polyfill
+    type: single
+    prompt: 'Par défaut, Vite ajoute-t-il des polyfills ?'
+    choices:
+      - { id: a, label: 'Non : il transforme la syntaxe, il n’ajoute aucune fonction' }
+      - { id: b, label: 'Oui, pour tous les navigateurs' }
+    answer: 'a'
+    explanation: 'Pour de vieux navigateurs : @vitejs/plugin-legacy.'
+  - id: q-vite-env
+    type: single
+    prompt: 'Que peut-on mettre dans une variable `VITE_*` ?'
+    choices:
+      - { id: a, label: "Une adresse d'API publique" }
+      - { id: b, label: 'Une clé secrète, elle reste côté serveur' }
+    answer: 'a'
+    explanation: 'Tout VITE_* est écrit en clair dans le JavaScript livré.'
+  - id: q-rewrite
+    type: single
+    prompt: 'Un rafraîchissement sur `/livres/12` donne une 404 en production. Que manque-t-il ?'
+    choices:
+      - { id: a, label: 'Une réécriture de toutes les adresses vers index.html' }
+      - { id: b, label: 'Un BrowserRouter' }
+      - { id: c, label: 'Un fichier .env.production' }
+    answer: 'a'
+    explanation: 'nginx : try_files $uri /index.html. Netlify : /* /index.html 200. Vercel : rewrites.'
+  - id: q-paginer
+    type: single
+    prompt: 'Une liste de 24 livres est lente. Faut-il virtualiser ?'
+    choices:
+      - { id: a, label: 'Non : la virtualisation sert pour des milliers de lignes' }
+      - { id: b, label: 'Oui, toujours' }
+    answer: 'a'
+    explanation: "Paginer ou filtrer côté serveur d'abord ; virtualiser pour des milliers de lignes."
+  - id: q-rgesn
+    type: single
+    prompt: 'Le RGESN, c’est :'
+    choices:
+      - { id: a, label: "Le référentiel public d'écoconception de l'État (78 critères)" }
+      - { id: b, label: 'Un outil de mesure qui donne une note de A à G' }
+    answer: 'a'
+    explanation: "La note de A à G, c'est l'EcoIndex."
+
+sheet: |
+  ## La règle
+
+  > **Mesurer → optimiser ce que la mesure désigne → mesurer à nouveau.**
+
+  - **Rendu** : Profiler de React DevTools (Flamegraph : gris = non rendu ; Ranked : trié par durée).
+  - **Chargement** : `npm run build` (taille du JS), treemap du bundle, Lighthouse (lire les métriques, pas la note).
+
+  ## Mémoïser (seulement si la mesure le justifie)
+
+  | Outil | Garde | Utile quand |
+  |---|---|---|
+  | `memo` | un **composant** | rendu cher, props stables (comparées avec `Object.is`) |
+  | `useMemo` | une **valeur** | calcul lent, référence à stabiliser |
+  | `useCallback` | une **fonction** | passée à un composant `memo` |
+
+  ⚠️ **Piège** : `memo` sans `useCallback` en face ne sert à rien si le parent passe une fonction ou un objet recréés à chaque rendu. Le **React Compiler** (1.0) mémoïse à ta place.
+
+  ## Charger moins
+
+  - **lazy + Suspense** : `lazy(() => import('./Page'))` **au niveau du module**, page en **export default**, `<Suspense fallback={<p role="status">…</p>}>`. Erreur de chargement → **Error Boundary**.
+  - **Listes** : paginer ou filtrer côté serveur **avant** de virtualiser (milliers de lignes).
+  - **Images** : WebP, `width`/`height`, `loading="lazy"`, `srcset`. **Polices** : woff2, 2 graisses, `font-display: swap`.
+
+  ## Core Web Vitals (75e centile)
+
+  | | Mesure | Bon |
+  |---|---|---|
+  | **LCP** | plus grand élément affiché | ≤ **2,5 s** |
+  | **INP** | geste → écran à jour | ≤ **200 ms** |
+  | **CLS** | sauts de mise en page | ≤ **0,1** |
+
+  **RGESN** = 78 critères d'écoconception (Frontend 6.1 à 6.7). **EcoIndex** = score /100, note A à G.
+
+  ## Production
+
+  - `build.target` décide du build (défaut **Baseline Widely available**) ; `browserslist` : **aucun effet** sur `vite build`. Pas de polyfills par défaut (`plugin-legacy` sinon).
+  - `VITE_*` = **public** dans le JS. `npm run preview` sert `dist/` avant publication.
+  - Déploiement statique : `/assets/` en cache **1 an immutable** (empreinte dans le nom), `index.html` en **no-cache**, **réécriture vers index.html** (sinon 404 au rafraîchissement).
