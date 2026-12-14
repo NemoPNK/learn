@@ -196,16 +196,14 @@ export function createLearningService(prisma: PrismaClient) {
     const lesson = lessons[index];
     if (!lesson) throw notFound();
     const next = lessons[index + 1];
-    const steps: PublicStep[] = stepsSchema
-      .parse(lesson.steps)
-      .map((s) =>
-        s.type === 'question'
-          ? {
-              type: 'question',
-              question: publicQuestion(s.question, `${courseSlug}.${chapterSlug}.${s.question.id}`),
-            }
-          : s,
-      );
+    const steps: PublicStep[] = stepsSchema.parse(lesson.steps).map((s) =>
+      s.type === 'question'
+        ? {
+            type: 'question',
+            question: publicQuestion(s.question, `${courseSlug}.${chapterSlug}.${s.question.id}`),
+          }
+        : s,
+    );
     return {
       slug: lesson.slug,
       title: lesson.title,

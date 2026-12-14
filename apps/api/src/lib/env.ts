@@ -9,6 +9,10 @@ const envSchema = z
     /** URL publique de l'API (sans /api/v1), utilisée par Better Auth. */
     API_URL: z.url().default('http://localhost:3000'),
     BETTER_AUTH_SECRET: z.string().min(1).default('dev-secret-a-changer'),
+    ALLOW_SIGNUP: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
   })
   .refine((e) => e.NODE_ENV !== 'production' || e.BETTER_AUTH_SECRET.length >= 32, {
     path: ['BETTER_AUTH_SECRET'],

@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { username } from 'better-auth/plugins';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import type { Env } from '../../lib/env.js';
 
@@ -16,7 +17,11 @@ export function createAuth(prisma: PrismaClient, env: Env) {
       minPasswordLength: 10,
       maxPasswordLength: 128,
       autoSignIn: true,
+      // Une fois ton compte créé, mets ALLOW_SIGNUP=false en production.
+      disableSignUp: !env.ALLOW_SIGNUP,
     },
+    // Connexion par nom d'utilisateur + mot de passe, sans e-mail.
+    plugins: [username({ minUsernameLength: 3, maxUsernameLength: 30 })],
     session: {
       expiresIn: 60 * 60 * 24 * 30, // 30 jours : on révise surtout depuis son téléphone
       updateAge: 60 * 60 * 24,
@@ -26,7 +31,7 @@ export function createAuth(prisma: PrismaClient, env: Env) {
       window: 60,
       max: 30,
       customRules: {
-        '/sign-in/email': { window: 60, max: 5 },
+        '/sign-in/username': { window: 60, max: 5 },
         '/sign-up/email': { window: 60, max: 3 },
       },
     },
